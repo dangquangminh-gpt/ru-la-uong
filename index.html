@@ -1431,6 +1431,12 @@ let fbActive = false;
 let fbApplyingRemote = false;
 let fbRemoteLock = null;
 let fbSaveTimer = null;
+let fbOnlineCount = 0;
+let fbIsConnected = false;
+
+function liveBadgeLabel(){
+  return fbOnlineCount > 0 ? `Live · ${fbOnlineCount} online` : "Live";
+}
 
 function isFbConfigured(){
   const url = String(FIREBASE_CONFIG.databaseURL || "").trim();
@@ -1871,7 +1877,7 @@ function pushFullStateToFirebase(){
     rootRef.child("orders").set(payload.orders),
     rootRef.child("logs").set(payload.logs)
   ]).then(() => {
-    setSyncBadge("is-live", "Live", "Đã đồng bộ Firebase Realtime");
+    setSyncBadge("is-live", liveBadgeLabel(), "Đã đồng bộ Firebase Realtime");
   }).catch(() => {
     setSyncBadge("is-off", "Mất kết nối", "Lỗi đồng bộ Firebase");
   });
@@ -1977,12 +1983,30 @@ function initFirebase(){
     fbActive = true;
     setSyncBadge("is-sync", "Đang kết nối…", "Đang kết nối Firebase Realtime Database");
 
+    const myPresenceRef = fbDb.ref(`${FB_ROOT}/presence/${TAB_SID}`);
+    addEventListener("beforeunload", () => {
+      try { myPresenceRef.remove(); } catch(e) {}
+    });
+
     fbDb.ref(".info/connected").on("value", snap => {
-      if(snap.val() === true) setSyncBadge("is-live", "Live", "Đã kết nối Firebase Realtime Database");
-      else setSyncBadge("is-off", "Mất kết nối", "Đang chờ kết nối lại Firebase");
+      fbIsConnected = (snap.val() === true);
+      if(fbIsConnected){
+        myPresenceRef.onDisconnect().remove().catch(() => {});
+        myPresenceRef.set({ ts: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
+        setSyncBadge("is-live", liveBadgeLabel(), "Đã kết nối Firebase Realtime Database");
+      } else {
+        setSyncBadge("is-off", "Mất kết nối", "Đang chờ kết nối lại Firebase");
+      }
     });
 
     const rootRef = fbDb.ref(FB_ROOT);
+    rootRef.child("presence").on("value", snap => {
+      const val = snap.val();
+      fbOnlineCount = val ? Object.keys(val).length : 0;
+      if(fbIsConnected){
+        setSyncBadge("is-live", liveBadgeLabel(), `${fbOnlineCount} người/tab đang mở web realtime`);
+      }
+    });
     rootRef.once("value").then(snap => {
       if(!snap.exists()){
         pushFullStateToFirebase();
