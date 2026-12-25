@@ -1233,13 +1233,27 @@ body.view-mobile .gate-inner:not(.is-shop-locked) .greeting-title{
 body.view-mobile .invite-beacon{margin-top:10px;margin-bottom:10px;padding:6px 14px;font-size:.78rem}
 /* Unified 1-card shop carousel on BOTH Web & Mobile (opens on default shop, unpinned, ZERO jumping!) */
 #shopPrevBtn,#shopNextBtn,#shopCarouselDots{display:none!important}
-.shop-carousel-wrap{max-width:440px;margin:16px auto 0;display:block}
+.shop-carousel-wrap{width:100%;max-width:min(76vw,300px);margin:16px auto 0;display:block}
 .shop-grid{grid-template-columns:minmax(0,1fr)!important;width:100%}
 .shop-card{
-  min-height:152px;padding:15px 18px;
-  display:flex;flex-direction:column;justify-content:center;text-align:left;
+  height:184px;min-height:184px;max-height:184px;padding:15px 18px;
+  display:flex;flex-direction:column;justify-content:flex-start;text-align:left;
+  overflow:hidden;box-sizing:border-box;
 }
-body.view-mobile .shop-carousel-wrap{max-width:min(76vw,296px)}
+.shop-card-info{
+  margin-top:8px;font-size:.81rem;color:var(--sc-ink-soft);line-height:1.38;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;text-overflow:ellipsis;word-break:break-word;
+}
+.shop-card-contact{
+  margin-top:auto;padding-top:8px;display:flex;align-items:center;gap:12px;
+  font-size:.8rem;color:var(--sc-ink-soft);flex-wrap:nowrap;overflow:hidden;white-space:nowrap;
+}
+.shop-card-map{
+  display:inline-flex;align-items:center;gap:4px;color:var(--sc-accent-deep);
+  font-weight:700;text-decoration:none;flex-shrink:0;
+}
+.shop-card-map:hover{text-decoration:underline}
 body.view-mobile .shop-card{padding:14px 15px}
 body.view-mobile #lockShopBtn{
   max-width:min(78vw,300px);padding:12px 18px;font-size:.88rem;line-height:1.25;
@@ -3503,8 +3517,9 @@ function bindEvents(){
     S.defaultShopId = selectedCfgShopId;
     if(!S.shopLocked) S.activeShopId = selectedCfgShopId;
     shopSlideIdx = 0;
+    const defShop = S.shops.find(x => x.id === selectedCfgShopId) || curShop();
     save(); render();
-    showModal("Đã đặt quán mặc định", `Quán "${curShop().name}" sẽ luôn hiển thị cố định ở vị trí đầu tiên trên Trang 1.`);
+    showModal("Đã đặt quán mặc định", `Quán "${defShop.name}" sẽ được ưu tiên hiển thị đầu tiên trên Trang 1. Mọi người vẫn có thể lướt ‹ › để chọn quán khác.`);
   });
   $("#shopPrevBtn").onclick = () => { shopSlideIdx--; render(); };
   $("#shopNextBtn").onclick = () => { shopSlideIdx++; render(); };
@@ -4609,19 +4624,19 @@ function renderMobileShopCarousel(){
   const s = S.shops[v5ShopIdx];
   const isDef = s.id === S.defaultShopId;
   const isActive = s.id === S.activeShopId;
-  const infoText = s.info ? `<div style="margin-top:6px;font-size:.8rem;color:var(--sc-ink-soft);line-height:1.35">${esc(s.info)}</div>` : "";
-  const phoneText = s.phone ? `<div style="margin-top:4px;font-size:.8rem;color:var(--sc-ink-soft)">📞 ${esc(s.phone)}</div>` : "";
-  grid.innerHTML = `<button type="button" class="shop-card${isActive ? " is-active" : ""}" data-shop-id="${esc(s.id)}">
+  const infoText = s.info ? `<div class="shop-card-info" title="${esc(s.info)}">${esc(s.info)}</div>` : "";
+  const contactBits = [];
+  if(s.phone) contactBits.push(`<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📞 ${esc(s.phone)}</span>`);
+  if(s.mapUrl) contactBits.push(`<a class="shop-card-map" href="${esc(s.mapUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Mở Google Maps"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3z"/><path d="M9 3v15"/><path d="M15 6v15"/></svg>Google Maps<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>`);
+  const contactRow = contactBits.length ? `<div class="shop-card-contact">${contactBits.join("")}</div>` : "";
+  grid.innerHTML = `<div role="button" tabindex="0" class="shop-card${isActive ? " is-active" : ""}" data-shop-id="${esc(s.id)}">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
       <div class="shop-name">${esc(s.name)}</div>
-      <span style="display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap">
-        ${isDef ? '<span class="badge default-shop-badge">★ Mặc định</span>' : ''}
-        ${isActive ? '<span class="badge">Đang chọn</span>' : ''}
-      </span>
+      ${isDef ? '<span class="badge default-shop-badge">★ Mặc định</span>' : ''}
     </div>
     <div class="shop-meta nums"><span>${s.menu.length} món</span><span>Ship ${fm(s.ship)}/ly</span></div>
-    ${infoText}${phoneText}
-  </button>`;
+    ${infoText}${contactRow}
+  </div>`;
   if(pager){
     const showNav = total > 1;
     pager.classList.toggle("has-nav", showNav);
@@ -4631,6 +4646,12 @@ function renderMobileShopCarousel(){
   const cardBtn = grid.querySelector("[data-shop-id]");
   if(cardBtn){
     cardBtn.onclick = () => { S.activeShopId = cardBtn.dataset.shopId; save(); render(); };
+    cardBtn.onkeydown = e => {
+      if(e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        S.activeShopId = cardBtn.dataset.shopId; save(); render();
+      }
+    };
     // Touch swipe left/right to switch shops smoothly on iPhone
     let sx = 0;
     cardBtn.ontouchstart = e => { if(e.touches && e.touches[0]) sx = e.touches[0].clientX; };
