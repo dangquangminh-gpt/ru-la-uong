@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Rủ là uống · Realtime v4</title>
+<title>Rủ là uống - Rủ một lần, uống một đời</title>
 <meta name="description" content="Cửa quán chọn món, vào quán đặt nước, rồi tới quầy thanh toán & QR.">
 <style>
 :root{
@@ -559,13 +559,22 @@ table,.nums{font-variant-numeric:tabular-nums}
   transform:translate3d(0,calc(var(--p) * -36px),0);
 }
 .greeting-title{
-  margin:0;
+  margin:0 auto;max-width:min(82vw,24ch);padding-inline:12px;
   font-family:var(--sc-font-display);
-  font-size:clamp(1.65rem,1.05rem + 2.5vw,2.95rem);
-  font-weight:800;letter-spacing:-0.036em;line-height:1.12;
+  font-size:clamp(1.25rem,0.95rem + 2.2vw,2.75rem);
+  font-weight:800;letter-spacing:-0.032em;line-height:1.15;
   text-wrap:balance;color:var(--sc-ink);
   animation:fadeUp 720ms var(--sc-ease) both;
 }
+.gate-shop-info{
+  display:none;align-items:center;justify-content:center;gap:6px 12px;flex-wrap:wrap;
+  max-width:min(80vw,30rem);margin:10px auto 0;padding:8px 14px;border-radius:12px;
+  background:rgba(255,255,255,.76);border:1px solid rgba(41,118,109,.18);
+  font-size:.8rem;line-height:1.35;color:var(--sc-ink-soft);
+}
+.gate-shop-info.show{display:inline-flex}
+.gate-shop-info a{color:var(--sc-accent-deep);font-weight:700;text-decoration:none}
+.gate-shop-info a:hover{text-decoration:underline}
 .greet-refresh{
   margin-top:10px;
   background:transparent;border:0;color:var(--sc-accent-deep);
@@ -732,20 +741,20 @@ table,.nums{font-variant-numeric:tabular-nums}
   background:rgba(255,255,255,.96);border:1px solid var(--sc-hairline);
   border-radius:var(--sc-r-lg);box-shadow:var(--sc-shadow-1);overflow:hidden;
 }
-.table-scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:620px}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:780px}
 thead th{
   background:#edf4f2;color:var(--sc-ink-soft);
   font-size:.75rem;font-weight:750;text-transform:uppercase;letter-spacing:.06em;
-  text-align:left;padding:13px 16px;border-bottom:1px solid var(--sc-hairline);
+  text-align:left;padding:13px 16px;border-bottom:1px solid var(--sc-hairline);white-space:nowrap;
 }
-thead th.num,tbody td.num{text-align:right}
+thead th.num,tbody td.num{text-align:right;white-space:nowrap}
 tbody td{padding:11px 16px;border-bottom:1px solid var(--sc-hairline);vertical-align:middle}
 tbody tr:last-child td{border-bottom:0}
 tbody tr.has-order{background:#f5fbf8}
-.member-name{font-weight:700;color:var(--sc-ink)}
+.member-name{font-weight:700;color:var(--sc-ink);white-space:nowrap}
 .member-idx{display:inline-block;min-width:1.9em;margin-right:.3em;text-align:right;color:var(--sc-ink-soft);font-weight:650}
-.member-cell{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.member-cell{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;white-space:nowrap}
 .proxy-add-btn{
   padding:2px 8px;border-radius:999px;border:1px dashed rgba(41,118,109,.4);
   background:transparent;color:var(--sc-accent-deep);font-size:.73rem;font-weight:700;cursor:pointer;
@@ -753,9 +762,9 @@ tbody tr.has-order{background:#f5fbf8}
 }
 .proxy-add-btn:hover:not(:disabled){background:var(--sc-surface-soft);border-style:solid}
 .proxy-add-btn:disabled{opacity:.4;cursor:not-allowed}
-.proxy-sum-hint{display:block;font-size:.72rem;font-weight:600;color:var(--sc-accent-deep);margin-top:2px}
+.proxy-sum-hint{display:block;font-size:.72rem;font-weight:600;color:var(--sc-accent-deep);margin-top:2px;white-space:nowrap}
 tr.proxy-row td{background:#f7fbfa;padding-top:7px;padding-bottom:7px;border-bottom-style:dashed;font-size:.9rem}
-.proxy-label{display:flex;align-items:center;gap:6px;padding-left:16px;color:var(--sc-ink-soft);font-size:.82rem}
+.proxy-label{display:flex;align-items:center;gap:6px;padding-left:12px;color:var(--sc-ink-soft);font-size:.82rem;white-space:nowrap}
 .proxy-note{width:118px;padding:4px 7px;border:1px solid var(--sc-hairline-strong);border-radius:6px;background:#fff;font-size:.8rem}
 .proxy-del{border:0;background:transparent;color:var(--sc-danger);cursor:pointer;font-size:1rem;padding:0 5px;line-height:1}
 .proxy-del:hover{background:#fdecec;border-radius:4px}
@@ -1263,6 +1272,9 @@ tr.proxy-row td{background:#f7fbfa;padding-top:7px;padding-bottom:7px;border-bot
     <div>
       <span class="badge ok nums" id="shopEvidenceBadge" style="display:none;margin-top:12px"></span>
     </div>
+    <div>
+      <div class="gate-shop-info" id="gateShopInfoLine"></div>
+    </div>
   </div>
 </section>
 
@@ -1765,7 +1777,7 @@ let fbOnlineCount = 0;
 let fbIsConnected = false;
 
 function liveBadgeLabel(){
-  return fbOnlineCount > 0 ? `Live · ${fbOnlineCount} online` : "Live";
+  return "Live";
 }
 
 function isFbConfigured(){
@@ -2002,7 +2014,7 @@ function fitGreetingTitle(){
   if(!el) return;
   el.style.fontSize = "";
   let size = parseFloat(getComputedStyle(el).fontSize) || 40;
-  const minSize = 22;
+  const minSize = window.innerWidth < 520 ? 18 : 22;
   let guard = 0;
   while(guard < 16 && size > minSize){
     const lh = parseFloat(getComputedStyle(el).lineHeight) || (size * 1.12);
@@ -2665,6 +2677,12 @@ function render(){
   if(sh.mapUrl) infoBits.push(`<a href="${esc(sh.mapUrl)}" target="_blank" rel="noopener noreferrer">🗺 Google Maps ↗</a>`);
   $("#orderShopInfoLine").style.display = infoBits.length ? "flex" : "none";
   $("#orderShopInfoLine").innerHTML = infoBits.join("");
+  const gateInfo = $("#gateShopInfoLine");
+  if(gateInfo){
+    const showGateInfo = Boolean(S.shopLocked && infoBits.length);
+    gateInfo.classList.toggle("show", showGateInfo);
+    gateInfo.innerHTML = showGateInfo ? infoBits.join("") : "";
+  }
   // Shop lock evidence badges (Trang 1, Trang 2, Trang 3)
   const shopEvText = (S.shopLocked && S.shopLockedBy)
     ? `Đã chốt quán bởi ${S.shopLockedBy}${S.shopLockedAt ? " (" + S.shopLockedAt + ")" : ""}`
@@ -2806,7 +2824,7 @@ function render(){
     const mainRow = `<tr class="${hasOrder || isTodaySponsor ? "has-order" : ""}">
       <td class="member-name">
         <div class="member-cell">
-          <span><span class="member-idx nums">${i + 1}.</span>${esc(m.n)}${isTodaySponsor ? ` <span class="badge" style="background:#ffeab0;color:#6e4706;margin-left:4px">Bao cả nhà</span>` : ""}</span>
+          <span>${esc(m.n)}${isTodaySponsor ? ` <span class="badge" style="background:#ffeab0;color:#6e4706;margin-left:4px">Bao cả nhà</span>` : ""}</span>
           ${!orderFrozen ? `<button type="button" class="proxy-add-btn" data-px-add="${i}">+ Đặt hộ</button>` : ""}
         </div>
       </td>
