@@ -562,7 +562,7 @@ table,.nums{font-variant-numeric:tabular-nums}
 .gate-inner.is-shop-locked{padding-top:14px}
 @media (min-width:768px){.gate-inner.is-shop-locked{padding-top:56px}}
 .gate-inner.is-shop-locked .gate-shop-info{order:0;margin:0 auto 10px}
-.gate-inner.is-shop-locked #shopEvidenceBadge{order:1;margin:0 auto 14px}
+.gate-inner.is-shop-locked #shopEvidenceBadge{display:none!important}
 .gate-inner.is-shop-locked .open-sign{display:none}
 .gate-inner.is-shop-locked #priceUpdatedHeroBadge{order:3}
 .gate-inner.is-shop-locked #sponsorHeroPill{order:4}
@@ -1188,6 +1188,170 @@ tr.proxy-row td{background:#f7fbfa;padding-top:7px;padding-bottom:7px;border-bot
   .door-panel,.door-sign,.reveal-sec{transition:none}
   .reveal-sec{opacity:1;transform:none}
 }
+
+/* === v5 B+C Clean Responsive Design === */
+html.gate-lock,body.gate-lock{overflow-y:auto!important;overflow-x:hidden!important}
+.view-toggle{
+  display:inline-flex;align-items:center;padding:2px;border-radius:999px;
+  background:#edf4f2;border:1px solid var(--sc-hairline);gap:2px;
+}
+.vt-btn{
+  border:0;background:transparent;color:var(--sc-ink-soft);cursor:pointer;
+  padding:5px 10px;border-radius:999px;font-size:.76rem;font-weight:750;
+  line-height:1;white-space:nowrap;transition:background 150ms,color 150ms,box-shadow 150ms;
+}
+.vt-btn.active{background:#29766d;color:#fff;box-shadow:0 3px 10px rgba(41,118,109,.3)}
+@media (max-width:520px){
+  .topbar-right{gap:5px}
+  .vt-btn{padding:4px 7px;font-size:.7rem}
+  .sync-badge{display:none}
+}
+
+/* Switch between Web table and Mobile seating map */
+body.view-mobile .table-shell{display:none}
+body.view-mobile .seat-map-wrap{display:block}
+body:not(.view-mobile) .seat-map-wrap{display:none}
+
+/* Trang 1 Mobile: fixed-height 1-card carousel + below-card pager (ZERO jumping, ZERO clipping!) */
+body.view-mobile .storefront{padding:84px 16px 24px;justify-content:flex-start}
+body.view-mobile .gate-inner:not(.is-shop-locked){padding-top:26px}
+body.view-mobile .gate-inner:not(.is-shop-locked) .open-sign{margin-bottom:8px;padding:5px 12px;font-size:.73rem}
+body.view-mobile .gate-inner:not(.is-shop-locked) .greeting-title{
+  max-width:min(76vw,21ch);font-size:1.18rem;line-height:1.22;padding-inline:6px;
+}
+body.view-mobile .invite-beacon{margin-top:10px;margin-bottom:10px;padding:6px 14px;font-size:.78rem}
+body.view-mobile .shop-carousel-wrap{max-width:340px;margin:0 auto;display:block}
+body.view-mobile #shopPrevBtn,body.view-mobile #shopNextBtn,body.view-mobile #shopCarouselDots{display:none!important}
+body.view-mobile .shop-grid{grid-template-columns:minmax(0,1fr)!important;width:100%}
+body.view-mobile .shop-card{
+  min-height:152px;padding:15px 16px;
+  display:flex;flex-direction:column;justify-content:center;text-align:left;
+}
+.mobile-shop-pager{
+  display:none;align-items:center;justify-content:center;gap:14px;margin-top:12px;
+  font-size:.86rem;font-weight:750;color:var(--sc-ink-soft);
+}
+body.view-mobile:not(.shop-is-locked) .mobile-shop-pager.has-nav{display:inline-flex}
+.mobile-shop-pager .shop-nav-btn{
+  width:36px;height:36px;border-radius:50%;font-size:1.25rem;
+  background:#fff;border:1px solid var(--sc-hairline-strong);color:var(--sc-accent-deep);
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 4px 10px rgba(20,37,35,.08);
+}
+.mobile-shop-pager .shop-nav-btn:active{transform:scale(.94)}
+body.view-mobile .gate-actions{margin-top:14px}
+
+/* Desktop phone preview frame when clicking 📱 Mobile on PC */
+@media (min-width:600px){
+  body.view-mobile .cafe-room .container{
+    max-width:430px;padding:18px 14px 28px;border-radius:30px;
+    background:rgba(255,255,255,.65);border:8px solid #1a3330;
+    box-shadow:0 24px 60px rgba(15,40,36,.24);
+  }
+  body.view-mobile .cafe-room .section-head h2{font-size:1.35rem}
+  body.view-mobile .cafe-room .order-footer-bar{flex-direction:column;align-items:stretch;gap:10px;text-align:center}
+  body.view-mobile .cafe-room .order-footer-bar .toolbar{justify-content:center}
+}
+
+/* Rotate hint ONLY when Web mode is manually chosen on portrait phone */
+.rotate-hint{
+  display:none;position:fixed;inset:0;z-index:200;
+  background:rgba(20,37,35,.68);backdrop-filter:blur(6px);
+  align-items:center;justify-content:center;padding:20px;
+}
+@media (max-width:640px) and (orientation:portrait){
+  body.view-web .rotate-hint{display:flex}
+}
+body.view-mobile .rotate-hint{display:none!important}
+.rotate-hint-box{background:#fff;border-radius:20px;padding:24px;max-width:22rem;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.rotate-hint-box p{margin:8px 0 16px;font-size:.88rem;color:var(--sc-ink-soft);line-height:1.45}
+
+/* B+C Combined Mobile Seating Map (Japanese Tea House Tiles + Extra Proxy Stools) */
+.seat-map-wrap{display:none;margin-top:8px}
+.floor-bar{
+  margin-bottom:10px;padding:8px 14px;border-radius:12px;text-align:center;
+  background:linear-gradient(90deg,#1a534c,#29766d,#1a534c);color:#f8e9be;
+  font-size:.8rem;font-weight:750;letter-spacing:.03em;box-shadow:0 6px 16px rgba(25,78,72,.18);
+}
+.seat-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sf-pill{
+  padding:6px 12px;border-radius:999px;border:1px solid var(--sc-hairline);
+  background:#fff;color:var(--sc-ink-soft);font-size:.78rem;font-weight:750;cursor:pointer;
+}
+.sf-pill.active{background:var(--sc-accent);border-color:var(--sc-accent);color:#fff}
+.seat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+.bc-wrap{display:flex;flex-direction:column;gap:5px;height:100%}
+.tea-tile{
+  width:100%;min-height:118px;flex:1;border:1.5px solid #dce6e3;background:#fdfbf6;border-radius:14px;padding:11px;
+  text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:7px;
+  box-shadow:0 4px 12px rgba(20,37,35,.05);transition:transform 140ms,border-color 140ms;
+}
+.tea-tile:active{transform:scale(.97)}
+.tea-tile.is-ordered{background:#f1f9f7;border-color:#29766d}
+.tea-tile.is-sponsor{background:#fff8e5;border-color:#d8ae55}
+.tea-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.tea-name{font-family:var(--sc-font-display);font-size:.92rem;font-weight:800;color:var(--sc-ink)}
+.tea-hanko{
+  width:22px;height:22px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:.72rem;font-weight:800;font-family:serif;background:#ece6d8;color:#7a7265;flex-shrink:0;
+}
+.tea-tile.is-ordered .tea-hanko{background:#c94c38;color:#fff5df}
+.tea-tile.is-sponsor .tea-hanko{background:#d8ae55;color:#2b1c03}
+.tea-visual{display:flex;align-items:center;gap:8px}
+.tea-info{min-width:0;flex:1}
+.tea-info strong{display:block;font-size:.77rem;color:var(--sc-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tea-info small{font-size:.71rem;color:var(--sc-ink-soft);font-weight:600}
+.tea-note-tag{
+  display:inline-block;align-self:flex-start;padding:2px 6px;border-radius:6px;
+  background:#e4f0ed;color:#194e48;font-size:.66rem;font-weight:700;max-width:100%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.extra-stools-row{display:flex;gap:5px;flex-wrap:wrap;padding-left:4px}
+.extra-stool{
+  display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;
+  background:#fff4d8;border:1px solid rgba(217,146,32,.38);color:#6e4706;
+  font-size:.67rem;font-weight:750;
+}
+.extra-stool i{font-style:normal;font-size:.72rem}
+
+/* Rock-solid Flex Bottom Sheet */
+.seat-sheet-backdrop{
+  display:none;position:fixed;inset:0;z-index:165;
+  background:rgba(16,37,34,.50);backdrop-filter:blur(4px);
+  align-items:flex-end;justify-content:center;padding:12px 12px 0;
+}
+.seat-sheet-backdrop.open{display:flex}
+.seat-sheet{
+  position:relative;width:min(100%,460px);max-height:85vh;max-height:85dvh;
+  display:flex;flex-direction:column;background:#fff;border-radius:24px 24px 0 0;
+  box-shadow:0 -18px 46px rgba(15,40,36,.28);
+  animation:sheetSlideUp 220ms cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes sheetSlideUp{
+  0%{opacity:.6;transform:translateY(48px)}
+  100%{opacity:1;transform:translateY(0)}
+}
+.sheet-handle{width:44px;height:5px;border-radius:999px;background:#cfdcd9;margin:10px auto 4px;flex-shrink:0}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:8px 18px 12px;border-bottom:1px solid var(--sc-hairline)}
+.sheet-head small{display:block;font-size:.74rem;font-weight:700;color:var(--sc-ink-soft);text-transform:uppercase;letter-spacing:.05em}
+.sheet-head h3{margin:2px 0 0;font-family:var(--sc-font-display);font-size:1.25rem}
+.sheet-body{padding:14px 18px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:12px}
+.sheet-foot{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 18px;border-top:1px solid var(--sc-hairline);background:#f7fbfa}
+.sheet-total{font-family:var(--sc-font-display);font-size:1.15rem;font-weight:800;color:var(--sc-ink)}
+.sheet-label{display:block;font-size:.76rem;font-weight:750;color:var(--sc-ink-soft);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.drink-chip-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:220px;overflow-y:auto;padding-right:2px}
+.drink-chip{
+  border:1.5px solid var(--sc-hairline);background:#f8fbfa;border-radius:12px;padding:9px 10px;
+  text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;
+}
+.drink-chip strong{font-size:.82rem;color:var(--sc-ink);line-height:1.2}
+.drink-chip small{font-size:.74rem;color:var(--sc-accent-deep);font-weight:700}
+.drink-chip.active{border-color:var(--sc-accent);background:#e3f3f0;box-shadow:0 4px 12px rgba(41,118,109,.15)}
+.qty-stepper{display:inline-flex;align-items:center;gap:10px;background:#edf4f2;padding:4px 8px;border-radius:999px}
+.qty-stepper button{width:30px;height:30px;border-radius:50%;border:0;background:#fff;font-size:1.05rem;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.qty-stepper span{min-width:24px;text-align:center;font-weight:800;font-size:1rem}
+.sheet-proxy-box{padding:11px;border-radius:14px;background:#f4f9f8;border:1px dashed rgba(41,118,109,.35);display:flex;flex-direction:column;gap:8px}
+
 </style>
 </head>
 <body class="gate-lock">
@@ -1251,6 +1415,10 @@ tr.proxy-row td{background:#f7fbfa;padding-top:7px;padding-bottom:7px;border-bot
   </nav>
 
   <div class="topbar-right">
+    <div class="view-toggle" role="group" aria-label="Chế độ xem">
+      <button type="button" class="vt-btn" id="vtWeb">🖥️ Web</button>
+      <button type="button" class="vt-btn" id="vtMobile">📱 Mobile</button>
+    </div>
     <span class="sync-badge" id="syncBadge" title="Chế độ lưu trữ: Local"><i></i>Local</span>
     <span class="clock-chip nums" id="topClock">Giờ VN</span>
     <button type="button" class="lock-btn" id="headerLockBtn">🔒 Cấu hình</button>
@@ -1283,6 +1451,11 @@ tr.proxy-row td{background:#f7fbfa;padding-top:7px;padding-bottom:7px;border-bot
       <button type="button" class="shop-nav-btn" id="shopPrevBtn" aria-label="Quán trước" style="display:none">‹</button>
       <div class="shop-grid" id="shopGrid"></div>
       <button type="button" class="shop-nav-btn" id="shopNextBtn" aria-label="Quán tiếp" style="display:none">›</button>
+    </div>
+    <div class="mobile-shop-pager" id="mobileShopPager" style="display:none">
+      <button type="button" class="shop-nav-btn" id="mShopPrev" aria-label="Quán trước">‹</button>
+      <span class="nums" id="mShopCount">1 / 2</span>
+      <button type="button" class="shop-nav-btn" id="mShopNext" aria-label="Quán tiếp">›</button>
     </div>
     <div class="shop-carousel-dots nums" id="shopCarouselDots" style="display:none"></div>
 
@@ -1360,6 +1533,15 @@ tr.proxy-row td{background:#f7fbfa;padding-top:7px;padding-bottom:7px;border-bot
       <span style="font-size:.82rem;opacity:.88">Đã chốt xong sẽ gim lời chúc của cả nhà trong 3 ngày!</span>
     </div>
 
+    <div class="seat-map-wrap" id="seatMapWrap">
+      <div class="floor-bar">☕ Quầy pha chế · Chạm thẻ để gọi nước</div>
+      <div class="seat-filters" id="seatFilters">
+        <button type="button" class="sf-pill active" data-sf="all">Tất cả</button>
+        <button type="button" class="sf-pill" data-sf="ordered">Đã gọi</button>
+        <button type="button" class="sf-pill" data-sf="empty">Chưa gọi</button>
+      </div>
+      <div class="seat-grid" id="seatGrid"></div>
+    </div>
     <div class="table-shell">
       <div class="table-scroll">
         <table>
@@ -1761,6 +1943,33 @@ tr.proxy-row td{background:#f7fbfa;padding-top:7px;padding-bottom:7px;border-bot
         <button type="submit" class="btn">Mở khóa</button>
       </div>
     </form>
+  </div>
+</div>
+
+
+<div class="seat-sheet-backdrop" id="seatSheetBackdrop">
+  <div class="seat-sheet" id="seatSheet" role="dialog" aria-modal="true" aria-labelledby="seatSheetTitle">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div>
+        <small id="seatSheetSub">Bàn đặt nước</small>
+        <h3 id="seatSheetTitle">Thành viên</h3>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="seatSheetClose">✕</button>
+    </div>
+    <div class="sheet-body" id="seatSheetBody"></div>
+    <div class="sheet-foot">
+      <div class="sheet-total nums" id="seatSheetTotal">0 đ</div>
+      <button type="button" class="btn btn-sm" id="seatSheetDone">✓ Xong</button>
+    </div>
+  </div>
+</div>
+<div class="rotate-hint" id="rotateHint">
+  <div class="rotate-hint-box">
+    <div style="font-size:2rem;margin-bottom:8px">📱</div>
+    <strong>Màn hình đang hơi hẹp cho chế độ Web</strong>
+    <p>Xoay ngang máy để xem bảng đầy đủ, hoặc chuyển sang <b>chế độ Mobile (sơ đồ bàn)</b> để thao tác bằng 1 tay!</p>
+    <button type="button" class="btn btn-sm" id="rotateToMobileBtn">Chuyển sang Mobile 📱</button>
   </div>
 </div>
 
@@ -2705,8 +2914,8 @@ function render(){
   if(sh.info) infoBits.push(`<span>📍 ${esc(sh.info)}</span>`);
   if(sh.phone) infoBits.push(`<a href="tel:${esc(sh.phone.replace(/\s+/g,""))}">📞 ${esc(sh.phone)}</a>`);
   if(sh.mapUrl) infoBits.push(`<a href="${esc(sh.mapUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:4px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3z"/><path d="M9 3v15"/><path d="M15 6v15"/></svg>Google Maps<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>`);
-  $("#orderShopInfoLine").style.display = infoBits.length ? "flex" : "none";
-  $("#orderShopInfoLine").innerHTML = infoBits.join("");
+  $("#orderShopInfoLine").style.display = "none";
+  $("#orderShopInfoLine").innerHTML = "";
   const gateInfo = $("#gateShopInfoLine");
   if(gateInfo){
     const showGateInfo = Boolean(S.shopLocked && infoBits.length);
@@ -4302,6 +4511,279 @@ setInterval(() => {
   ensureLogCycle();
   if(S.orderDate !== beforeDay || S.logCycle !== beforeCyc) render();
 }, 30000);
+
+/* === v5 B+C Mobile Logic === */
+let v5Mode = "web";
+let v5Filter = "all";
+let v5ShopIdx = 0;
+
+function seedV5BCIfEmpty(){
+  if(localStorage.getItem(KEY + "_seeded")) return;
+  const sh = curShop();
+  if(!sh || !sh.menu || sh.menu.length < 4) return;
+  if(!Object.keys(sh.orders || {}).length){
+    sh.orders = {
+      "Minh": { m: sh.menu[0].n, q: 1, note: "ít đường", proxies: [{ m: sh.menu[1].n, q: 1, note: "Em Út", drinkNote: "đá riêng" }] },
+      "Hùng": { m: sh.menu[2].n, q: 2, note: "nhiều đá", proxies: [] },
+      "Daiyan": { m: sh.menu[3].n, q: 1, note: "", proxies: [] },
+      "Huy": { m: sh.menu[1].n, q: 1, note: "không ngọt", proxies: [{ m: sh.menu[0].n, q: 1, note: "Bạn B", drinkNote: "" }] }
+    };
+  }
+  try { localStorage.setItem(KEY + "_seeded", "1"); } catch(e) {}
+  save();
+}
+
+function setV5Mode(mode){
+  v5Mode = mode;
+  document.body.classList.toggle("view-mobile", mode === "mobile");
+  document.body.classList.toggle("view-web", mode === "web");
+  const bw = $("#vtWeb"), bm = $("#vtMobile");
+  if(bw) bw.classList.toggle("active", mode === "web");
+  if(bm) bm.classList.toggle("active", mode === "mobile");
+  render();
+}
+
+function shortDrink(name){
+  if(!name) return "";
+  return name.length > 16 ? name.slice(0, 15) + "…" : name;
+}
+
+function renderMobileShopCarousel(){
+  document.body.classList.toggle("shop-is-locked", Boolean(S.shopLocked));
+  const pager = $("#mobileShopPager");
+  if(v5Mode !== "mobile" || S.shopLocked){
+    if(pager) pager.classList.remove("has-nav");
+    return;
+  }
+  const grid = $("#shopGrid");
+  if(!grid || !Array.isArray(S.shops) || !S.shops.length) return;
+  const total = S.shops.length;
+  v5ShopIdx = ((v5ShopIdx % total) + total) % total;
+  const s = S.shops[v5ShopIdx];
+  const isDef = s.id === S.defaultShopId;
+  const isActive = s.id === S.activeShopId;
+  const infoText = s.info ? `<div style="margin-top:6px;font-size:.8rem;color:var(--sc-ink-soft);line-height:1.35">${esc(s.info)}</div>` : "";
+  const phoneText = s.phone ? `<div style="margin-top:4px;font-size:.8rem;color:var(--sc-ink-soft)">📞 ${esc(s.phone)}</div>` : "";
+  grid.innerHTML = `<button type="button" class="shop-card${isActive ? " is-active" : ""}" data-shop-id="${esc(s.id)}">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <div class="shop-name">${esc(s.name)}</div>
+      <span style="display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap">
+        ${isDef ? '<span class="badge default-shop-badge">★ Mặc định</span>' : ''}
+        ${isActive ? '<span class="badge">Đang chọn</span>' : ''}
+      </span>
+    </div>
+    <div class="shop-meta nums"><span>${s.menu.length} món</span><span>Ship ${fm(s.ship)}/ly</span></div>
+    ${infoText}${phoneText}
+  </button>`;
+  if(pager){
+    pager.classList.toggle("has-nav", total > 1);
+    $("#mShopCount").textContent = (v5ShopIdx + 1) + " / " + total;
+  }
+  const cardBtn = grid.querySelector("[data-shop-id]");
+  if(cardBtn) cardBtn.onclick = () => { S.activeShopId = cardBtn.dataset.shopId; save(); render(); };
+}
+
+function renderSeatMap(){
+  const grid = $("#seatGrid");
+  if(!grid) return;
+  const sh = curShop();
+  const todaySponsorName = (S.sponsor && (!S.sponsor.completed || S.sponsor.completedDate === vnYmd())) ? S.sponsor.name : "";
+
+  let orderedCount = 0, emptyCount = 0;
+  S.members.forEach(m => {
+    const o = sh.orders[m.n] || {};
+    const has = Boolean(o.m) || (Array.isArray(o.proxies) && o.proxies.some(p => p && p.m));
+    if(has) orderedCount++; else emptyCount++;
+  });
+  document.querySelectorAll("[data-sf]").forEach(btn => {
+    const sf = btn.dataset.sf;
+    btn.classList.toggle("active", sf === v5Filter);
+    if(sf === "all") btn.textContent = "Tất cả (" + S.members.length + ")";
+    if(sf === "ordered") btn.textContent = "Đã gọi (" + orderedCount + ")";
+    if(sf === "empty") btn.textContent = "Chưa gọi (" + emptyCount + ")";
+  });
+
+  grid.innerHTML = S.members.map((m, i) => {
+    const o = sh.orders[m.n] || { m:"", q:1, note:"", proxies:[] };
+    const proxies = (Array.isArray(o.proxies) ? o.proxies : []).filter(px => px && px.m);
+    const hasOwn = Boolean(o.m);
+    const hasAny = hasOwn || proxies.length > 0;
+    if(v5Filter === "ordered" && !hasAny) return "";
+    if(v5Filter === "empty" && hasAny) return "";
+
+    const item = o.m ? sh.menu.find(x => x.n === o.m) : null;
+    const q = o.m ? Math.max(1, Math.min(5, Number(o.q) || 1)) : 0;
+    let totalPay = (item ? q * item.p : 0) + (q ? q * sh.ship : 0);
+    let totalCups = q;
+    proxies.forEach(px => {
+      const pi = sh.menu.find(x => x.n === px.m);
+      const pq = Math.max(1, Math.min(5, Number(px.q) || 1));
+      totalCups += pq;
+      totalPay += (pi ? pq * pi.p : 0) + pq * sh.ship;
+    });
+    const isSp = Boolean(todaySponsorName && m.n === todaySponsorName);
+    const statusCls = isSp ? "is-sponsor" : (hasAny ? "is-ordered" : "is-empty");
+    const hanko = isSp ? "祝" : (hasAny ? "済" : "待");
+    const extraStools = proxies.map(px => `<span class="extra-stool" title="${esc(px.m)}"><i>🪑</i>${esc((px.note || "Hộ").slice(0,10))}</span>`).join("");
+
+    return `<div class="bc-wrap">
+      <button type="button" class="tea-tile ${statusCls}" data-seat-idx="${i}">
+        <div class="tea-top">
+          <span class="tea-name">${esc(m.n)}</span>
+          <span class="tea-hanko">${hanko}</span>
+        </div>
+        <div class="tea-visual">
+          <svg viewBox="0 0 40 34" width="32" height="27" aria-hidden="true">
+            <path d="M8 10 H28 L26 24 C25.6 27 23 29 20 29 H16 C13 29 10.4 27 10 24 Z" fill="${hasAny ? '#29766d' : '#eef4f2'}" stroke="${hasAny ? '#194e48' : '#b7cbc7'}" stroke-width="2"/>
+            <path d="M28 13 H32 C34.5 13 36 14.8 36 17 C36 19.2 34.5 21 32 21 H27.2" fill="none" stroke="${hasAny ? '#194e48' : '#b7cbc7'}" stroke-width="2"/>
+          </svg>
+          <div class="tea-info">
+            <strong>${hasOwn ? esc(shortDrink(o.m)) : (proxies.length ? proxies.length + " ly đặt hộ" : "Chưa gọi món")}</strong>
+            <small class="nums">${hasAny ? (totalCups + " ly · " + fm(totalPay)) : "Chạm để chọn"}</small>
+          </div>
+        </div>
+        ${o.note ? `<span class="tea-note-tag">📝 ${esc(shortDrink(o.note))}</span>` : ""}
+        ${extraStools ? `<div class="extra-stools-row" style="margin-top:auto;padding:2px 0 0">${extraStools}</div>` : ""}
+      </button>
+    </div>`;
+  }).join("");
+
+  grid.querySelectorAll("[data-seat-idx]").forEach(btn => {
+    btn.onclick = () => openSeatSheet(Number(btn.dataset.seatIdx));
+  });
+}
+
+function openSeatSheet(idx){
+  const sh = curShop(), m = S.members[idx];
+  if(!m) return;
+  const o = sh.orders[m.n] || { m:"", q:1, note:"", proxies:[] };
+  if(!Array.isArray(o.proxies)) o.proxies = [];
+  const orderLocked = Boolean(sh.chotAt || (sh.chotPending && sh.chotPending.by));
+
+  $("#seatSheetSub").textContent = orderLocked ? "Đơn đã tạm khóa / chốt" : ("Bàn của thành viên · " + sh.name);
+  $("#seatSheetTitle").textContent = m.n;
+
+  const item = o.m ? sh.menu.find(x => x.n === o.m) : null;
+  const q = o.m ? Math.max(1, Math.min(5, Number(o.q) || 1)) : 1;
+  let totalPay = (item ? q * item.p : 0) + (o.m ? q * sh.ship : 0);
+  o.proxies.forEach(px => {
+    if(!px || !px.m) return;
+    const pi = sh.menu.find(x => x.n === px.m);
+    const pq = Math.max(1, Math.min(5, Number(px.q) || 1));
+    totalPay += (pi ? pq * pi.p : 0) + pq * sh.ship;
+  });
+  $("#seatSheetTotal").textContent = fm(totalPay);
+
+  const menuOpts = sel => `<option value="">(không uống)</option>` + sh.menu.map(it => `<option value="${esc(it.n)}"${it.n === sel ? " selected" : ""}>${esc(it.n)} (${it.p/1000}k)</option>`).join("");
+  const proxyHtml = o.proxies.map((px, pi) => `<div class="sheet-proxy-box">
+    <div style="display:flex;gap:8px;align-items:center">
+      <input type="text" class="field" style="flex:1;max-width:none;background:#fff" placeholder="Đặt hộ cho ai?" value="${esc(px.note || "")}" data-ss-pxnote="${pi}"${orderLocked ? " disabled" : ""}>
+      ${!orderLocked ? `<button type="button" class="btn btn-danger btn-sm" data-ss-pxdel="${pi}">×</button>` : ""}
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <select class="field" style="flex:1;max-width:none;background:#fff" data-ss-pxm="${pi}"${orderLocked ? " disabled" : ""}>${menuOpts(px.m || "")}</select>
+      <div class="qty-stepper" style="flex-shrink:0">
+        <button type="button" data-ss-pxdec="${pi}"${orderLocked ? " disabled" : ""}>−</button>
+        <span class="nums">${Number(px.q)||1}</span>
+        <button type="button" data-ss-pxinc="${pi}"${orderLocked ? " disabled" : ""}>+</button>
+      </div>
+    </div>
+    <input type="text" class="field" style="max-width:none;width:100%;background:#fff" placeholder="Ghi chú món hộ (ít đường, đá riêng...)" value="${esc(px.drinkNote || "")}" data-ss-pxdnote="${pi}"${orderLocked ? " disabled" : ""}>
+  </div>`).join("");
+
+  $("#seatSheetBody").innerHTML = `
+    <div>
+      <label class="sheet-label">Chọn món nhanh</label>
+      <div class="drink-chip-grid">
+        <button type="button" class="drink-chip${!o.m ? " active" : ""}" data-ss-chip=""${orderLocked ? " disabled" : ""}><strong>Không uống</strong><small>0 đ</small></button>
+        ${sh.menu.map(it => `<button type="button" class="drink-chip${it.n === o.m ? " active" : ""}" data-ss-chip="${esc(it.n)}"${orderLocked ? " disabled" : ""}><strong>${esc(it.n)}</strong><small class="nums">${it.p/1000}k</small></button>`).join("")}
+      </div>
+    </div>
+    ${o.m ? `<div style="display:flex;align-items:center;justify-content:space-between">
+      <label class="sheet-label" style="margin:0">Số lượng</label>
+      <div class="qty-stepper">
+        <button type="button" id="ssQtyDec"${orderLocked ? " disabled" : ""}>−</button>
+        <span class="nums">${q}</span>
+        <button type="button" id="ssQtyInc"${orderLocked ? " disabled" : ""}>+</button>
+      </div>
+    </div>
+    <div>
+      <label class="sheet-label">Ghi chú món</label>
+      <input type="text" class="field" id="ssNoteInput" style="max-width:none;width:100%;background:#fff" placeholder="ít đường, đá riêng, không trân châu..." value="${esc(o.note || "")}"${orderLocked ? " disabled" : ""}>
+    </div>` : ""}
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <label class="sheet-label" style="margin:0">Đặt hộ bạn bè (${o.proxies.length})</label>
+        ${!orderLocked ? `<button type="button" class="btn btn-ghost btn-sm" id="ssAddProxy">+ Thêm ly hộ</button>` : ""}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">${proxyHtml || '<small style="color:var(--sc-ink-soft)">Chưa có ly đặt hộ nào.</small>'}</div>
+    </div>
+  `;
+
+  const syncSave = (refreshSheet) => {
+    if(!o.m && !(o.proxies && o.proxies.length)) delete sh.orders[m.n];
+    else sh.orders[m.n] = o;
+    save({ memberOrder: { shopId: sh.id, memberName: m.n, orderObj: sh.orders[m.n] || null } }); render();
+    if(refreshSheet) openSeatSheet(idx);
+  };
+  document.querySelectorAll("[data-ss-chip]").forEach(b => { b.onclick = () => { o.m = b.dataset.ssChip; o.q = o.m ? (o.q || 1) : 1; syncSave(true); }; });
+  const dec = $("#ssQtyDec"), inc = $("#ssQtyInc");
+  if(dec) dec.onclick = () => { o.q = Math.max(1, (Number(o.q) || 1) - 1); syncSave(true); };
+  if(inc) inc.onclick = () => { o.q = Math.min(5, (Number(o.q) || 1) + 1); syncSave(true); };
+  const noteIn = $("#ssNoteInput");
+  if(noteIn) noteIn.oninput = () => { o.note = noteIn.value; syncSave(false); };
+  const addPx = $("#ssAddProxy");
+  if(addPx) addPx.onclick = () => { o.proxies.push({ m: "", q: 1, note: "", drinkNote: "" }); syncSave(true); };
+  document.querySelectorAll("[data-ss-pxdel]").forEach(b => b.onclick = () => { o.proxies.splice(Number(b.dataset.ssPxdel), 1); syncSave(true); });
+  document.querySelectorAll("[data-ss-pxnote]").forEach(el => el.oninput = () => { o.proxies[Number(el.dataset.ssPxnote)].note = el.value; syncSave(false); });
+  document.querySelectorAll("[data-ss-pxm]").forEach(el => el.onchange = () => { o.proxies[Number(el.dataset.ssPxm)].m = el.value; syncSave(true); });
+  document.querySelectorAll("[data-ss-pxdec]").forEach(b => b.onclick = () => { const p = o.proxies[Number(b.dataset.ssPxdec)]; p.q = Math.max(1, (Number(p.q)||1) - 1); syncSave(true); });
+  document.querySelectorAll("[data-ss-pxinc]").forEach(b => b.onclick = () => { const p = o.proxies[Number(b.dataset.ssPxinc)]; p.q = Math.min(5, (Number(p.q)||1) + 1); syncSave(true); });
+  document.querySelectorAll("[data-ss-pxdnote]").forEach(el => el.oninput = () => { o.proxies[Number(el.dataset.ssPxdnote)].drinkNote = el.value; syncSave(false); });
+
+  $("#seatSheetBackdrop").classList.add("open");
+}
+
+function closeSeatSheet(){ $("#seatSheetBackdrop").classList.remove("open"); }
+$("#seatSheetClose").onclick = closeSeatSheet;
+$("#seatSheetDone").onclick = closeSeatSheet;
+$("#seatSheetBackdrop").onclick = e => { if(e.target.id === "seatSheetBackdrop") closeSeatSheet(); };
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeSeatSheet(); });
+
+$("#mShopPrev").onclick = () => {
+  const n = S.shops.length;
+  v5ShopIdx = ((v5ShopIdx - 1) % n + n) % n;
+  S.activeShopId = S.shops[v5ShopIdx].id;
+  save(); render();
+};
+$("#mShopNext").onclick = () => {
+  const n = S.shops.length;
+  v5ShopIdx = ((v5ShopIdx + 1) % n + n) % n;
+  S.activeShopId = S.shops[v5ShopIdx].id;
+  save(); render();
+};
+
+$("#vtWeb").onclick = () => setV5Mode("web");
+$("#vtMobile").onclick = () => setV5Mode("mobile");
+$("#rotateToMobileBtn").onclick = () => setV5Mode("mobile");
+document.querySelectorAll("[data-sf]").forEach(b => b.onclick = () => { v5Filter = b.dataset.sf; renderSeatMap(); });
+
+const _origRenderBC = render;
+render = function(){
+  _origRenderBC();
+  renderMobileShopCarousel();
+  renderSeatMap();
+};
+setV5Mode(window.innerWidth <= 768 ? "mobile" : "web");
+let _bcWasNarrow = window.innerWidth <= 768;
+window.addEventListener("resize", () => {
+  const nowNarrow = window.innerWidth <= 768;
+  if(nowNarrow !== _bcWasNarrow){
+    _bcWasNarrow = nowNarrow;
+    setV5Mode(nowNarrow ? "mobile" : "web");
+  }
+});
+
 </script>
 </body>
 </html>

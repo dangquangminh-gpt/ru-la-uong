@@ -12,7 +12,9 @@ RỦ LÀ UỐNG – SOURCE CODE (gói v12)
    - Ru_la_uong_daily_scrollcraft.html   : bản trải nghiệm scroll-craft tối giản trong ngày (v1)
    - Ru_la_uong_daily_scrollcraft_v2.html: bản v2 (nhắc nhở kéo lên, kèo bao, log tháng, khóa cấu hình)
    - Ru_la_uong_daily_scrollcraft_v3.html: bản v3 chốt Giai đoạn 1 (local-first, mật khẩu tách quyền, 25 món vỉa hè, 11 TV + QR, carousel 2 quán & ghim mặc định, 4 thông tin quán, hẹn giá ngày mai, dấu mộc Đã thanh toán & popup hóa đơn trong Log tháng)
-   - Ru_la_uong_realtime_v4.html         : bản v4 Giai đoạn 2 (Firebase Realtime Database + tự fallback Local nếu chưa dán config, badge Live/Local, onDisconnect() cho khóa cấu hình)
+   - Ru_la_uong_realtime_v4.html         : bản v4 Giai đoạn 2 (Firebase Realtime Database + badge Live, bảng ngang)
+   - Ru_la_uong_realtime_v4_backup.html  : bản sao lưu v4 trước khi go-live v5
+   - Ru_la_uong_realtime_v5.html         : bản v5 B+C GO-LIVE (Desktop bảng ngang + Mobile sơ đồ thẻ Trà quán Nhật, ghế phụ đặt hộ, bộ lọc, Bottom Sheet drink chip & stepper − / +)
    Xem chi tiết luồng & rule tại: QUY-TAC-NGHIEP-VU-V3.md
    Hướng dẫn Firebase & Hosting: HUONG-DAN-FIREBASE-V4.md
 
