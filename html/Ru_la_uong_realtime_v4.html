@@ -1165,6 +1165,7 @@ tr.proxy-row td{background:#f7fbfa;padding-top:7px;padding-bottom:7px;border-bot
         <span class="badge ok nums" id="paidEvidenceBadge" style="display:none"></span>
         <button type="button" class="btn btn-confirm-hl" id="confirmReceivedBtn">✓ Xác nhận đã nhận đủ nước</button>
         <button type="button" class="btn btn-sponsor" id="chooseCollectorBtn" style="display:none">💳 Chọn thành viên nhận tiền</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="shareOrderBtn" style="display:none">📤 Share</button>
       </div>
     </div>
 
@@ -1349,7 +1350,8 @@ tr.proxy-row td{background:#f7fbfa;padding-top:7px;padding-bottom:7px;border-bot
 <div class="modal" id="logReceiptModal" role="dialog" aria-modal="true" aria-labelledby="logReceiptTitle">
   <div class="modal-box receipt-panel" style="max-width:44rem;text-align:left;padding:24px 28px">
     <div id="logReceiptBody"></div>
-    <div style="display:flex;justify-content:flex-end;margin-top:16px">
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
+      <button type="button" class="btn btn-sm" id="logReceiptShareBtn">📤 Share</button>
       <button type="button" class="btn btn-ghost btn-sm" id="logReceiptClose">Đóng</button>
     </div>
   </div>
@@ -1961,8 +1963,13 @@ function applyRemoteSnapshot(nodeName, val){
     }
     store.set(JSON.stringify(S));
     const activeTag = document.activeElement ? document.activeElement.tagName : "";
-    const inConfigInput = configUnlocked && document.activeElement && document.activeElement.closest && document.activeElement.closest("#config-section") && (activeTag === "INPUT" || activeTag === "TEXTAREA");
-    if(!inConfigInput) render();
+    const isTypingInput = document.activeElement && (activeTag === "INPUT" || activeTag === "TEXTAREA");
+    const inProtectedInput = isTypingInput && document.activeElement.closest && (
+      (configUnlocked && document.activeElement.closest("#config-section")) ||
+      document.activeElement.hasAttribute("data-note-idx") ||
+      document.activeElement.hasAttribute("data-px-note")
+    );
+    if(!inProtectedInput) render();
   } finally {
     fbApplyingRemote = false;
   }
@@ -2445,7 +2452,10 @@ function render(){
           ${!orderLocked ? `<button type="button" class="proxy-add-btn" data-px-add="${i}">+ Đặt hộ</button>` : ""}
         </div>
       </td>
-      <td><select class="field" aria-label="Món của ${esc(m.n)}" data-m-idx="${i}"${orderLocked ? " disabled" : ""}>${menuOpts(o.m)}</select></td>
+      <td>
+        <select class="field" aria-label="Món của ${esc(m.n)}" data-m-idx="${i}"${orderLocked ? " disabled" : ""}>${menuOpts(o.m)}</select>
+        ${o.m ? `<input type="text" class="field" style="margin-top:6px;width:100%;max-width:none;padding:5px 9px;font-size:.82rem;background:#fff" placeholder="Ghi chú (ít đường, đá riêng...)" aria-label="Ghi chú của ${esc(m.n)}" data-note-idx="${i}" value="${esc(o.note || "")}"${orderLocked ? " disabled" : ""}>` : ""}
+      </td>
       <td>${o.m ? `<select class="field qty" aria-label="SL của ${esc(m.n)}" data-q-idx="${i}"${orderLocked ? " disabled" : ""}>${[1,2,3,4,5].map(n => `<option value="${n}"${n === q ? " selected" : ""}>${n}</option>`).join("")}</select>` : `<span style="color:var(--sc-ink-soft)">-</span>`}</td>
       <td class="num nums">${totalDrink ? fm(totalDrink) : "-"}</td>
       <td class="num nums">${totalShip ? fm(totalShip) : "-"}</td>
@@ -2466,6 +2476,8 @@ function render(){
   $("#confirmReceivedBtn").style.display = (orderLocked && !isPaid) ? "inline-flex" : "none";
   $("#chooseCollectorBtn").style.display = isPaid ? "inline-flex" : "none";
   $("#chooseCollectorBtn").textContent = colConfirmed ? "Đổi người nhận tiền" : "💳 Chọn thành viên nhận tiền";
+  const shareBtn = $("#shareOrderBtn");
+  if(shareBtn) shareBtn.style.display = orderLocked ? "inline-flex" : "none";
   $("#receiptQrBlock").style.display = colConfirmed ? "block" : "none";
   $("#receiptCollectorName").textContent = sh.collector || "-";
   $("#paidEvidenceBadge").style.display = isPaid ? "inline-flex" : "none";
@@ -2730,6 +2742,15 @@ function bindEvents(){
     el.onchange = () => {
       const sh = curShop(), m = S.members[Number(el.dataset.qIdx)];
       if(sh.orders[m.n]){ sh.orders[m.n].q = Number(el.value); save({ memberOrder: { shopId: sh.id, memberName: m.n, orderObj: sh.orders[m.n] } }); render(); }
+    };
+  });
+  document.querySelectorAll("[data-note-idx]").forEach(el => {
+    el.onchange = () => {
+      const sh = curShop(), m = S.members[Number(el.dataset.noteIdx)];
+      if(sh.orders[m.n]){
+        sh.orders[m.n].note = el.value.trim();
+        save({ memberOrder: { shopId: sh.id, memberName: m.n, orderObj: sh.orders[m.n] } });
+      }
     };
   });
   // Proxy ordering ("Đặt nước hộ") handlers
@@ -3259,7 +3280,7 @@ function buildReceiptSnapshot(sh, actor){
         qty: q,
         amount: drinkAmt + shipAmt,
         isProxy: false,
-        note: "",
+        note: (o.note || "").trim(),
         sponsored: Boolean(sponsorName && mem.n !== sponsorName)
       });
     }
@@ -3429,7 +3450,135 @@ function openLogReceipt(entryId){
     <li><span>${snap.sponsorName ? "Thành tiền cuối cùng" : "Tổng cần thu"}</span><strong class="nums">${fmtOrDash(snap.total)}</strong></li>
   </ul>${qrHtml}`;
   $("#logReceiptModal").classList.add("open");
+  currentLogModalSnap = snap;
 }
+let currentLogModalSnap = null;
+
+function formatShareText(snap){
+  if(!snap) return "";
+  const isSponsor = Boolean(snap.sponsorName);
+  const d = new Date(Date.now() + 7 * 36e5);
+  const dmy = `${p2(d.getUTCDate())}/${p2(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
+  const shareUrl = /^https?:\/\//i.test(location.href)
+    ? (location.origin + location.pathname)
+    : "https://dangquangminh-gpt.github.io/ru-la-uong/";
+  const shopObj = (S.shops || []).find(x => x.name === snap.shopName);
+  const lines = [];
+  if(isSponsor){
+    lines.push(`🎉 RỦ LÀ UỐNG · HÔM NAY ${snap.sponsorName.toUpperCase()} BAO!`);
+  } else {
+    lines.push(`🧋 RỦ LÀ UỐNG · ${dmy}`);
+  }
+  lines.push(`🏪 Quán: ${snap.shopName} (chốt bởi ${snap.chotBy || "-"} · ${snap.chotAt || "-"})`);
+  if(shopObj && shopObj.phone) lines.push(`📞 SĐT: ${shopObj.phone}`);
+  lines.push("━━━━━━━━━━━━━━");
+
+  // Itemized lines grouped by member order
+  const drinkCounts = {};
+  if(Array.isArray(snap.items) && snap.items.length){
+    let idx = 0;
+    let lastMember = "";
+    snap.items.forEach(it => {
+      const q = Number(it.qty) || 1;
+      drinkCounts[it.drink] = (drinkCounts[it.drink] || 0) + q;
+      if(!it.isProxy){
+        idx++;
+        lastMember = it.member;
+        const noteStr = it.note ? ` (${it.note})` : "";
+        const amtText = it.sponsored ? `0 đ (${snap.sponsorName} bao)` : fm(it.amount);
+        lines.push(`${idx}. ${it.member}: ${it.drink} × ${q}${noteStr} — ${amtText}`);
+      } else {
+        const who = it.note ? ` (${it.note})` : "";
+        const prefix = (it.member === lastMember) ? "   ↳ Đặt hộ" : (() => { idx++; lastMember = it.member; return `${idx}. ${it.member} · Đặt hộ`; })();
+        const tag = (isSponsor && it.member !== snap.sponsorName) ? " (tự trả)" : "";
+        lines.push(`${prefix}${who}: ${it.drink} × ${q} — ${fm(it.amount)}${tag}`);
+      }
+    });
+    lines.push("━━━━━━━━━━━━━━");
+  }
+
+  // Totals
+  const fmtOrDash = v => (v === null || v === undefined || v === "" ? "-" : (typeof v === "number" ? fm(v) : v));
+  if(isSponsor){
+    lines.push(`👥 ${snap.people} người · ${snap.cups} ly | Tổng đơn: ${fmtOrDash(snap.total)}`);
+    lines.push(`🎁 ${snap.sponsorName} bao thành viên: ${fm(snap.sponsorPay)}`);
+    if(snap.otherProxyTotal > 0){
+      const debts = (snap.proxyDebts && snap.proxyDebts.length) ? ` (${snap.proxyDebts.join(" · ")})` : "";
+      lines.push(`🧾 Thu riêng (đặt hộ): ${fm(snap.otherProxyTotal)}${debts}`);
+    }
+  } else {
+    lines.push(`👥 ${snap.people} người · ${snap.cups} ly`);
+    lines.push(`💵 Tiền nước: ${fmtOrDash(snap.drinks)} | Ship: ${fmtOrDash(snap.ship)}`);
+    lines.push(`💰 Tổng cộng: ${fmtOrDash(snap.total)}`);
+    if(snap.collector) lines.push(`💳 Người nhận tiền: ${snap.collector}`);
+  }
+
+  // Drink tally for calling the shop
+  const tallyKeys = Object.keys(drinkCounts);
+  if(tallyKeys.length){
+    lines.push("");
+    lines.push("📋 Gom món gọi quán:");
+    tallyKeys.forEach(name => {
+      lines.push(`• ${name} × ${drinkCounts[name]}`);
+    });
+  }
+
+  lines.push("");
+  lines.push(`🔗 Xem chi tiết: ${shareUrl}`);
+  return lines.join("\n");
+}
+
+function copyTextFallback(text){
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.left = "-9999px";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch(e) {}
+  document.body.removeChild(ta);
+}
+
+function shareOrderText(text){
+  if(!text) return;
+  if(navigator.share){
+    navigator.share({ title: "Rủ là uống", text }).catch(err => {
+      if(err && err.name === "AbortError") return;
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(() => {
+          showModal("Đã copy đơn nước", "Đã copy nội dung đơn nước — dán vào nhóm chat nhé!");
+        }).catch(() => {
+          copyTextFallback(text);
+          showModal("Đã copy đơn nước", "Đã copy nội dung đơn nước — dán vào nhóm chat nhé!");
+        });
+      } else {
+        copyTextFallback(text);
+        showModal("Đã copy đơn nước", "Đã copy nội dung đơn nước — dán vào nhóm chat nhé!");
+      }
+    });
+    return;
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(() => {
+      showModal("Đã copy đơn nước", "Đã copy nội dung đơn nước — dán vào nhóm chat nhé!");
+    }).catch(() => {
+      copyTextFallback(text);
+      showModal("Đã copy đơn nước", "Đã copy nội dung đơn nước — dán vào nhóm chat nhé!");
+    });
+  } else {
+    copyTextFallback(text);
+    showModal("Đã copy đơn nước", "Đã copy nội dung đơn nước — dán vào nhóm chat nhé!");
+  }
+}
+
+$("#shareOrderBtn").onclick = () => {
+  const sh = curShop();
+  if(!sh.chotAt) return;
+  shareOrderText(formatShareText(buildReceiptSnapshot(sh, sh.chotBy)));
+};
+$("#logReceiptShareBtn").onclick = () => {
+  if(currentLogModalSnap) shareOrderText(formatShareText(currentLogModalSnap));
+};
 $("#logReceiptClose").onclick = () => $("#logReceiptModal").classList.remove("open");
 $("#logReceiptModal").onclick = e => { if(e.target.id === "logReceiptModal") $("#logReceiptModal").classList.remove("open"); };
 document.addEventListener("keydown", e => {
