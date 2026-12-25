@@ -1983,7 +1983,8 @@ function applyRemoteSnapshot(nodeName, val){
     const inProtectedInput = isTypingInput && document.activeElement.closest && (
       (configUnlocked && document.activeElement.closest("#config-section")) ||
       document.activeElement.hasAttribute("data-note-idx") ||
-      document.activeElement.hasAttribute("data-px-note")
+      document.activeElement.hasAttribute("data-px-note") ||
+      document.activeElement.hasAttribute("data-px-dnote")
     );
     if(!inProtectedInput) render();
   } finally {
@@ -2429,7 +2430,10 @@ function render(){
             ${!orderLocked ? `<button type="button" class="proxy-del" title="Xóa ly đặt hộ" data-px-del="${i}:${pi}">×</button>` : ""}
           </div>
         </td>
-        <td><select class="field" aria-label="Món đặt hộ của ${esc(m.n)}" data-px-m="${i}:${pi}"${orderLocked ? " disabled" : ""}>${menuOpts(px.m || "")}</select></td>
+        <td>
+          <select class="field" aria-label="Món đặt hộ của ${esc(m.n)}" data-px-m="${i}:${pi}"${orderLocked ? " disabled" : ""}>${menuOpts(px.m || "")}</select>
+          ${px.m ? `<input type="text" class="field" style="margin-top:6px;width:100%;max-width:none;padding:5px 9px;font-size:.82rem;background:#fff" placeholder="Ghi chú (ít đường, đá riêng...)" aria-label="Ghi chú món đặt hộ của ${esc(m.n)}" data-px-dnote="${i}:${pi}" value="${esc(px.drinkNote || "")}"${orderLocked ? " disabled" : ""}>` : ""}
+        </td>
         <td>${px.m ? `<select class="field qty" aria-label="SL đặt hộ" data-px-q="${i}:${pi}"${orderLocked ? " disabled" : ""}>${[1,2,3,4,5].map(n => `<option value="${n}"${n === pq ? " selected" : ""}>${n}</option>`).join("")}</select>` : `<span style="color:var(--sc-ink-soft)">-</span>`}</td>
         <td class="num nums" style="color:var(--sc-ink-soft)">${pDC ? fm(pDC) : "-"}</td>
         <td class="num nums" style="color:var(--sc-ink-soft)">${pSC ? fm(pSC) : "-"}</td>
@@ -2815,6 +2819,15 @@ function bindEvents(){
       const sh = curShop(), m = S.members[mi], cur = sh.orders[m.n];
       if(!cur || !cur.proxies[pi]) return;
       cur.proxies[pi].note = el.value.trim();
+      save({ memberOrder: { shopId: sh.id, memberName: m.n, orderObj: cur } });
+    };
+  });
+  document.querySelectorAll("[data-px-dnote]").forEach(el => {
+    el.onchange = () => {
+      const [mi, pi] = el.dataset.pxDnote.split(":").map(Number);
+      const sh = curShop(), m = S.members[mi], cur = sh.orders[m.n];
+      if(!cur || !cur.proxies[pi]) return;
+      cur.proxies[pi].drinkNote = el.value.trim();
       save({ memberOrder: { shopId: sh.id, memberName: m.n, orderObj: cur } });
     };
   });
@@ -3317,6 +3330,7 @@ function buildReceiptSnapshot(sh, actor){
         amount: amt,
         isProxy: true,
         note: (px.note || "").trim(),
+        drinkNote: (px.drinkNote || "").trim(),
         sponsored: false
       });
     });
@@ -3498,9 +3512,10 @@ function formatShareText(snap){
     snap.items.forEach(it => {
       const q = Number(it.qty) || 1;
       drinkCounts[it.drink] = (drinkCounts[it.drink] || 0) + q;
-      if(!it.isProxy && it.note){
+      const dNote = it.isProxy ? (it.drinkNote || "") : (it.note || "");
+      if(dNote){
         if(!drinkNotes[it.drink]) drinkNotes[it.drink] = [];
-        drinkNotes[it.drink].push(q > 1 ? `${q} ly: ${it.note}` : it.note);
+        drinkNotes[it.drink].push(q > 1 ? `${q} ly: ${dNote}` : dNote);
       }
       if(!it.isProxy){
         idx++;
@@ -3510,9 +3525,10 @@ function formatShareText(snap){
         lines.push(`${idx}. ${it.member}: ${it.drink} × ${q}${noteStr} — ${amtText}`);
       } else {
         const who = it.note ? ` (${it.note})` : "";
+        const dNoteStr = it.drinkNote ? ` (${it.drinkNote})` : "";
         const prefix = (it.member === lastMember) ? "   ↳ Đặt hộ" : (() => { idx++; lastMember = it.member; return `${idx}. ${it.member} · Đặt hộ`; })();
         const tag = (isSponsor && it.member !== snap.sponsorName) ? " (tự trả)" : "";
-        lines.push(`${prefix}${who}: ${it.drink} × ${q} — ${fm(it.amount)}${tag}`);
+        lines.push(`${prefix}${who}: ${it.drink} × ${q}${dNoteStr} — ${fm(it.amount)}${tag}`);
       }
     });
     lines.push("━━━━━━━━━━━━━━");
