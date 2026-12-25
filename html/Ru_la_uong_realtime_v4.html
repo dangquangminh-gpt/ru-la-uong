@@ -1346,6 +1346,22 @@ tr.proxy-row td{background:#f7fbfa;padding-top:7px;padding-bottom:7px;border-bot
   </div>
 </div>
 
+<!-- Share Order modal with editable preview + Copy & optional native Share -->
+<div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+  <div class="modal-box" style="max-width:34rem;text-align:left;padding:24px 26px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+      <h3 id="shareTitle" style="margin:0">📤 Chia sẻ đơn nước</h3>
+      <button type="button" class="btn btn-ghost btn-sm" id="shareCloseBtn">Đóng</button>
+    </div>
+    <p style="margin:0 0 10px;font-size:.86rem;color:var(--sc-ink-soft)">Xem trước nội dung, có thể chỉnh nhanh trước khi gửi vào nhóm chat (Zalo / Teams / Slack):</p>
+    <textarea id="sharePreviewText" class="field" readonly style="width:100%;max-width:none;min-height:260px;resize:vertical;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.82rem;line-height:1.5;background:#f7faf9;color:var(--sc-ink);white-space:pre"></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <button type="button" class="btn btn-ghost btn-sm" id="shareNativeBtn" style="display:none">Gửi qua app khác</button>
+      <button type="button" class="btn btn-sm" id="shareCopyBtn">📋 Copy nội dung</button>
+    </div>
+  </div>
+</div>
+
 <!-- Log Receipt modal opened from Activity Log invoice icon -->
 <div class="modal" id="logReceiptModal" role="dialog" aria-modal="true" aria-labelledby="logReceiptTitle">
   <div class="modal-box receipt-panel" style="max-width:44rem;text-align:left;padding:24px 28px">
@@ -3541,35 +3557,40 @@ function copyTextFallback(text){
 
 function shareOrderText(text){
   if(!text) return;
-  if(navigator.share){
-    navigator.share({ title: "Rủ là uống", text }).catch(err => {
-      if(err && err.name === "AbortError") return;
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(text).then(() => {
-          showModal("Đã copy đơn nước", "Đã copy nội dung đơn nước — dán vào nhóm chat nhé!");
-        }).catch(() => {
-          copyTextFallback(text);
-          showModal("Đã copy đơn nước", "Đã copy nội dung đơn nước — dán vào nhóm chat nhé!");
-        });
-      } else {
-        copyTextFallback(text);
-        showModal("Đã copy đơn nước", "Đã copy nội dung đơn nước — dán vào nhóm chat nhé!");
-      }
-    });
-    return;
-  }
+  const ta = $("#sharePreviewText");
+  const copyBtn = $("#shareCopyBtn");
+  const nativeBtn = $("#shareNativeBtn");
+  if(ta) ta.value = text;
+  if(copyBtn) copyBtn.textContent = "📋 Copy nội dung";
+  if(nativeBtn) nativeBtn.style.display = navigator.share ? "inline-flex" : "none";
+  $("#shareModal").classList.add("open");
+  if(ta) setTimeout(() => { ta.focus(); ta.select(); }, 40);
+}
+$("#shareCloseBtn").onclick = () => $("#shareModal").classList.remove("open");
+$("#shareModal").onclick = e => { if(e.target.id === "shareModal") $("#shareModal").classList.remove("open"); };
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape") $("#shareModal").classList.remove("open");
+});
+$("#shareCopyBtn").onclick = () => {
+  const text = $("#sharePreviewText").value;
+  const btn = $("#shareCopyBtn");
+  const markCopied = () => {
+    btn.textContent = "✓ Đã copy!";
+    setTimeout(() => { btn.textContent = "📋 Copy nội dung"; }, 2000);
+  };
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(() => {
-      showModal("Đã copy đơn nước", "Đã copy nội dung đơn nước — dán vào nhóm chat nhé!");
-    }).catch(() => {
-      copyTextFallback(text);
-      showModal("Đã copy đơn nước", "Đã copy nội dung đơn nước — dán vào nhóm chat nhé!");
-    });
+    navigator.clipboard.writeText(text).then(markCopied).catch(() => { copyTextFallback(text); markCopied(); });
   } else {
     copyTextFallback(text);
-    showModal("Đã copy đơn nước", "Đã copy nội dung đơn nước — dán vào nhóm chat nhé!");
+    markCopied();
   }
-}
+};
+$("#shareNativeBtn").onclick = () => {
+  const text = $("#sharePreviewText").value;
+  if(navigator.share){
+    navigator.share({ title: "Rủ là uống", text }).catch(() => {});
+  }
+};
 
 $("#shareOrderBtn").onclick = () => {
   const sh = curShop();
