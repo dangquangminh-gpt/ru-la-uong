@@ -1202,8 +1202,13 @@ html.gate-lock,body.gate-lock{overflow-y:auto!important;overflow-x:hidden!import
 }
 .vt-btn.active{background:#29766d;color:#fff;box-shadow:0 3px 10px rgba(41,118,109,.3)}
 @media (max-width:520px){
+  .topbar{padding-inline:10px;gap:6px}
+  .brand-text strong{font-size:.9rem}
+  .brand-text small{display:none}
+  .brand-logo{width:32px;height:32px}
   .topbar-right{gap:5px}
-  .vt-btn{padding:4px 7px;font-size:.7rem}
+  .vt-btn{padding:4px 7px;font-size:.69rem}
+  .lock-btn{padding:5px 9px;font-size:.73rem;white-space:nowrap}
   .sync-badge{display:none}
 }
 
@@ -1220,12 +1225,15 @@ body.view-mobile .gate-inner:not(.is-shop-locked) .greeting-title{
   max-width:min(76vw,21ch);font-size:1.18rem;line-height:1.22;padding-inline:6px;
 }
 body.view-mobile .invite-beacon{margin-top:10px;margin-bottom:10px;padding:6px 14px;font-size:.78rem}
-body.view-mobile .shop-carousel-wrap{max-width:340px;margin:0 auto;display:block}
+body.view-mobile .shop-carousel-wrap{max-width:min(76vw,296px);margin:0 auto;display:block}
 body.view-mobile #shopPrevBtn,body.view-mobile #shopNextBtn,body.view-mobile #shopCarouselDots{display:none!important}
 body.view-mobile .shop-grid{grid-template-columns:minmax(0,1fr)!important;width:100%}
 body.view-mobile .shop-card{
-  min-height:152px;padding:15px 16px;
+  min-height:152px;padding:14px 15px;
   display:flex;flex-direction:column;justify-content:center;text-align:left;
+}
+body.view-mobile #lockShopBtn{
+  max-width:min(78vw,300px);padding:12px 18px;font-size:.88rem;line-height:1.25;
 }
 .mobile-shop-pager{
   display:none;align-items:center;justify-content:center;gap:14px;margin-top:12px;
@@ -1452,7 +1460,7 @@ body.view-mobile .rotate-hint{display:none!important}
       <div class="shop-grid" id="shopGrid"></div>
       <button type="button" class="shop-nav-btn" id="shopNextBtn" aria-label="Quán tiếp" style="display:none">›</button>
     </div>
-    <div class="mobile-shop-pager" id="mobileShopPager" style="display:none">
+    <div class="mobile-shop-pager" id="mobileShopPager">
       <button type="button" class="shop-nav-btn" id="mShopPrev" aria-label="Quán trước">‹</button>
       <span class="nums" id="mShopCount">1 / 2</span>
       <button type="button" class="shop-nav-btn" id="mShopNext" aria-label="Quán tiếp">›</button>
@@ -1966,10 +1974,12 @@ body.view-mobile .rotate-hint{display:none!important}
 </div>
 <div class="rotate-hint" id="rotateHint">
   <div class="rotate-hint-box">
-    <div style="font-size:2rem;margin-bottom:8px">📱</div>
+    <div style="width:52px;height:52px;margin:0 auto 12px;border-radius:50%;background:#e6f4f1;color:#29766d;display:flex;align-items:center;justify-content:center">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>
+    </div>
     <strong>Màn hình đang hơi hẹp cho chế độ Web</strong>
-    <p>Xoay ngang máy để xem bảng đầy đủ, hoặc chuyển sang <b>chế độ Mobile (sơ đồ bàn)</b> để thao tác bằng 1 tay!</p>
-    <button type="button" class="btn btn-sm" id="rotateToMobileBtn">Chuyển sang Mobile 📱</button>
+    <p>Xoay ngang máy để xem bảng đầy đủ, hoặc chuyển sang <b>chế độ Mobile</b> để thao tác dễ hơn bằng 1 tay!</p>
+    <button type="button" class="btn btn-sm" id="rotateToMobileBtn" style="display:inline-flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>Chuyển sang Mobile</button>
   </div>
 </div>
 
@@ -4597,11 +4607,28 @@ function renderMobileShopCarousel(){
     ${infoText}${phoneText}
   </button>`;
   if(pager){
-    pager.classList.toggle("has-nav", total > 1);
+    const showNav = total > 1;
+    pager.classList.toggle("has-nav", showNav);
+    pager.style.display = showNav ? "inline-flex" : "none";
     $("#mShopCount").textContent = (v5ShopIdx + 1) + " / " + total;
   }
   const cardBtn = grid.querySelector("[data-shop-id]");
-  if(cardBtn) cardBtn.onclick = () => { S.activeShopId = cardBtn.dataset.shopId; save(); render(); };
+  if(cardBtn){
+    cardBtn.onclick = () => { S.activeShopId = cardBtn.dataset.shopId; save(); render(); };
+    // Touch swipe left/right to switch shops smoothly on iPhone
+    let sx = 0;
+    cardBtn.ontouchstart = e => { if(e.touches && e.touches[0]) sx = e.touches[0].clientX; };
+    cardBtn.ontouchend = e => {
+      if(!sx || !e.changedTouches || !e.changedTouches[0] || total <= 1) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      sx = 0;
+      if(Math.abs(dx) > 42){
+        v5ShopIdx = dx < 0 ? ((v5ShopIdx + 1) % total) : (((v5ShopIdx - 1) % total + total) % total);
+        S.activeShopId = S.shops[v5ShopIdx].id;
+        save(); render();
+      }
+    };
+  }
 }
 
 function renderSeatMap(){
