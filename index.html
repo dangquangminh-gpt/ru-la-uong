@@ -612,8 +612,9 @@ table,.nums{font-variant-numeric:tabular-nums}
 @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 
 /* Inviting visual beacon (replacing plain static subtitle text) */
+#inviteBeaconWrap{display:none!important}
 .invite-beacon{
-  margin:18px auto 0;
+  margin:18px auto 12px;
   display:inline-flex;align-items:center;gap:10px;
   padding:8px 16px;border-radius:999px;
   background:linear-gradient(90deg,rgba(41,118,109,.10),rgba(255,255,255,.9),rgba(41,118,109,.10));
@@ -621,6 +622,11 @@ table,.nums{font-variant-numeric:tabular-nums}
   border:1px solid rgba(41,118,109,.22);
   color:var(--sc-accent-deep);font-size:.86rem;font-weight:700;
   animation:shimmerInvite 3.2s linear infinite;
+}
+#lockShopBtn{
+  background:linear-gradient(90deg,#1d5d56,#29766d,#46a397,#29766d,#1d5d56);
+  background-size:220% 100%;
+  animation:shimmerInvite 3.2s linear infinite,ctaHalo 2.6s ease-in-out infinite;
 }
 @keyframes shimmerInvite{
   0%{background-position:200% 0}
@@ -1227,7 +1233,7 @@ body.view-mobile .gate-inner:not(.is-shop-locked) .greeting-title{
 body.view-mobile .invite-beacon{margin-top:10px;margin-bottom:10px;padding:6px 14px;font-size:.78rem}
 /* Unified 1-card shop carousel on BOTH Web & Mobile (opens on default shop, unpinned, ZERO jumping!) */
 #shopPrevBtn,#shopNextBtn,#shopCarouselDots{display:none!important}
-.shop-carousel-wrap{max-width:440px;margin:0 auto;display:block}
+.shop-carousel-wrap{max-width:440px;margin:16px auto 0;display:block}
 .shop-grid{grid-template-columns:minmax(0,1fr)!important;width:100%}
 .shop-card{
   min-height:152px;padding:15px 18px;
