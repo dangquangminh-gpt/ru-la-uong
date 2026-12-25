@@ -3491,12 +3491,17 @@ function formatShareText(snap){
 
   // Itemized lines grouped by member order
   const drinkCounts = {};
+  const drinkNotes = {};
   if(Array.isArray(snap.items) && snap.items.length){
     let idx = 0;
     let lastMember = "";
     snap.items.forEach(it => {
       const q = Number(it.qty) || 1;
       drinkCounts[it.drink] = (drinkCounts[it.drink] || 0) + q;
+      if(!it.isProxy && it.note){
+        if(!drinkNotes[it.drink]) drinkNotes[it.drink] = [];
+        drinkNotes[it.drink].push(q > 1 ? `${q} ly: ${it.note}` : it.note);
+      }
       if(!it.isProxy){
         idx++;
         lastMember = it.member;
@@ -3533,9 +3538,12 @@ function formatShareText(snap){
   const tallyKeys = Object.keys(drinkCounts);
   if(tallyKeys.length){
     lines.push("");
-    lines.push("📋 Gom món gọi quán:");
+    const phoneTag = (shopObj && shopObj.phone) ? ` (SĐT: ${shopObj.phone})` : "";
+    lines.push(`📋 Gom món gọi quán${phoneTag}:`);
     tallyKeys.forEach(name => {
-      lines.push(`• ${name} × ${drinkCounts[name]}`);
+      const noteList = drinkNotes[name];
+      const noteSuffix = (noteList && noteList.length) ? ` (${noteList.join("; ")})` : "";
+      lines.push(`• ${name} × ${drinkCounts[name]}${noteSuffix}`);
     });
   }
 
