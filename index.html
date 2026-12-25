@@ -3339,7 +3339,7 @@ let remindShown = false;
 let hasVisitedBelow = false;
 function openRemindModal(){
   const sh = curShop(), t = getTotals(sh);
-  $("#remindText").textContent = `Đơn "${sh.name}" (${t.cups} ly · ${fm(t.total)}) đã được chốt lúc ${sh.chotAt}. Bạn nhớ ghé quầy thanh toán nhé, hoặc bấm "Hủy đơn đặt" để reset và chọn quán khác.`;
+  $("#remindText").innerHTML = `Đơn <strong>"${esc(sh.name)}"</strong> (<strong>${t.cups} ly · ${fm(t.total)}</strong>) đã được chốt lúc <strong>${esc(sh.chotAt)}</strong>. Bạn nhớ ghé <strong>quầy thanh toán</strong> nhé, hoặc bấm <strong style="color:#b23a2c">"Hủy đơn đặt"</strong> để reset và chọn quán khác.`;
   $("#remindCancelOrder").style.display = "inline-flex";
   $("#remindModal").classList.add("open");
 }
@@ -3700,7 +3700,7 @@ function formatShareText(snap){
   if(isSponsor){
     lines.push(`🎉 RỦ LÀ UỐNG · HÔM NAY ${snap.sponsorName.toUpperCase()} BAO!`);
   } else {
-    lines.push(`🧋 RỦ LÀ UỐNG · ${dmy}`);
+    lines.push(`🥤 RỦ LÀ UỐNG · ${dmy}`);
   }
   lines.push(`🏪 Quán: ${snap.shopName} (chốt bởi ${snap.chotBy || "-"} · ${snap.chotAt || "-"})`);
   if(shopObj && shopObj.phone) lines.push(`📞 SĐT: ${shopObj.phone}`);
