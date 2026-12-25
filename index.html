@@ -556,8 +556,26 @@ table,.nums{font-variant-numeric:tabular-nums}
 
 .gate-inner{
   position:relative;z-index:5;width:100%;max-width:54rem;
+  display:flex;flex-direction:column;align-items:center;
   transform:translate3d(0,calc(var(--p) * -36px),0);
 }
+.gate-inner.is-shop-locked{padding-top:14px}
+@media (min-width:768px){.gate-inner.is-shop-locked{padding-top:56px}}
+.gate-inner.is-shop-locked .gate-shop-info{order:0;margin:0 auto 10px}
+.gate-inner.is-shop-locked #shopEvidenceBadge{order:1;margin:0 auto 14px}
+.gate-inner.is-shop-locked .open-sign{display:none}
+.gate-inner.is-shop-locked #priceUpdatedHeroBadge{order:3}
+.gate-inner.is-shop-locked #sponsorHeroPill{order:4}
+.gate-inner.is-shop-locked .greeting-title{
+  order:5;margin-top:16px;
+  font-size:clamp(1.62rem,1.25rem + 2.2vw,2.85rem);
+  max-width:min(86vw,21ch);line-height:1.18;
+}
+.gate-inner.is-shop-locked #scrollActionHint{order:6;margin-top:24px}
+.gate-inner > div:has(#gateShopInfoLine){order:0}
+.gate-inner > div:has(#shopEvidenceBadge){order:1}
+.gate-inner > div:has(#priceUpdatedHeroBadge){order:3}
+.gate-inner > div:has(#sponsorHeroPill){order:4}
 .greeting-title{
   margin:0 auto;max-width:min(82vw,24ch);padding-inline:12px;
   font-family:var(--sc-font-display);
@@ -566,12 +584,20 @@ table,.nums{font-variant-numeric:tabular-nums}
   text-wrap:balance;color:var(--sc-ink);
   animation:fadeUp 720ms var(--sc-ease) both;
 }
-.gate-shop-info{
-  display:none;align-items:center;justify-content:center;gap:6px 12px;flex-wrap:wrap;
-  max-width:min(80vw,30rem);margin:10px auto 0;padding:8px 14px;border-radius:12px;
-  background:rgba(255,255,255,.76);border:1px solid rgba(41,118,109,.18);
-  font-size:.8rem;line-height:1.35;color:var(--sc-ink-soft);
+@media (max-width:520px){
+  .gate-inner:not(.is-shop-locked){padding-top:26px}
+  .gate-inner:not(.is-shop-locked) .open-sign{margin-bottom:10px;padding:5px 12px;font-size:.74rem}
+  .gate-inner:not(.is-shop-locked) .greeting-title{
+    max-width:min(74vw,20ch);font-size:1.14rem;line-height:1.22;padding-inline:8px;
+  }
 }
+.gate-shop-info{
+  display:none;align-items:center;justify-content:center;gap:4px 12px;flex-wrap:wrap;
+  max-width:min(70vw,22rem);margin:0 auto 10px;padding:2px 8px;
+  background:transparent;border:0;text-align:center;
+  font-size:.78rem;line-height:1.4;color:var(--sc-ink-soft);
+}
+.gate-shop-info > span:first-child{flex-basis:100%}
 .gate-shop-info.show{display:inline-flex}
 .gate-shop-info a{color:var(--sc-accent-deep);font-weight:700;text-decoration:none}
 .gate-shop-info a:hover{text-decoration:underline}
@@ -2013,13 +2039,15 @@ function fitGreetingTitle(){
   const el = $("#greetingTitle");
   if(!el) return;
   el.style.fontSize = "";
+  const lockedOnMobile = Boolean(S && S.shopLocked && window.innerWidth < 520);
+  const maxLines = lockedOnMobile ? 3 : 2;
   let size = parseFloat(getComputedStyle(el).fontSize) || 40;
-  const minSize = window.innerWidth < 520 ? 18 : 22;
+  const minSize = window.innerWidth < 520 ? (lockedOnMobile ? 22 : 18) : 22;
   let guard = 0;
   while(guard < 16 && size > minSize){
-    const lh = parseFloat(getComputedStyle(el).lineHeight) || (size * 1.12);
+    const lh = parseFloat(getComputedStyle(el).lineHeight) || (size * 1.15);
     const lines = Math.round(el.getBoundingClientRect().height / lh);
-    if(lines <= 2) break;
+    if(lines <= maxLines) break;
     size -= 2;
     el.style.fontSize = size + "px";
     guard++;
@@ -2583,6 +2611,8 @@ function render(){
   $("#tunnelSub").textContent = sh.name;
   $("#tunnelTitle").textContent = `Mời vào quán · ${sh.name}`;
   $("#scrollActionHint").classList.toggle("show", S.shopLocked);
+  const gateInner = $(".gate-inner");
+  if(gateInner) gateInner.classList.toggle("is-shop-locked", Boolean(S.shopLocked));
   $("#counterTunnel").classList.toggle("enabled", S.shopLocked && orderLocked);
   const chHint = $("#checkoutScrollHint");
   if(chHint) chHint.classList.toggle("show", S.shopLocked && orderLocked);
@@ -2674,7 +2704,7 @@ function render(){
   const infoBits = [];
   if(sh.info) infoBits.push(`<span>📍 ${esc(sh.info)}</span>`);
   if(sh.phone) infoBits.push(`<a href="tel:${esc(sh.phone.replace(/\s+/g,""))}">📞 ${esc(sh.phone)}</a>`);
-  if(sh.mapUrl) infoBits.push(`<a href="${esc(sh.mapUrl)}" target="_blank" rel="noopener noreferrer">🗺 Google Maps ↗</a>`);
+  if(sh.mapUrl) infoBits.push(`<a href="${esc(sh.mapUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:4px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3z"/><path d="M9 3v15"/><path d="M15 6v15"/></svg>Google Maps<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>`);
   $("#orderShopInfoLine").style.display = infoBits.length ? "flex" : "none";
   $("#orderShopInfoLine").innerHTML = infoBits.join("");
   const gateInfo = $("#gateShopInfoLine");
