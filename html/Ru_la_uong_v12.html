@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rủ là uống – Đặt nước tuần</title>
+<style>
+:root{--t:#6e9a96;--l:#e6f0ee;--y:#fff8dc;--ok:#c6efce;--no:#ffc7ce;--w:#ffeb9c;--k:#7b8794}
+*{box-sizing:border-box}
+body{font:14px/1.4 Arial,sans-serif;margin:0;background:#f4f8f7;color:#222}
+header{background:var(--t);color:#fff;text-align:center;padding:14px 10px}
+h1{margin:0;font-size:22px}header i{font-size:13px}
+main{max-width:1500px;margin:auto;padding:10px}
+h2{font-size:16px;color:#3f6e69;margin:20px 0 6px}h3{font-size:14px;margin:6px 0}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0;font-weight:bold;color:#3f6e69}
+button,.btn{background:var(--t);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font:bold 14px Arial}
+button.sec,.btn{background:#fff;color:#3f6e69;border:1px solid var(--t)}
+button.x{padding:2px 9px;background:#c0504d;color:#fff;border:0}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f0a500}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;background:#fff}
+th,td{border:1px solid #c5d3cf;padding:4px 6px;text-align:center;white-space:nowrap}
+th{background:var(--t);color:#fff}th small{font-weight:normal}
+td.n{text-align:left;font-weight:bold}
+.today{background:#2e7d32}.off{background:#eceff1;color:#9e9e9e}
+.in{background:var(--y)}.ok{background:var(--ok);color:#060}.no{background:var(--no);color:#900}
+.go{background:var(--k);color:#fff;font-style:italic}.warn{background:var(--w)}.kick{background:#c0504d;color:#fff}
+select,input{font:inherit;padding:3px;max-width:170px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+#big{display:flex;gap:14px;align-items:center;background:#fffbf0;border:1px solid #e0a458;padding:10px;margin:8px 0;flex-wrap:wrap}
+#big img{width:240px;height:240px;object-fit:contain;background:#fff}
+#md{display:none;position:fixed;inset:0;background:#0006;align-items:center;justify-content:center;z-index:9}
+#mb{background:#fff;padding:26px 34px;border-radius:10px;font-size:20px;font-weight:bold;color:#3f6e69;text-align:center;max-width:90%}
+</style>
+</head>
+<body>
+<header><h1>🧋 RỦ LÀ UỐNG – ĐẶT NƯỚC TUẦN</h1><i>“Uống là yêu, Kick là thương – Một lần rủ, Một đời uống.”</i></header>
+<main>
+<div class="bar" id="top"></div>
+<div id="big"></div>
+<h2>📋 Đặt nước (chỉ nhập được hôm nay, khi chưa chốt)</h2>
+<div class="wrap"><table id="t1"></table></div>
+<h2>💳 Tổng kết & thanh toán</h2>
+<div class="wrap"><table id="t2"></table></div>
+<h2>⚙️ Quản lý thành viên, món nước, cấu hình</h2>
+<div id="mg"></div>
+</main>
+<div id="md" onclick="this.style.display='none'"><div id="mb"></div></div>
+<script>
+const DAYS=["Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6"];
+const $=s=>document.querySelector(s), p2=n=>String(n).padStart(2,"0");
+const fm=n=>n?Math.round(n).toLocaleString("vi-VN"):"-";
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mem={}, store={get:()=>{try{return localStorage.getItem("rlu")}catch(e){return mem.v}},set:v=>{try{localStorage.setItem("rlu",v)}catch(e){mem.v=v}}};
+const blank=()=>DAYS.map(()=>({o:{},p1:"",p2:"",chot:""}));
+function def(){return{
+ members:["Minh","Hùng","Daiyan","Đức","Huy","Hiển","Cường","Sòne","Tiến","Dương"].map(n=>({n,qr:""})),
+ menu:[["Tôi không muốn uống",0],["Tắc xí muội",15000],["Chanh tươi",15000],["Chanh muối",15000],["Nước cam",15000],["Nước dừa",15000],["Đá me",15000],["Sâm dứa sữa",15000],["Nước ngọt",15000],["Bò húc",17000],["Cà phê đen",15000],["Cà phê sữa",20000]].map(([n,p])=>({n,p})),
+ cfg:{ship:1000,kick:3,key:"Hùng"},week:"",days:blank()}}
+let S; try{S=JSON.parse(store.get())}catch(e){} if(!S||!S.members)S=def();
+const save=()=>store.set(JSON.stringify(S));
+function msg(t){$("#mb").textContent=t;$("#md").style.display="flex"}
+
+// Giờ Việt Nam = UTC+7, tuần Thứ 2 → Thứ 6
+function vn(){const d=new Date(Date.now()+7*36e5),wd=(d.getUTCDay()+6)%7;
+ const m=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-wd));
+ return{wd,mon:m.toISOString().slice(0,10),hm:p2(d.getUTCHours())+":"+p2(d.getUTCMinutes())+" "+p2(d.getUTCDate())+"/"+p2(d.getUTCMonth()+1)}}
+const dd=(mon,d)=>{const x=new Date(mon+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+d);return p2(x.getUTCDate())+"/"+p2(x.getUTCMonth()+1)};
+// Sang tuần mới: xóa sạch dữ liệu đặt nước đúng 1 lần rồi đặt bình thường
+function chk(){const m=vn().mon;if(S.week!==m){if(S.week&&S.week<m)S.days=blank();S.week=m;save()}}
+
+// Tính tiền từng thành viên theo 5 ngày
+function row(n){const r=[];let pr=0;
+ for(let d=0;d<5;d++){const o=S.days[d].o[n]||{m:"",q:""},go=pr>=S.cfg.kick;let ly=0,nn=0,ship=0,pay=0;
+  if(!go&&o.m){if(o.m===S.menu[0].n)nn=1;else{ly=+o.q||1;const it=S.menu.find(x=>x.n===o.m);ship=ly*S.cfg.ship;pay=ly*(it?it.p:0)+ship}}
+  r.push({go,ly,nn,ship,pay,o});pr+=nn}
+ return r}
+const dn=()=>{const k=(S.cfg.key||"").trim().toLowerCase(),m=k&&S.members.find(m=>m.n.toLowerCase().includes(k));return m?m.n:""};
+const p1=d=>S.days[d].p1||dn();
+function qrUrl(l){l=(l||"").trim();const m=l.match(/\/d\/([^\/?#]+)/)||l.match(/[?&]id=([^&]+)/);return m?"https://drive.google.com/uc?export=view&id="+m[1]:l}
+
+function render(){
+ const v=vn(),t=v.wd<5?v.wd:-1,no=S.menu[0].n,names=S.members.map(m=>m.n).filter(Boolean);
+ const rows=S.members.map((m,i)=>({m,i})).filter(x=>x.m.n).map(x=>({...x,r:row(x.m.n)}));
+ const opt=(arr,sel,ph)=>`<option value="">${ph}</option>`+arr.map(x=>`<option${x===sel?" selected":""}>${esc(x)}</option>`).join("");
+ $("#top").innerHTML=`<button onclick="chot()">🥤 Chốt đặt nước</button><span>🕒 Giờ VN: ${v.hm} • Hôm nay: ${t>=0?DAYS[t]:"không phải ngày đặt nước"} • Tuần ${dd(v.mon,0)} – ${dd(v.mon,4)}</span>
+ <button class="sec" onclick="ex()">⬇ Xuất dữ liệu</button><label class="btn">⬆ Nhập dữ liệu<input type="file" hidden accept=".json" onchange="im(this.files[0])"></label>`;
+ // QR người lấy nước 1 hôm nay (hiện 1 chỗ)
+ const a=t>=0?p1(t):"",am=S.members.find(x=>x.n===a),au=am?qrUrl(am.qr):"";
+ $("#big").innerHTML=t<0?"<b>Cuối tuần: chưa có đơn nào đang mở.</b>":`<div><b>🛵 QR NHẬN TIỀN – Người lấy nước 1 hôm nay:</b><br>${a?esc(a):"(chưa chọn)"}</div>${au?`<img src="${esc(au)}" alt="QR của ${esc(a)}">`:(a?"<span>(chưa có link QR – dán ở mục Quản lý)</span>":"")}`;
+ // Bảng đặt nước
+ let h=`<tr><th rowspan=2>Thành viên</th>${DAYS.map((x,d)=>`<th colspan=4 class="${d==t?"today":""}">${x} – ${dd(v.mon,d)}<br><small>${d==t?(S.days[d].chot?"✅ Hôm nay – đã chốt "+S.days[d].chot:"🟢 Hôm nay – đang mở"):d<v.wd?"🔒 Đã qua":"⏳ Chưa đến"}</small></th>`).join("")}<th rowspan=2>Tổng ly</th><th rowspan=2>Tổng trả</th><th rowspan=2>Nhớ nha</th><th rowspan=2>Trạng thái</th></tr><tr>${DAYS.map(()=>"<th>Món</th><th>SL</th><th>Ship</th><th>Trả</th>").join("")}</tr>`;
+ rows.forEach(({m,i,r})=>{const kn=r.reduce((s,c)=>s+c.nn,0),kick=kn>=S.cfg.kick;
+  h+=`<tr><td class="n ${kick?"kick":kn?"warn":""}">${esc(m.n)}</td>`;
+  r.forEach((c,d)=>{const edit=d==t&&!S.days[d].chot&&!c.go,cl=d==t?"":"off",o=c.o;
+   if(c.go){h+=`<td colspan=4 class="go">GAME OVER</td>`;return}
+   h+=`<td class="${edit?"in":cl} ${c.nn?"no":c.ly?"ok":""}">${edit?`<select onchange="setM(${i},${d},this.value)">${opt(S.menu.map(x=>x.n),o.m,"— chọn món —")}</select>`:esc(o.m)}</td>`
+    +`<td class="${edit?"in":cl}">${edit&&o.m&&o.m!==no?`<select onchange="setQ(${i},${d},this.value)">${[1,2,3,4,5].map(k=>`<option${k==(o.q||1)?" selected":""}>${k}</option>`).join("")}</select>`:(c.ly||"")}</td>`
+    +`<td class="${cl}">${fm(c.ship)}</td><td class="${cl}"><b>${fm(c.pay)}</b></td>`});
+  h+=`<td>${r.reduce((s,c)=>s+c.ly,0)}</td><td><b>${fm(r.reduce((s,c)=>s+c.pay,0))}</b></td><td>${kn}</td><td class="${kick?"no":kn?"warn":"ok"}">${kick?"Đã bị Kick – GAME OVER":kn?`Cảnh báo (${kn}/${S.cfg.kick})`:"Ổn ✔"}</td></tr>`});
+ $("#t1").innerHTML=h;
+ // Tổng kết & thanh toán theo ngày
+ let s=`<tr><th>Ngày</th><th>Trạng thái</th><th>Người lấy nước 1<br><small>(bắt buộc – QR nhận tiền)</small></th><th>Người lấy nước 2<br><small>(tuỳ chọn)</small></th><th>Số người đặt</th><th>Tiền nước</th><th>Ship NLN 1</th><th>Ship NLN 2</th><th>Tổng cần thu</th><th>QR</th></tr>`;
+ DAYS.forEach((x,d)=>{const day=S.days[d],open=d==t&&!day.chot;let n=0,pay=0,shp=0;
+  rows.forEach(({r})=>{const c=r[d];if(c.ly>0)n++;pay+=c.pay;shp+=c.ship});
+  const A=p1(d),B=day.p2,k=(A?1:0)+(B?1:0),sh=k?shp/k:0,mm=S.members.find(q=>q.n===A),u=mm?qrUrl(mm.qr):"";
+  const sel=(k2,val)=>open?`<select onchange="setP(${d},${k2},this.value)">${opt(names,val,"— chọn —")}</select>`:esc(val);
+  s+=`<tr class="${d==t?"":"off"}"><td><b>${x}</b> ${dd(v.mon,d)}</td><td>${d==t?(day.chot?"✅ Đã chốt "+day.chot:"🟢 Đang mở"):d<v.wd?"🔒 Đã qua":"⏳ Chưa đến"}</td><td class="${open?"in":""}">${sel(1,A)}</td><td class="${open?"in":""}">${sel(2,B)}</td><td>${n}</td><td>${fm(pay-shp)}</td><td>${A?fm(sh):"-"}</td><td>${B?fm(sh):"-"}</td><td><b>${fm(pay)}</b></td><td>${u?`<img src="${esc(u)}" width=120 height=120 alt="QR">`:(A?"(chưa có link QR)":"")}</td></tr>`});
+ $("#t2").innerHTML=s;
+ // Quản lý
+ const inp=(v2,fn,w)=>`<input value="${esc(v2)}" ${w?`style="width:${w}px"`:""} onchange="${fn}">`;
+ $("#mg").innerHTML=`<div class="grid">
+ <div><h3>👥 Thành viên & link ảnh QR (Google Drive, ảnh 120×120 px trở lên)</h3><div class="wrap"><table>${S.members.map((m,i)=>`<tr><td>${inp(m.n,`eM(${i},'n',this.value)`)}</td><td>${inp(m.qr,`eM(${i},'qr',this.value)`,240)}</td><td><button class="x" onclick="dM(${i})">×</button></td></tr>`).join("")}</table></div><button class="sec" onclick="aM()">+ Thêm thành viên</button></div>
+ <div><h3>🧋 Món nước (dòng 1 là lựa chọn “không uống”, giá 0đ)</h3><div class="wrap"><table>${S.menu.map((m,i)=>`<tr><td>${inp(m.n,`eI(${i},'n',this.value)`)}</td><td>${inp(m.p,`eI(${i},'p',this.value)`,90)}</td><td>${i?`<button class="x" onclick="dI(${i})">×</button>`:""}</td></tr>`).join("")}</table></div><button class="sec" onclick="aI()">+ Thêm món</button></div>
+ <div><h3>⚙️ Cấu hình</h3><p>Phí ship mỗi ly (đ): ${inp(S.cfg.ship,"cf('ship',this.value)",90)}</p><p>Ngưỡng bị Kick (lần Nhớ nha/tuần): ${inp(S.cfg.kick,"cf('kick',this.value)",60)}</p><p>Người lấy nước 1 mặc định (tên chứa): ${inp(S.cfg.key,"cf('key',this.value)",110)}</p>
+ <p style="font-size:12px;color:#555">Dữ liệu lưu trong trình duyệt của máy này. Muốn dùng chung nhiều máy: bấm “Xuất dữ liệu” rồi “Nhập dữ liệu” ở máy khác. Sang tuần mới dữ liệu đặt nước tự xóa đúng 1 lần.</p></div></div>`}
+
+function setM(i,d,val){const n=S.members[i].n,o=S.days[d].o[n]=S.days[d].o[n]||{m:"",q:""};o.m=val;o.q=!val||val===S.menu[0].n?"":(o.q||1);save();render()}
+function setQ(i,d,val){S.days[d].o[S.members[i].n].q=+val;save();render()}
+function setP(d,k,val){S.days[d]["p"+k]=val;save();render()}
+function chot(){const v=vn();
+ if(v.wd>4)return msg("Hôm nay không phải ngày đặt nước (Thứ 2 – Thứ 6).");
+ const d=v.wd,day=S.days[d];
+ if(day.chot)return msg("Hôm nay đã chốt đặt nước rồi.");
+ if(!p1(d))return msg('Chưa chọn "Người lấy nước 1" (bắt buộc). Hãy chọn trước khi chốt.');
+ S.members.forEach(m=>{if(!m.n)return;const c=row(m.n)[d];if(!c.go&&!(day.o[m.n]&&day.o[m.n].m))day.o[m.n]={m:S.menu[0].n,q:""}}); // ô trống → "không muốn uống" (+1 Nhớ nha)
+ day.chot=v.hm;save();render();msg("Chúc mọi người ngon miệng!")}
+function eM(i,k,val){val=val.trim();const m=S.members[i];
+ if(k==="n"){if(!val||S.members.some((x,j)=>j!==i&&x.n===val))return msg("Tên trống hoặc bị trùng.");
+  if(val!==m.n)S.days.forEach(d=>{if(d.o[m.n]){d.o[val]=d.o[m.n];delete d.o[m.n]}})}
+ m[k]=val;save();render()}
+function dM(i){S.members.splice(i,1);save();render()}
+function aM(){S.members.push({n:"Thành viên "+(S.members.length+1),qr:""});save();render()}
+function eI(i,k,val){const it=S.menu[i];
+ if(k==="n"){val=val.trim();if(!val||S.menu.some((x,j)=>j!==i&&x.n===val))return msg("Tên món trống hoặc bị trùng.");
+  S.days.forEach(d=>Object.values(d.o).forEach(o=>{if(o.m===it.n)o.m=val}))}
+ it[k]=k==="p"?(+val||0):val;save();render()}
+function dI(i){S.menu.splice(i,1);save();render()}
+function aI(){S.menu.push({n:"Món mới "+S.menu.length,p:15000});save();render()}
+function cf(k,val){S.cfg[k]=k==="key"?val:Math.max(0,+val||0);save();render()}
+function ex(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="ru-la-uong-"+vn().mon+".json";a.click()}
+function im(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.members||!x.menu)throw 0;S=x;chk();save();render()}catch(e){msg("File dữ liệu không hợp lệ.")}};r.readAsText(f)}
+
+chk();render();
+let lk=vn().mon+vn().wd;
+setInterval(()=>{const v=vn(),k=v.mon+v.wd;if(k!==lk){lk=k;chk();render()}},30000);
+</script>
+</body>
+</html>

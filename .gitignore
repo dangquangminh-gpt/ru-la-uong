@@ -1,0 +1,6 @@
+# Bỏ qua repo tham khảo bên thứ 3 & file tạm
+scroll-craft/
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
