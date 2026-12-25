@@ -3526,7 +3526,7 @@ function formatShareText(snap){
     lines.push(`👥 ${snap.people} người · ${snap.cups} ly`);
     lines.push(`💵 Tiền nước: ${fmtOrDash(snap.drinks)} | Ship: ${fmtOrDash(snap.ship)}`);
     lines.push(`💰 Tổng cộng: ${fmtOrDash(snap.total)}`);
-    if(snap.collector) lines.push(`💳 Người nhận tiền: ${snap.collector}`);
+    if(snap.collectorConfirmed && snap.collector) lines.push(`💳 Người nhận tiền: ${snap.collector}`);
   }
 
   // Drink tally for calling the shop
