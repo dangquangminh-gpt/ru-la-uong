@@ -877,6 +877,61 @@ tr.proxy-row td{background:#f7fbfa;padding-top:7px;padding-bottom:7px;border-bot
 .sync-badge.is-sync i{background:#e5a93b}
 .sync-badge.is-off{background:#fdecec;border-color:rgba(192,57,43,.28);color:#9f281c}
 .sync-badge.is-off i{background:#c0392b}
+/* Consensus 3-member order-lock progress card */
+.chot-progress-card{
+  display:none;margin-top:16px;padding:18px 20px;border-radius:var(--sc-r-lg);
+  background:linear-gradient(135deg,#ffffff 0%,#f1f9f7 100%);
+  border:1.5px solid rgba(41,118,109,.28);
+  box-shadow:var(--sc-shadow-1);
+}
+.chot-progress-card.show{display:block;animation:fadeUp 320ms var(--sc-ease) both}
+.chot-prog-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.chot-prog-head strong{display:block;font-family:var(--sc-font-display);font-size:1.08rem;color:var(--sc-ink)}
+.chot-prog-head small{display:block;margin-top:3px;font-size:.86rem;color:var(--sc-ink-soft)}
+.chot-prog-count{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:999px;font-size:.84rem;font-weight:800;
+  background:var(--sc-ok-bg);color:var(--sc-ok-ink);border:1px solid rgba(17,84,44,.18);
+  white-space:nowrap;
+}
+.chot-bar-track{
+  position:relative;height:14px;border-radius:999px;overflow:hidden;
+  background:#dcebe7;border:1px solid rgba(41,118,109,.16);
+  margin-bottom:14px;
+}
+.chot-bar-fill{
+  position:relative;height:100%;width:0%;border-radius:999px;overflow:hidden;
+  background:linear-gradient(90deg,#29766d 0%,#3da498 55%,#56b3a8 100%);
+  transition:width 420ms cubic-bezier(0.22,1,0.36,1);
+}
+.chot-bar-fill::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);
+  animation:barShimmer 2s ease-in-out infinite;
+}
+@keyframes barShimmer{
+  0%{transform:translateX(-100%)}
+  100%{transform:translateX(100%)}
+}
+@media (prefers-reduced-motion:reduce){.chot-bar-fill::after{animation:none}}
+.chot-chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chot-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 11px;border-radius:999px;font-size:.8rem;font-weight:700;
+  border:1.5px dashed rgba(41,118,109,.28);background:#f6faf9;color:var(--sc-ink-soft);
+}
+.chot-chip.is-proposer{
+  border-style:solid;border-color:rgba(217,146,32,.48);
+  background:#fff8e3;color:#6e4706;
+}
+.chot-chip.is-done{
+  border-style:solid;border-color:rgba(17,110,64,.32);
+  background:#e7f6ee;color:#11542c;
+}
+.chot-prog-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 @keyframes stampDropQr{
   0%{opacity:0;transform:rotate(-15deg) scale(1.75)}
   70%{opacity:.95;transform:rotate(-9deg) scale(0.95)}
@@ -1138,6 +1193,24 @@ tr.proxy-row td{background:#f7fbfa;padding-top:7px;padding-bottom:7px;border-bot
           </thead>
           <tbody id="orderBody"></tbody>
         </table>
+      </div>
+    </div>
+
+    <div class="chot-progress-card" id="chotProgressCard" aria-live="polite">
+      <div class="chot-prog-head">
+        <div>
+          <strong id="chotProgTitle">⏳ Đang chờ xác nhận đi đơn</strong>
+          <small id="chotProgSub">Cần thêm 3 thành viên khác xác nhận để đơn được chốt thật sự.</small>
+        </div>
+        <span class="chot-prog-count nums" id="chotProgCount">0 / 3</span>
+      </div>
+      <div class="chot-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="chotBarTrack">
+        <div class="chot-bar-fill" id="chotBarFill"></div>
+      </div>
+      <div class="chot-chips" id="chotProgChips"></div>
+      <div class="chot-prog-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="chotCancelPendingBtn">Hủy yêu cầu chốt</button>
+        <button type="button" class="btn btn-confirm-hl btn-sm" id="chotVoteBtn" style="padding:9px 18px;font-size:.88rem">✓ Xác nhận đi đơn</button>
       </div>
     </div>
 
@@ -1836,7 +1909,8 @@ function splitStateForFirebase(state){
       paidAt: sh.paidAt || "",
       paidBy: sh.paidBy || "",
       collector: sh.collector || "",
-      collectorConfirmed: Boolean(sh.collectorConfirmed)
+      collectorConfirmed: Boolean(sh.collectorConfirmed),
+      chotPending: sh.chotPending || null
     };
     const encodedOrd = {};
     Object.keys(sh.orders || {}).forEach(memName => {
@@ -1961,6 +2035,7 @@ function applyRemoteSnapshot(nodeName, val){
           sh.paidBy = m.paidBy || "";
           sh.collector = m.collector || "";
           sh.collectorConfirmed = Boolean(m.collectorConfirmed);
+          sh.chotPending = m.chotPending || null;
         }
       });
     } else if(nodeName === "orders"){
@@ -2229,6 +2304,8 @@ function getTotals(sh){
 function render(){
   const sh = curShop();
   const orderLocked = Boolean(sh.chotAt);
+  const chotPending = (!orderLocked && sh.chotPending && sh.chotPending.by) ? sh.chotPending : null;
+  const orderFrozen = orderLocked || Boolean(chotPending);
   const t = getTotals(sh);
 
   $("#topClock").textContent = "Giờ VN " + vnNow().full;
@@ -2426,15 +2503,15 @@ function render(){
         <td>
           <div class="proxy-label">
             <span>↳ Đặt hộ</span>
-            <input type="text" class="proxy-note" placeholder="cho ai?" value="${esc(px.note || "")}" data-px-note="${i}:${pi}"${orderLocked ? " disabled" : ""}>
-            ${!orderLocked ? `<button type="button" class="proxy-del" title="Xóa ly đặt hộ" data-px-del="${i}:${pi}">×</button>` : ""}
+            <input type="text" class="proxy-note" placeholder="cho ai?" value="${esc(px.note || "")}" data-px-note="${i}:${pi}"${orderFrozen ? " disabled" : ""}>
+            ${!orderFrozen ? `<button type="button" class="proxy-del" title="Xóa ly đặt hộ" data-px-del="${i}:${pi}">×</button>` : ""}
           </div>
         </td>
         <td>
-          <select class="field" aria-label="Món đặt hộ của ${esc(m.n)}" data-px-m="${i}:${pi}"${orderLocked ? " disabled" : ""}>${menuOpts(px.m || "")}</select>
-          ${px.m ? `<input type="text" class="field" style="margin-top:6px;width:100%;max-width:none;padding:5px 9px;font-size:.82rem;background:#fff" placeholder="Ghi chú (ít đường, đá riêng...)" aria-label="Ghi chú món đặt hộ của ${esc(m.n)}" data-px-dnote="${i}:${pi}" value="${esc(px.drinkNote || "")}"${orderLocked ? " disabled" : ""}>` : ""}
+          <select class="field" aria-label="Món đặt hộ của ${esc(m.n)}" data-px-m="${i}:${pi}"${orderFrozen ? " disabled" : ""}>${menuOpts(px.m || "")}</select>
+          ${px.m ? `<input type="text" class="field" style="margin-top:6px;width:100%;max-width:none;padding:5px 9px;font-size:.82rem;background:#fff" placeholder="Ghi chú (ít đường, đá riêng...)" aria-label="Ghi chú món đặt hộ của ${esc(m.n)}" data-px-dnote="${i}:${pi}" value="${esc(px.drinkNote || "")}"${orderFrozen ? " disabled" : ""}>` : ""}
         </td>
-        <td>${px.m ? `<select class="field qty" aria-label="SL đặt hộ" data-px-q="${i}:${pi}"${orderLocked ? " disabled" : ""}>${[1,2,3,4,5].map(n => `<option value="${n}"${n === pq ? " selected" : ""}>${n}</option>`).join("")}</select>` : `<span style="color:var(--sc-ink-soft)">-</span>`}</td>
+        <td>${px.m ? `<select class="field qty" aria-label="SL đặt hộ" data-px-q="${i}:${pi}"${orderFrozen ? " disabled" : ""}>${[1,2,3,4,5].map(n => `<option value="${n}"${n === pq ? " selected" : ""}>${n}</option>`).join("")}</select>` : `<span style="color:var(--sc-ink-soft)">-</span>`}</td>
         <td class="num nums" style="color:var(--sc-ink-soft)">${pDC ? fm(pDC) : "-"}</td>
         <td class="num nums" style="color:var(--sc-ink-soft)">${pSC ? fm(pSC) : "-"}</td>
         <td class="num nums" style="color:var(--sc-ink-soft)">${(pDC + pSC) ? fm(pDC + pSC) : "-"}</td>
@@ -2469,14 +2546,14 @@ function render(){
       <td class="member-name">
         <div class="member-cell">
           <span><span class="member-idx nums">${i + 1}.</span>${esc(m.n)}${isTodaySponsor ? ` <span class="badge" style="background:#ffeab0;color:#6e4706;margin-left:4px">Bao cả nhà</span>` : ""}</span>
-          ${!orderLocked ? `<button type="button" class="proxy-add-btn" data-px-add="${i}">+ Đặt hộ</button>` : ""}
+          ${!orderFrozen ? `<button type="button" class="proxy-add-btn" data-px-add="${i}">+ Đặt hộ</button>` : ""}
         </div>
       </td>
       <td>
-        <select class="field" aria-label="Món của ${esc(m.n)}" data-m-idx="${i}"${orderLocked ? " disabled" : ""}>${menuOpts(o.m)}</select>
-        ${o.m ? `<input type="text" class="field" style="margin-top:6px;width:100%;max-width:none;padding:5px 9px;font-size:.82rem;background:#fff" placeholder="Ghi chú (ít đường, đá riêng...)" aria-label="Ghi chú của ${esc(m.n)}" data-note-idx="${i}" value="${esc(o.note || "")}"${orderLocked ? " disabled" : ""}>` : ""}
+        <select class="field" aria-label="Món của ${esc(m.n)}" data-m-idx="${i}"${orderFrozen ? " disabled" : ""}>${menuOpts(o.m)}</select>
+        ${o.m ? `<input type="text" class="field" style="margin-top:6px;width:100%;max-width:none;padding:5px 9px;font-size:.82rem;background:#fff" placeholder="Ghi chú (ít đường, đá riêng...)" aria-label="Ghi chú của ${esc(m.n)}" data-note-idx="${i}" value="${esc(o.note || "")}"${orderFrozen ? " disabled" : ""}>` : ""}
       </td>
-      <td>${o.m ? `<select class="field qty" aria-label="SL của ${esc(m.n)}" data-q-idx="${i}"${orderLocked ? " disabled" : ""}>${[1,2,3,4,5].map(n => `<option value="${n}"${n === q ? " selected" : ""}>${n}</option>`).join("")}</select>` : `<span style="color:var(--sc-ink-soft)">-</span>`}</td>
+      <td>${o.m ? `<select class="field qty" aria-label="SL của ${esc(m.n)}" data-q-idx="${i}"${orderFrozen ? " disabled" : ""}>${[1,2,3,4,5].map(n => `<option value="${n}"${n === q ? " selected" : ""}>${n}</option>`).join("")}</select>` : `<span style="color:var(--sc-ink-soft)">-</span>`}</td>
       <td class="num nums">${totalDrink ? fm(totalDrink) : "-"}</td>
       <td class="num nums">${totalShip ? fm(totalShip) : "-"}</td>
       <td class="num nums money-strong">${payCellHtml}</td>
@@ -2485,10 +2562,37 @@ function render(){
   }).join("");
 
   $("#orderMiniSummary").innerHTML = `<strong>${t.cups} ly</strong> · Tạm tính <strong>${fm(t.total)}</strong>`;
-  $("#mainChotBtn").style.display = orderLocked ? "none" : "inline-flex";
+  $("#mainChotBtn").style.display = (orderLocked || chotPending) ? "none" : "inline-flex";
   $("#mainChotBtn").disabled = t.cups === 0;
   $("#toCheckoutBtn").style.display = orderLocked ? "inline-flex" : "none";
   $("#reopenBtn").style.display = orderLocked ? "inline-flex" : "none";
+
+  // Consensus 3-member confirmation progress bar
+  const chotCard = $("#chotProgressCard");
+  if(chotCard){
+    chotCard.classList.toggle("show", Boolean(chotPending));
+    if(chotPending){
+      const NEED = 3;
+      const confirms = Array.isArray(chotPending.confirms) ? chotPending.confirms : [];
+      const done = Math.min(NEED, confirms.length);
+      const pct = Math.round((done / NEED) * 100);
+      const remain = Math.max(0, NEED - done);
+      $("#chotProgTitle").textContent = `⏳ Đang chờ xác nhận đi đơn (${done}/${NEED})`;
+      $("#chotProgSub").textContent = `${chotPending.by} đã đề xuất chốt đơn lúc ${chotPending.at || "-"}. Cần thêm ${remain} thành viên khác xác nhận để chốt thật sự.`;
+      $("#chotProgCount").textContent = `${done} / ${NEED}`;
+      $("#chotBarFill").style.width = `${pct}%`;
+      $("#chotBarTrack").setAttribute("aria-valuenow", String(done));
+      const chips = [`<span class="chot-chip is-proposer">📝 ${esc(chotPending.by)} (đề xuất)</span>`];
+      for(let k = 0; k < NEED; k++){
+        if(confirms[k]){
+          chips.push(`<span class="chot-chip is-done">✓ ${esc(confirms[k])}</span>`);
+        } else {
+          chips.push(`<span class="chot-chip">${k + 1}. Chờ xác nhận…</span>`);
+        }
+      }
+      $("#chotProgChips").innerHTML = chips.join("");
+    }
+  }
 
   // Page 3: Checkout counter (include both shop locker, order locker & paid stamp evidence)
   const isPaid = Boolean(sh.paidAt);
@@ -2938,7 +3042,7 @@ $("#changeShopBtn").onclick = () => {
 };
 
 $("#resetTodayBtn").onclick = () => requireConfig(() => {
-  S.shops.forEach(s => { s.orders = {}; s.chotAt = ""; s.chotBy = ""; s.paidAt = ""; s.paidBy = ""; s.collectorConfirmed = false; });
+  S.shops.forEach(s => { s.orders = {}; s.chotAt = ""; s.chotBy = ""; s.paidAt = ""; s.paidBy = ""; s.collectorConfirmed = false; s.chotPending = null; });
   S.shopLocked = false; S.shopLockedBy = ""; S.shopLockedAt = "";
   if(S.sponsor && (!S.sponsor.completed || S.sponsor.completedDate === vnYmd())) S.sponsor = null;
   releaseConfigLock();
@@ -2948,7 +3052,7 @@ $("#resetTodayBtn").onclick = () => requireConfig(() => {
 });
 
 $("#resetOrderBtn").onclick = () => {
-  const sh = curShop(); sh.orders = {}; sh.chotAt = "";
+  const sh = curShop(); sh.orders = {}; sh.chotAt = ""; sh.chotPending = null;
   if(S.sponsor && !S.sponsor.completed) S.sponsor = null;
   save(); render();
 };
@@ -2957,25 +3061,63 @@ $("#qrLinkInput").onchange = e => requireConfig(() => {
   const c = S.members.find(m => m.n === curShop().collector);
   if(c){ c.qr = e.target.value.trim(); save(); render(); }
 });
+const CHOT_CONFIRM_NEED = 3;
+
+function finalizeOrderLock(sh, proposer){
+  const t = getTotals(sh);
+  sh.chotAt = vnNow().hm;
+  sh.chotBy = proposer;
+  sh.chotPending = null;
+  if(S.sponsor && !S.sponsor.completed){
+    S.sponsor.completed = true;
+    S.sponsor.completedDate = vnYmd();
+    S.sponsor.completedAt = Date.now();
+    S.sponsor.expiresAt = Date.now() + 3 * 86400000; // pin 3 days
+    S.sponsor.wishes = generateMemberWishes(S.sponsor.name);
+    sh.collector = S.sponsor.name;
+  }
+  addLog("LOCK_ORDER", proposer, `${sh.name} · ${t.cups} ly · ${fm(t.total)}`, { snapshot: buildReceiptSnapshot(sh, proposer) });
+  save(); render(); burstConfetti();
+  playCurtainToCheckout(sh.name);
+}
+
 $("#mainChotBtn").onclick = () => {
   const sh = curShop(), t = getTotals(sh);
   if(!t.cups) return showModal("Chưa có đơn nào", "Hãy chọn ít nhất 1 món nước trước khi chốt.");
   if(!sh.collector) return showModal("Chưa chọn người nhận tiền", "Vui lòng chọn người nhận tiền.");
-  askActor("Xác nhận chốt đơn", `Ghi nhận thành viên chốt đơn "${sh.name}" (${t.cups} ly · ${fm(t.total)}).`, actor => {
-    sh.chotAt = vnNow().hm;
-    sh.chotBy = actor;
-    if(S.sponsor && !S.sponsor.completed){
-      S.sponsor.completed = true;
-      S.sponsor.completedDate = vnYmd();
-      S.sponsor.completedAt = Date.now();
-      S.sponsor.expiresAt = Date.now() + 3 * 86400000; // pin 3 days
-      S.sponsor.wishes = generateMemberWishes(S.sponsor.name);
-      sh.collector = S.sponsor.name;
-    }
-    addLog("LOCK_ORDER", actor, `${sh.name} · ${t.cups} ly · ${fm(t.total)}`, { snapshot: buildReceiptSnapshot(sh, actor) });
-    save(); render(); burstConfetti();
-    playCurtainToCheckout(sh.name);
+  askActor("Xác nhận chốt đơn", `Ghi nhận thành viên đề xuất chốt đơn "${sh.name}" (${t.cups} ly · ${fm(t.total)}). Cần thêm ${CHOT_CONFIRM_NEED} thành viên khác xác nhận đi đơn.`, actor => {
+    sh.chotPending = { by: actor, at: vnNow().hm, confirms: [] };
+    save(); render();
   });
+};
+
+$("#chotVoteBtn").onclick = () => {
+  const sh = curShop();
+  if(!sh.chotPending || sh.chotAt) return;
+  const blocked = [sh.chotPending.by].concat(sh.chotPending.confirms || []);
+  const eligible = S.members.filter(m => !blocked.includes(m.n));
+  if(!eligible.length){
+    return showModal("Không còn thành viên để xác nhận", "Nhóm cần thêm thành viên khác để đủ 3 lượt xác nhận.");
+  }
+  const remain = Math.max(0, CHOT_CONFIRM_NEED - (sh.chotPending.confirms || []).length);
+  askActor("Xác nhận đi đơn", `Chọn tên bạn để xác nhận đồng ý chốt đơn "${sh.name}" (còn thiếu ${remain} lượt).`, actor => {
+    if(!sh.chotPending) return;
+    if(!Array.isArray(sh.chotPending.confirms)) sh.chotPending.confirms = [];
+    if(actor === sh.chotPending.by || sh.chotPending.confirms.includes(actor)) return;
+    sh.chotPending.confirms.push(actor);
+    if(sh.chotPending.confirms.length >= CHOT_CONFIRM_NEED){
+      finalizeOrderLock(sh, sh.chotPending.by);
+    } else {
+      save(); render();
+    }
+  }, blocked);
+};
+
+$("#chotCancelPendingBtn").onclick = () => {
+  const sh = curShop();
+  if(!sh.chotPending) return;
+  sh.chotPending = null;
+  save(); render();
 };
 $("#toCheckoutBtn").onclick = () => playCurtainToCheckout(curShop().name);
 $("#confirmReceivedBtn").onclick = () => {
@@ -3010,7 +3152,7 @@ $("#chooseCollectorBtn").onclick = () => {
 
 $("#reopenBtn").onclick = () => {
   const sh = curShop();
-  sh.chotAt = ""; sh.chotBy = ""; sh.paidAt = ""; sh.paidBy = ""; sh.collectorConfirmed = false;
+  sh.chotAt = ""; sh.chotBy = ""; sh.paidAt = ""; sh.paidBy = ""; sh.collectorConfirmed = false; sh.chotPending = null;
   if(S.sponsor && S.sponsor.completedDate === vnYmd()) S.sponsor = null;
   save(); render();
   $("#order-section").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
@@ -3214,7 +3356,7 @@ function ensureDailyReset(){
   const today = vnYmd();
   if(S.orderDate !== today){
     if(S.orderDate){
-      S.shops.forEach(s => { s.orders = {}; s.chotAt = ""; s.chotBy = ""; s.paidAt = ""; s.paidBy = ""; s.collectorConfirmed = false; });
+      S.shops.forEach(s => { s.orders = {}; s.chotAt = ""; s.chotBy = ""; s.paidAt = ""; s.paidBy = ""; s.collectorConfirmed = false; s.chotPending = null; });
       S.shopLocked = false; S.shopLockedBy = ""; S.shopLockedAt = "";
       if(S.sponsor && !S.sponsor.completed) S.sponsor = null;
       // Apply any queued price/ship updates saved while previous day's shop was locked
@@ -3643,13 +3785,15 @@ function addLog(type, actor, detail, extra){
   S.lastActor = actor || S.lastActor || "";
 }
 let pendingActorCb = null;
-function askActor(title, desc, cb){
+function askActor(title, desc, cb, excludeList){
   pendingActorCb = cb;
   $("#actorTitle").textContent = title;
   $("#actorDesc").textContent = desc;
   const sel = $("#actorSelect");
   const last = S.lastActor || "";
-  sel.innerHTML = S.members.map(m => `<option value="${esc(m.n)}"${m.n === last ? " selected" : ""}>${esc(m.n)}</option>`).join("");
+  const excl = Array.isArray(excludeList) ? excludeList : [];
+  const list = S.members.filter(m => !excl.includes(m.n));
+  sel.innerHTML = list.map(m => `<option value="${esc(m.n)}"${m.n === last ? " selected" : ""}>${esc(m.n)}</option>`).join("");
   $("#actorModal").classList.add("open");
   setTimeout(() => sel.focus(), 40);
 }
