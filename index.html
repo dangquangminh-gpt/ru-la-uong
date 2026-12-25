@@ -1225,13 +1225,16 @@ body.view-mobile .gate-inner:not(.is-shop-locked) .greeting-title{
   max-width:min(76vw,21ch);font-size:1.18rem;line-height:1.22;padding-inline:6px;
 }
 body.view-mobile .invite-beacon{margin-top:10px;margin-bottom:10px;padding:6px 14px;font-size:.78rem}
-body.view-mobile .shop-carousel-wrap{max-width:min(76vw,296px);margin:0 auto;display:block}
-body.view-mobile #shopPrevBtn,body.view-mobile #shopNextBtn,body.view-mobile #shopCarouselDots{display:none!important}
-body.view-mobile .shop-grid{grid-template-columns:minmax(0,1fr)!important;width:100%}
-body.view-mobile .shop-card{
-  min-height:152px;padding:14px 15px;
+/* Unified 1-card shop carousel on BOTH Web & Mobile (opens on default shop, unpinned, ZERO jumping!) */
+#shopPrevBtn,#shopNextBtn,#shopCarouselDots{display:none!important}
+.shop-carousel-wrap{max-width:440px;margin:0 auto;display:block}
+.shop-grid{grid-template-columns:minmax(0,1fr)!important;width:100%}
+.shop-card{
+  min-height:152px;padding:15px 18px;
   display:flex;flex-direction:column;justify-content:center;text-align:left;
 }
+body.view-mobile .shop-carousel-wrap{max-width:min(76vw,296px)}
+body.view-mobile .shop-card{padding:14px 15px}
 body.view-mobile #lockShopBtn{
   max-width:min(78vw,300px);padding:12px 18px;font-size:.88rem;line-height:1.25;
 }
@@ -1239,7 +1242,7 @@ body.view-mobile #lockShopBtn{
   display:none;align-items:center;justify-content:center;gap:14px;margin-top:12px;
   font-size:.86rem;font-weight:750;color:var(--sc-ink-soft);
 }
-body.view-mobile:not(.shop-is-locked) .mobile-shop-pager.has-nav{display:inline-flex}
+body:not(.shop-is-locked) .mobile-shop-pager.has-nav{display:inline-flex}
 .mobile-shop-pager .shop-nav-btn{
   width:36px;height:36px;border-radius:50%;font-size:1.25rem;
   background:#fff;border:1px solid var(--sc-hairline-strong);color:var(--sc-accent-deep);
@@ -4579,15 +4582,22 @@ function shortDrink(name){
   return name.length > 16 ? name.slice(0, 15) + "…" : name;
 }
 
+let v5ShopInited = false;
 function renderMobileShopCarousel(){
   document.body.classList.toggle("shop-is-locked", Boolean(S.shopLocked));
   const pager = $("#mobileShopPager");
-  if(v5Mode !== "mobile" || S.shopLocked){
-    if(pager) pager.classList.remove("has-nav");
+  if(S.shopLocked){
+    if(pager){ pager.classList.remove("has-nav"); pager.style.display = "none"; }
     return;
   }
   const grid = $("#shopGrid");
   if(!grid || !Array.isArray(S.shops) || !S.shops.length) return;
+  if(!v5ShopInited){
+    const defIdx = S.shops.findIndex(x => x.id === S.defaultShopId);
+    v5ShopIdx = defIdx >= 0 ? defIdx : 0;
+    S.activeShopId = S.shops[v5ShopIdx].id;
+    v5ShopInited = true;
+  }
   const total = S.shops.length;
   v5ShopIdx = ((v5ShopIdx % total) + total) % total;
   const s = S.shops[v5ShopIdx];
