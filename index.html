@@ -270,6 +270,140 @@ table,.nums{font-variant-numeric:tabular-nums}
   100%{opacity:0;transform:translateY(0)}
 }
 
+/* Scroll-scrubbed Japanese folding screen revealing the REAL Checkout Counter directly */
+.counter-tunnel{
+  display:none;position:relative;height:155vh;--cp:0;
+}
+.counter-tunnel.enabled{display:block}
+.counter-tunnel-sticky{
+  position:sticky;top:0;height:100svh;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  background:
+    radial-gradient(50% 44% at 80% 18%,rgba(86,179,168,.18),transparent 65%),
+    linear-gradient(180deg,#e7f1ee 0%,#dfece8 65%,#dce8e4 100%);
+}
+.counter-tunnel-sticky > .counter-room{
+  position:relative;z-index:1;width:100%;height:100%;min-height:0;
+  padding:clamp(4.6rem,6vw,5.6rem) var(--sc-gutter) 2rem;
+  border-top:0;background:transparent;overflow-y:auto;
+  display:flex;align-items:center;
+}
+.counter-tunnel-sticky > .counter-room .reveal-sec{
+  opacity:calc(0.2 + var(--cp) * 0.8);
+  transform:translate3d(0,calc((1 - var(--cp)) * 22px),0) scale(calc(0.96 + var(--cp) * 0.04));
+}
+.counter-shutter-wrap{
+  position:absolute;inset:0;z-index:12;pointer-events:none;overflow:hidden;
+  opacity:calc(1 - max(0, (var(--cp) - 0.86) * 7.2));
+}
+.counter-interior{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;color:#f5fbf9;padding:24px;
+  opacity:calc(0.28 + var(--cp) * 0.72);
+  transform:scale(calc(0.92 + var(--cp) * 0.08));
+}
+.counter-interior small{
+  font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:#f5d78e;font-weight:750;
+}
+.counter-interior strong{
+  margin-top:8px;font-family:var(--sc-font-display);
+  font-size:clamp(1.7rem,3.6vw,3rem);line-height:1.12;
+  text-shadow:0 10px 28px rgba(0,0,0,.36);
+}
+.counter-cup-wrap{
+  position:relative;margin-top:26px;width:76px;height:66px;display:flex;align-items:flex-end;justify-content:center;
+}
+.counter-cup{
+  width:52px;height:36px;border-radius:6px 6px 18px 18px;
+  background:linear-gradient(180deg,#fffaf0 0%,#e5ece9 100%);
+  box-shadow:0 12px 26px rgba(0,0,0,.35),inset 0 -4px 8px rgba(41,118,109,.18);
+  position:relative;
+}
+.counter-cup::after{
+  content:"";position:absolute;right:-11px;top:7px;width:12px;height:16px;
+  border:4px solid #eef4f2;border-left:0;border-radius:0 10px 10px 0;
+}
+.counter-steam{
+  position:absolute;bottom:42px;left:50%;display:flex;gap:7px;transform:translateX(-50%);pointer-events:none;
+}
+.counter-steam i{
+  display:block;width:5px;height:20px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,245,214,0),rgba(255,245,214,.62));
+  animation:steamRise 2.4s ease-in-out infinite;
+}
+.counter-steam i:nth-child(2){height:26px;animation-delay:.5s}
+.counter-steam i:nth-child(3){height:18px;animation-delay:1s}
+@keyframes steamRise{
+  0%{opacity:0;transform:translateY(8px) scaleX(0.9)}
+  40%{opacity:.85}
+  100%{opacity:0;transform:translateY(-22px) scaleX(1.3)}
+}
+@media (prefers-reduced-motion:reduce){.counter-steam i{animation:none;opacity:.45}}
+.counter-bar-ledge{
+  position:absolute;left:0;right:0;bottom:0;height:68px;z-index:2;
+  background:
+    linear-gradient(180deg,#d8ae55 0%,#9e7426 10%,#5c3f18 12%,#3c2710 100%);
+  box-shadow:0 -12px 32px rgba(0,0,0,.38);
+}
+.counter-shutter{
+  position:absolute;top:0;bottom:0;width:50.5%;z-index:4;overflow:hidden;
+  background:
+    radial-gradient(65% 55% at 85% 45%,rgba(245,215,142,.12),transparent 70%),
+    linear-gradient(180deg,#18443f 0%,#123733 52%,#0f2d2a 100%);
+  box-shadow:inset 0 0 0 1px rgba(245,215,142,.26),0 20px 50px rgba(0,0,0,.42);
+  will-change:transform;
+}
+.counter-shutter::before{
+  content:"";position:absolute;inset:14px;pointer-events:none;z-index:2;
+  border:1.5px solid rgba(245,215,142,.38);
+  box-shadow:inset 0 0 0 5px rgba(245,215,142,.08);
+}
+.counter-shutter svg.shutter-art{
+  position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;
+}
+.counter-shutter.is-left{
+  left:0;border-right:4px solid #d8ae55;
+  transform:translate3d(calc(var(--cp) * -106%),0,0);
+}
+.counter-shutter.is-right{
+  right:0;border-left:4px solid #d8ae55;
+  transform:translate3d(calc(var(--cp) * 106%),0,0);
+}
+.counter-shutter-sign{
+  position:absolute;top:50%;left:50%;z-index:6;pointer-events:none;
+  transform:translate(-50%,-50%) scale(calc(1 - var(--cp) * 0.14));
+  opacity:calc(1 - var(--cp) * 2.2);
+  text-align:center;color:#fff;padding:20px 30px;border-radius:18px;
+  background:rgba(16,38,34,.78);backdrop-filter:blur(10px);
+  border:1.5px solid rgba(245,215,142,.45);
+  box-shadow:0 20px 46px rgba(0,0,0,.3);
+  max-width:min(90vw,34rem);
+}
+.counter-shutter-sign strong{display:block;font-family:var(--sc-font-display);font-size:clamp(1.25rem,2.4vw,1.9rem);line-height:1.2}
+.counter-shutter-sign small{display:block;margin-top:6px;font-size:.84rem;color:#f5d78e;letter-spacing:.03em}
+
+/* Freshly printed café receipt reveal on Page 3 */
+.counter-room .reveal-sec.sc-in .receipt-panel{
+  animation:receiptPrintIn 680ms cubic-bezier(0.22,1,0.36,1) both;
+}
+@keyframes receiptPrintIn{
+  0%{opacity:0;transform:translate3d(0,36px,0) scale(0.97)}
+  100%{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){.counter-room .reveal-sec.sc-in .receipt-panel{animation:none}}
+
+/* Animated scroll-down invitation after 3/3 consensus lock */
+.checkout-scroll-hint{
+  display:none;margin:14px auto 0;
+  align-items:center;justify-content:center;gap:10px;
+  padding:9px 18px;border-radius:999px;
+  background:linear-gradient(135deg,#e7f6ee,#ffffff);
+  border:1.5px solid rgba(17,110,64,.30);
+  color:#11542c;font-size:.88rem;font-weight:750;
+  box-shadow:var(--sc-shadow-1);
+}
+.checkout-scroll-hint.show{display:inline-flex;animation:fadeUp 420ms var(--sc-ease) both}
+
 /* Curtain wipe for "Tới quầy thanh toán" */
 .curtain{
   position:fixed;inset:0;z-index:128;pointer-events:none;
@@ -1228,71 +1362,166 @@ tr.proxy-row td{background:#f7fbfa;padding-top:7px;padding-bottom:7px;border-bot
       <div class="nums" id="orderMiniSummary"><strong>0 ly</strong> · Tạm tính <strong>0 đ</strong></div>
       <div class="toolbar">
         <button type="button" class="btn btn-lg" id="mainChotBtn">Chốt đơn &amp; tới quầy thanh toán →</button>
-        <button type="button" class="btn btn-ghost" id="toCheckoutBtn" style="display:none">Tới quầy thanh toán ↓</button>
         <button type="button" class="btn btn-ghost btn-sm" id="reopenBtn" style="display:none">Mở lại đơn</button>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- TRANG 3: QUẦY THANH TOÁN & QR -->
-<section class="counter-room" id="summary-section">
-  <div class="container reveal-sec" data-sc-in>
-    <div class="section-head">
-      <div>
-        <span class="step-tag" id="step3Tag">Quầy thanh toán &amp; QR</span>
-        <h2>Tính tiền &amp; quét mã</h2>
-        <p>Cảm ơn cả nhà đã đặt nước. Chúc mọi người ngon miệng!</p>
-      </div>
-      <div class="toolbar">
-        <span class="badge ok nums" id="paidEvidenceBadge" style="display:none"></span>
-        <button type="button" class="btn btn-confirm-hl" id="confirmReceivedBtn">✓ Xác nhận đã nhận đủ nước</button>
-        <button type="button" class="btn btn-sponsor" id="chooseCollectorBtn" style="display:none">💳 Chọn thành viên nhận tiền</button>
-        <button type="button" class="btn btn-ghost btn-sm" id="shareOrderBtn" style="display:none">📤 Share</button>
-      </div>
-    </div>
-
-    <div class="summary-grid" style="grid-template-columns:minmax(0,44rem);justify-content:center">
-      <div class="panel receipt-panel">
-        <div class="receipt-head">
-          <h3>Hóa đơn hôm nay</h3>
-          <div class="paid-stamp" id="paidStamp" aria-live="polite">
-            <strong>Đã thanh toán</strong>
-          </div>
-        </div>
-        <ul class="sum-list">
-          <li><span>Quán đã chọn</span><strong id="sumShop">-</strong></li>
-          <li><span>Giờ chốt đơn</span><strong class="nums" id="sumChotAt">-</strong></li>
-          <li id="sumPaidRow" style="display:none"><span>Nhận đủ nước</span><strong class="nums" id="sumPaidAt">-</strong></li>
-          <li><span>Số người đặt</span><strong class="nums" id="sumPeople">0</strong></li>
-          <li><span>Tổng số ly</span><strong class="nums" id="sumCups">0</strong></li>
-          <li><span>Tiền nước</span><strong class="nums" id="sumDrinks">0 đ</strong></li>
-          <li><span>Tổng phí ship</span><strong class="nums" id="sumShip">0 đ</strong></li>
-          <li id="sumSponsorRow" style="display:none;color:#8a5a08"><span id="sumSponsorLabel" style="color:#8a5a08">Tổng tiền thành viên bao</span><strong class="nums" id="sumSponsorAmt">0 đ</strong></li>
-          <li id="sumProxyRow" style="display:none;align-items:flex-start"><span id="sumProxyLabel">Thu riêng (đặt nước hộ)</span><span style="text-align:right"><strong class="nums" id="sumProxyAmt" style="color:var(--sc-ink)">0 đ</strong><small id="sumProxyBreak" style="display:block;font-size:.78rem;color:var(--sc-ink-soft);margin-top:2px"></small></span></li>
-          <li><span id="sumTotalLabel">Tổng cần thu</span><strong class="nums" id="sumTotal">0 đ</strong></li>
-        </ul>
-        <div id="receiptQrBlock" style="display:none;margin-top:18px;padding-top:16px;border-top:1px dashed var(--sc-hairline-strong)">
-          <div class="qr-stage" style="justify-content:center">
-            <div class="qr-box" id="qrBox" style="width:176px;height:176px">Chưa có link QR</div>
-            <div class="qr-meta" style="min-width:140px">
-              <div style="font-size:.82rem;color:var(--sc-ink-soft);font-weight:650">Người nhận tiền</div>
-              <strong id="receiptCollectorName" style="display:block;font-family:var(--sc-font-display);font-size:1.38rem;margin:2px 0 0">-</strong>
-            </div>
-            <div class="paid-stamp in-qr" id="paidStampQr" aria-live="polite">
-              <strong>Đã thanh toán</strong>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel" id="collectorSidePanel" style="display:none">
-        <select id="collectorSelect" class="field"></select>
-        <input id="qrLinkInput" class="field" type="url">
+    <div style="text-align:center">
+      <div class="checkout-scroll-hint" id="checkoutScrollHint">
+        <span class="scroll-mouse" aria-hidden="true"><i></i></span>
+        <span>Đã chốt đủ 3/3! Cuộn xuống để tới quầy thanh toán ↓</span>
       </div>
     </div>
   </div>
 </section>
+
+<!-- CỬA RÈM BÌNH PHONG NHẬT MỞ TRỰC TIẾP RA QUẦY THANH TOÁN & QR (Trang 2 → Trang 3) -->
+<div class="counter-tunnel" id="counterTunnel">
+  <div class="counter-tunnel-sticky">
+    <!-- TRANG 3: QUẦY THANH TOÁN & QR (nằm ngay sau màn tranh, mở hết rèm là thấy ngay!) -->
+    <section class="counter-room" id="summary-section">
+      <div class="container reveal-sec" data-sc-in>
+        <div class="section-head">
+          <div>
+            <span class="step-tag" id="step3Tag">Quầy thanh toán &amp; QR</span>
+            <h2>Tính tiền &amp; quét mã</h2>
+            <p>Nước ngon đã chốt, ghé quầy tính tiền nha cả nhà!</p>
+          </div>
+          <div class="toolbar">
+            <span class="badge ok nums" id="paidEvidenceBadge" style="display:none"></span>
+            <button type="button" class="btn btn-confirm-hl" id="confirmReceivedBtn">✓ Xác nhận đã nhận đủ nước</button>
+            <button type="button" class="btn btn-sponsor" id="chooseCollectorBtn" style="display:none">💳 Chọn thành viên nhận tiền</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="shareOrderBtn" style="display:none">📤 Share</button>
+          </div>
+        </div>
+
+        <div class="summary-grid" style="grid-template-columns:minmax(0,44rem);justify-content:center">
+          <div class="panel receipt-panel">
+            <div class="receipt-head">
+              <h3>Hóa đơn hôm nay</h3>
+              <div class="paid-stamp" id="paidStamp" aria-live="polite">
+                <strong>Đã thanh toán</strong>
+              </div>
+            </div>
+            <ul class="sum-list">
+              <li><span>Quán đã chọn</span><strong id="sumShop">-</strong></li>
+              <li><span>Giờ chốt đơn</span><strong class="nums" id="sumChotAt">-</strong></li>
+              <li id="sumPaidRow" style="display:none"><span>Nhận đủ nước</span><strong class="nums" id="sumPaidAt">-</strong></li>
+              <li><span>Số người đặt</span><strong class="nums" id="sumPeople">0</strong></li>
+              <li><span>Tổng số ly</span><strong class="nums" id="sumCups">0</strong></li>
+              <li><span>Tiền nước</span><strong class="nums" id="sumDrinks">0 đ</strong></li>
+              <li><span>Tổng phí ship</span><strong class="nums" id="sumShip">0 đ</strong></li>
+              <li id="sumSponsorRow" style="display:none;color:#8a5a08"><span id="sumSponsorLabel" style="color:#8a5a08">Tổng tiền thành viên bao</span><strong class="nums" id="sumSponsorAmt">0 đ</strong></li>
+              <li id="sumProxyRow" style="display:none;align-items:flex-start"><span id="sumProxyLabel">Thu riêng (đặt nước hộ)</span><span style="text-align:right"><strong class="nums" id="sumProxyAmt" style="color:var(--sc-ink)">0 đ</strong><small id="sumProxyBreak" style="display:block;font-size:.78rem;color:var(--sc-ink-soft);margin-top:2px"></small></span></li>
+              <li><span id="sumTotalLabel">Tổng cần thu</span><strong class="nums" id="sumTotal">0 đ</strong></li>
+            </ul>
+            <div id="receiptQrBlock" style="display:none;margin-top:18px;padding-top:16px;border-top:1px dashed var(--sc-hairline-strong)">
+              <div class="qr-stage" style="justify-content:center">
+                <div class="qr-box" id="qrBox" style="width:176px;height:176px">Chưa có link QR</div>
+                <div class="qr-meta" style="min-width:140px">
+                  <div style="font-size:.82rem;color:var(--sc-ink-soft);font-weight:650">Người nhận tiền</div>
+                  <strong id="receiptCollectorName" style="display:block;font-family:var(--sc-font-display);font-size:1.38rem;margin:2px 0 0">-</strong>
+                </div>
+                <div class="paid-stamp in-qr" id="paidStampQr" aria-live="polite">
+                  <strong>Đã thanh toán</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" id="collectorSidePanel" style="display:none">
+            <select id="collectorSelect" class="field"></select>
+            <input id="qrLinkInput" class="field" type="url">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="counter-shutter-wrap" id="counterShutterWrap" aria-hidden="true">
+      <div class="counter-shutter is-left">
+        <svg class="shutter-art" viewBox="0 0 600 900" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+          <defs>
+            <pattern id="seigaihaL" width="80" height="40" patternUnits="userSpaceOnUse">
+              <circle cx="40" cy="40" r="38" fill="none" stroke="#f5d78e" stroke-opacity=".14" stroke-width="1.3"/>
+              <circle cx="40" cy="40" r="28" fill="none" stroke="#f5d78e" stroke-opacity=".11" stroke-width="1.1"/>
+              <circle cx="40" cy="40" r="18" fill="none" stroke="#f5d78e" stroke-opacity=".09" stroke-width="1"/>
+              <circle cx="0" cy="40" r="38" fill="none" stroke="#f5d78e" stroke-opacity=".14" stroke-width="1.3"/>
+              <circle cx="80" cy="40" r="38" fill="none" stroke="#f5d78e" stroke-opacity=".14" stroke-width="1.3"/>
+              <circle cx="0" cy="40" r="24" fill="none" stroke="#f5d78e" stroke-opacity=".10" stroke-width="1"/>
+              <circle cx="80" cy="40" r="24" fill="none" stroke="#f5d78e" stroke-opacity=".10" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="600" height="900" fill="url(#seigaihaL)"/>
+          <circle cx="600" cy="390" r="158" fill="#c94c38" fill-opacity=".86"/>
+          <circle cx="600" cy="390" r="176" fill="none" stroke="#f5d78e" stroke-opacity=".35" stroke-width="2" stroke-dasharray="10 8"/>
+          <path d="M0 710 Q140 595 280 680 T600 620 V900 H0 Z" fill="#0d2926" fill-opacity=".82"/>
+          <path d="M0 760 Q180 650 340 735 T600 690 V900 H0 Z" fill="#174540" fill-opacity=".88"/>
+          <path d="M0 805 Q150 755 300 795 T600 770 V900 H0 Z" fill="none" stroke="#f5d78e" stroke-opacity=".38" stroke-width="2"/>
+          <path d="M-10 155 Q120 120 225 180 T420 205" fill="none" stroke="#d8ae55" stroke-width="5" stroke-linecap="round" stroke-opacity=".82"/>
+          <path d="M145 148 Q195 95 268 92" fill="none" stroke="#d8ae55" stroke-width="3" stroke-linecap="round" stroke-opacity=".75"/>
+          <path d="M295 196 Q345 155 390 142" fill="none" stroke="#d8ae55" stroke-width="2.5" stroke-linecap="round" stroke-opacity=".72"/>
+          <g fill="#f7cfd4" fill-opacity=".92">
+            <circle cx="118" cy="126" r="11"/><circle cx="132" cy="118" r="9"/><circle cx="126" cy="138" r="8"/>
+            <circle cx="222" cy="176" r="12"/><circle cx="238" cy="168" r="9"/><circle cx="232" cy="190" r="8"/>
+            <circle cx="268" cy="92" r="10"/><circle cx="281" cy="86" r="8"/><circle cx="348" cy="158" r="9"/>
+            <circle cx="420" cy="204" r="11"/><circle cx="432" cy="196" r="8"/>
+            <ellipse cx="485" cy="278" rx="6" ry="3.2" transform="rotate(-24 485 278)"/>
+            <ellipse cx="365" cy="308" rx="5.5" ry="3" transform="rotate(18 365 308)"/>
+            <ellipse cx="196" cy="285" rx="6" ry="3" transform="rotate(-38 196 285)"/>
+          </g>
+          <g fill="#f5d78e">
+            <circle cx="124" cy="126" r="3"/><circle cx="229" cy="177" r="3.2"/><circle cx="272" cy="91" r="2.8"/><circle cx="423" cy="202" r="2.8"/>
+          </g>
+          <path d="M40 315 H195 Q215 315 215 302 Q215 289 195 289 H150 Q135 289 135 278 Q135 267 150 267 H235" fill="none" stroke="#f5d78e" stroke-opacity=".38" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="46" y="758" width="46" height="46" rx="6" fill="#c94c38" fill-opacity=".9" stroke="#f5d78e" stroke-opacity=".5" stroke-width="1.5"/>
+          <text x="69" y="791" text-anchor="middle" fill="#fff5df" font-size="28" font-family="serif" font-weight="bold">茶</text>
+        </svg>
+      </div>
+      <div class="counter-shutter is-right">
+        <svg class="shutter-art" viewBox="0 0 600 900" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+          <defs>
+            <pattern id="seigaihaR" width="80" height="40" patternUnits="userSpaceOnUse">
+              <circle cx="40" cy="40" r="38" fill="none" stroke="#f5d78e" stroke-opacity=".14" stroke-width="1.3"/>
+              <circle cx="40" cy="40" r="28" fill="none" stroke="#f5d78e" stroke-opacity=".11" stroke-width="1.1"/>
+              <circle cx="40" cy="40" r="18" fill="none" stroke="#f5d78e" stroke-opacity=".09" stroke-width="1"/>
+              <circle cx="0" cy="40" r="38" fill="none" stroke="#f5d78e" stroke-opacity=".14" stroke-width="1.3"/>
+              <circle cx="80" cy="40" r="38" fill="none" stroke="#f5d78e" stroke-opacity=".14" stroke-width="1.3"/>
+              <circle cx="0" cy="40" r="24" fill="none" stroke="#f5d78e" stroke-opacity=".10" stroke-width="1"/>
+              <circle cx="80" cy="40" r="24" fill="none" stroke="#f5d78e" stroke-opacity=".10" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="600" height="900" fill="url(#seigaihaR)"/>
+          <circle cx="0" cy="390" r="158" fill="#c94c38" fill-opacity=".86"/>
+          <circle cx="0" cy="390" r="176" fill="none" stroke="#f5d78e" stroke-opacity=".35" stroke-width="2" stroke-dasharray="10 8"/>
+          <path d="M0 620 Q200 580 340 675 T600 660 V900 H0 Z" fill="#0d2926" fill-opacity=".82"/>
+          <path d="M0 690 Q240 645 390 730 T600 725 V900 H0 Z" fill="#174540" fill-opacity=".88"/>
+          <path d="M0 770 Q180 740 330 790 T600 780 V900 H0 Z" fill="none" stroke="#f5d78e" stroke-opacity=".38" stroke-width="2"/>
+          <path d="M610 175 Q480 135 370 198 T185 225" fill="none" stroke="#d8ae55" stroke-width="5" stroke-linecap="round" stroke-opacity=".82"/>
+          <path d="M445 162 Q390 105 325 100" fill="none" stroke="#d8ae55" stroke-width="3" stroke-linecap="round" stroke-opacity=".75"/>
+          <path d="M300 214 Q252 170 205 160" fill="none" stroke="#d8ae55" stroke-width="2.5" stroke-linecap="round" stroke-opacity=".72"/>
+          <g fill="#f7cfd4" fill-opacity=".92">
+            <circle cx="482" cy="148" r="11"/><circle cx="468" cy="138" r="9"/><circle cx="476" cy="160" r="8"/>
+            <circle cx="370" cy="196" r="12"/><circle cx="355" cy="188" r="9"/><circle cx="362" cy="208" r="8"/>
+            <circle cx="325" cy="100" r="10"/><circle cx="312" cy="94" r="8"/><circle cx="248" cy="176" r="9"/>
+            <circle cx="185" cy="224" r="11"/><circle cx="172" cy="216" r="8"/>
+            <ellipse cx="122" cy="296" rx="6" ry="3.2" transform="rotate(24 122 296)"/>
+            <ellipse cx="240" cy="322" rx="5.5" ry="3" transform="rotate(-18 240 322)"/>
+            <ellipse cx="412" cy="298" rx="6" ry="3" transform="rotate(34 412 298)"/>
+          </g>
+          <g fill="#f5d78e">
+            <circle cx="476" cy="148" r="3"/><circle cx="363" cy="196" r="3.2"/><circle cx="321" cy="99" r="2.8"/><circle cx="182" cy="222" r="2.8"/>
+          </g>
+          <path d="M560 330 H405 Q385 330 385 317 Q385 304 405 304 H450 Q465 304 465 293 Q465 282 450 282 H365" fill="none" stroke="#f5d78e" stroke-opacity=".38" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="508" y="758" width="46" height="46" rx="6" fill="#c94c38" fill-opacity=".9" stroke="#f5d78e" stroke-opacity=".5" stroke-width="1.5"/>
+          <text x="531" y="791" text-anchor="middle" fill="#fff5df" font-size="28" font-family="serif" font-weight="bold">福</text>
+        </svg>
+      </div>
+      <div class="counter-shutter-sign">
+        <strong id="counterBadgeTitle">Quầy thanh toán &amp; QR</strong>
+        <small id="counterBadgeSub">Nước ngon đã chốt, ghé quầy tính tiền nha cả nhà!</small>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- CẤU HÌNH (KHÓA MẬT KHẨU) -->
 <section class="config-room" id="config-section">
@@ -2342,6 +2571,9 @@ function render(){
   $("#tunnelSub").textContent = sh.name;
   $("#tunnelTitle").textContent = `Mời vào quán · ${sh.name}`;
   $("#scrollActionHint").classList.toggle("show", S.shopLocked);
+  $("#counterTunnel").classList.toggle("enabled", S.shopLocked && orderLocked);
+  const chHint = $("#checkoutScrollHint");
+  if(chHint) chHint.classList.toggle("show", S.shopLocked && orderLocked);
   $("#summary-section").style.display = (S.shopLocked && orderLocked) ? "block" : "none";
   $("#config-section").style.display = configUnlocked ? "block" : "none";
 
@@ -2593,7 +2825,6 @@ function render(){
   $("#orderMiniSummary").innerHTML = `<strong>${t.cups} ly</strong> · Tạm tính <strong>${fm(t.total)}</strong>`;
   $("#mainChotBtn").style.display = (orderLocked || chotPending) ? "none" : "inline-flex";
   $("#mainChotBtn").disabled = t.cups === 0;
-  $("#toCheckoutBtn").style.display = orderLocked ? "inline-flex" : "none";
   $("#reopenBtn").style.display = orderLocked ? "inline-flex" : "none";
 
   // Consensus 3-member confirmation progress bar
@@ -3107,7 +3338,7 @@ function finalizeOrderLock(sh, proposer){
   }
   addLog("LOCK_ORDER", proposer, `${sh.name} · ${t.cups} ly · ${fm(t.total)}`, { snapshot: buildReceiptSnapshot(sh, proposer) });
   save(); render(); burstConfetti();
-  playCurtainToCheckout(sh.name);
+  // Không tự động chuyển trang: mở khóa scroll để người dùng tự cuộn qua màn rèm Quầy thanh toán
 }
 
 $("#mainChotBtn").onclick = () => {
@@ -3148,7 +3379,6 @@ $("#chotCancelPendingBtn").onclick = () => {
   sh.chotPending = null;
   save(); render();
 };
-$("#toCheckoutBtn").onclick = () => playCurtainToCheckout(curShop().name);
 $("#confirmReceivedBtn").onclick = () => {
   const sh = curShop();
   if(!sh.chotAt || sh.paidAt) return;
@@ -3928,6 +4158,14 @@ function updateScroll(){
         $("#tunnelTitle").textContent = `Mời vào quán · ${sh.name}`;
       }
     }
+  }
+  // Scrub the Checkout Counter shutters between Order room and Checkout room
+  const cTunnel = $("#counterTunnel");
+  if(cTunnel && cTunnel.classList.contains("enabled") && !reduce){
+    const cr = cTunnel.getBoundingClientRect();
+    const cTravel = Math.max(1, cTunnel.offsetHeight - window.innerHeight);
+    const cp = Math.min(1, Math.max(0, -cr.top / cTravel));
+    cTunnel.style.setProperty("--cp", cp.toFixed(4));
   }
   lastScrollY = y;
 
