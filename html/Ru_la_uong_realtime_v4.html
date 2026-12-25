@@ -932,6 +932,12 @@ tr.proxy-row td{background:#f7fbfa;padding-top:7px;padding-bottom:7px;border-bot
   background:#e7f6ee;color:#11542c;
 }
 .chot-prog-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.price-updated-pill{
+  display:none;margin:8px auto 0;padding:5px 14px;border-radius:999px;
+  background:#fff8e3;border:1.5px solid rgba(217,146,32,.42);color:#7a5008;
+  font-size:.8rem;font-weight:750;box-shadow:0 4px 12px rgba(217,146,32,.14);
+}
+.price-updated-pill.show{display:inline-flex;align-items:center;gap:6px}
 @keyframes stampDropQr{
   0%{opacity:0;transform:rotate(-15deg) scale(1.75)}
   70%{opacity:.95;transform:rotate(-9deg) scale(0.95)}
@@ -1090,6 +1096,9 @@ tr.proxy-row td{background:#f7fbfa;padding-top:7px;padding-bottom:7px;border-bot
   <div class="gate-inner">
     <div class="open-sign"><span class="open-dot"></span><span>Cửa quán đang mở</span></div>
     <div>
+      <span class="price-updated-pill" id="priceUpdatedHeroBadge"></span>
+    </div>
+    <div>
       <button type="button" class="sponsor-hero-pill" id="sponsorHeroPill" style="cursor:pointer" title="Bấm để xem lời chúc"></button>
     </div>
     <h1 class="greeting-title" id="greetingTitle">Các tình yêu ơi, hôm nay uống gì?</h1>
@@ -1167,6 +1176,7 @@ tr.proxy-row td{background:#f7fbfa;padding-top:7px;padding-bottom:7px;border-bot
       </div>
       <div class="toolbar">
         <span class="badge ok nums" id="orderShopByBadge" style="display:none"></span>
+        <span class="price-updated-pill" id="priceUpdatedOrderBadge" style="margin:0">✨ Giá mới đã cập nhật hôm nay</span>
         <button type="button" class="btn btn-sponsor btn-sm" id="sponsorBtn">🎉 Hôm nay tôi bao!</button>
         <span class="badge nums" id="shipReadonlyBadge">Ship: 1.000 đ/ly</span>
         <button type="button" class="btn btn-ghost btn-sm" id="resetOrderBtn">Xóa đơn quán này</button>
@@ -1945,6 +1955,7 @@ function splitStateForFirebase(state){
       shopLockedBy: state.shopLockedBy || "",
       shopLockedAt: state.shopLockedAt || "",
       sponsor: state.sponsor || null,
+      priceUpdatedNotice: state.priceUpdatedNotice || null,
       logCycle: state.logCycle || "",
       shopMeta
     },
@@ -2024,6 +2035,7 @@ function applyRemoteSnapshot(nodeName, val){
       S.shopLockedBy = val.shopLockedBy || "";
       S.shopLockedAt = val.shopLockedAt || "";
       S.sponsor = val.sponsor || null;
+      S.priceUpdatedNotice = val.priceUpdatedNotice || null;
       if(val.logCycle) S.logCycle = val.logCycle;
       const meta = val.shopMeta || {};
       (S.shops || []).forEach(sh => {
@@ -2115,6 +2127,10 @@ function initFirebase(){
         if(data.today) applyRemoteSnapshot("today", data.today);
         if(data.orders !== undefined) applyRemoteSnapshot("orders", data.orders);
         if(data.logs !== undefined) applyRemoteSnapshot("logs", data.logs);
+        // Immediately check daily/monthly rollover against the freshly loaded Firebase date
+        ensureDailyReset();
+        ensureLogCycle();
+        render();
       }
       rootRef.child("config").on("value", s => applyRemoteSnapshot("config", s.val()));
       rootRef.child("today").on("value", s => applyRemoteSnapshot("today", s.val()));
@@ -2427,6 +2443,19 @@ function render(){
   $("#orderShopByBadge").textContent = shopEvText ? `Chốt quán: ${S.shopLockedBy}${S.shopLockedAt ? " · " + S.shopLockedAt : ""}` : "";
 
   $("#shipReadonlyBadge").textContent = `Ship: ${fm(sh.ship)}/ly`;
+  // Show one-day badge when queued prices were applied today
+  const pn = S.priceUpdatedNotice;
+  const pnActive = Boolean(pn && pn.date === vnYmd() && Array.isArray(pn.shopNames) && pn.shopNames.length);
+  const heroPn = $("#priceUpdatedHeroBadge");
+  if(heroPn){
+    heroPn.classList.toggle("show", pnActive);
+    heroPn.textContent = pnActive ? `✨ Giá mới đã cập nhật hôm nay: ${pn.shopNames.join(", ")}` : "";
+  }
+  const orderPn = $("#priceUpdatedOrderBadge");
+  if(orderPn){
+    const shopUpdatedToday = Boolean(pnActive && pn.shopNames.includes(sh.name));
+    orderPn.classList.toggle("show", shopUpdatedToday);
+  }
   // Check sponsor expiry & render sponsor banners
   checkSponsorExpiry();
   const spActive = Boolean(S.sponsor);
@@ -3323,7 +3352,7 @@ $("#remindCancelOrder").onclick = () => {
   const sh = curShop();
   askActor("Hủy đơn đặt hôm nay", `Ghi nhận thành viên hủy đơn "${sh.name}" để chọn quán mới.`, actor => {
     sh.orders = {};
-    sh.chotAt = ""; sh.chotBy = ""; sh.paidAt = ""; sh.paidBy = "";
+    sh.chotAt = ""; sh.chotBy = ""; sh.paidAt = ""; sh.paidBy = ""; sh.chotPending = null;
     S.shopLocked = false; S.shopLockedBy = ""; S.shopLockedAt = "";
     if(S.sponsor && (!S.sponsor.completed || S.sponsor.completedDate === vnYmd())) S.sponsor = null;
     remindShown = false;
@@ -3354,18 +3383,43 @@ function vnYmd(){
 }
 function ensureDailyReset(){
   const today = vnYmd();
+  let dirty = false;
+  // Clear one-day "price updated" badge once the day rolls over
+  if(S.priceUpdatedNotice && S.priceUpdatedNotice.date !== today){
+    S.priceUpdatedNotice = null;
+    dirty = true;
+  }
   if(S.orderDate !== today){
     if(S.orderDate){
+      // Overnight rule: any unpaid locked order in logs is auto-considered paid with EMPTY receiver
+      if(Array.isArray(S.logs)){
+        S.logs.forEach(entry => {
+          if(entry && entry.type === "LOCK_ORDER" && entry.snapshot && !entry.snapshot.paidAt){
+            entry.snapshot.paidAt = "Tự động";
+            entry.snapshot.paidBy = "Hệ thống (qua ngày)";
+            entry.snapshot.autoPaid = true;
+            if(!entry.snapshot.collectorConfirmed){
+              entry.snapshot.collector = "";
+              entry.snapshot.collectorQr = "";
+              entry.snapshot.collectorConfirmed = false;
+            }
+          }
+        });
+      }
       S.shops.forEach(s => { s.orders = {}; s.chotAt = ""; s.chotBy = ""; s.paidAt = ""; s.paidBy = ""; s.collectorConfirmed = false; s.chotPending = null; });
       S.shopLocked = false; S.shopLockedBy = ""; S.shopLockedAt = "";
       if(S.sponsor && !S.sponsor.completed) S.sponsor = null;
       // Apply any queued price/ship updates saved while previous day's shop was locked
       if(S.pendingPrices){
         const ps = S.pendingPrices;
+        const updatedShopSet = new Set();
         if(ps.ships){
           Object.keys(ps.ships).forEach(id => {
             const s = S.shops.find(x => x.id === id);
-            if(s) s.ship = ps.ships[id];
+            if(s){
+              s.ship = ps.ships[id];
+              updatedShopSet.add(s.name);
+            }
           });
         }
         if(ps.menus){
@@ -3374,16 +3428,23 @@ function ensureDailyReset(){
             if(!s || !Array.isArray(s.menu)) return;
             Object.keys(ps.menus[id]).forEach(name => {
               const it = s.menu.find(x => x.n === name);
-              if(it) it.p = ps.menus[id][name];
+              if(it){
+                it.p = ps.menus[id][name];
+                updatedShopSet.add(s.name);
+              }
             });
           });
+        }
+        if(updatedShopSet.size > 0){
+          S.priceUpdatedNotice = { date: today, shopNames: [...updatedShopSet] };
         }
         S.pendingPrices = null;
       }
     }
     S.orderDate = today;
-    save();
+    dirty = true;
   }
+  if(dirty) save();
 }
 
 /* Monthly log cycle (UTC+7): auto-clears on day 2 of every month */
