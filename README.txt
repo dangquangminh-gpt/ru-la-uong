@@ -20,3 +20,7 @@ QUY TRÌNH CẬP NHẬT
   2. Khi chốt push: đồng bộ sang html/Ru_la_uong_realtime_v5.html và index.html
      (giữ đúng đường dẫn ảnh ../assets/... vs ./assets/...), kiểm tra CSS/JS rồi push lên origin/main.
   3. Khi nâng version: cập nhật đồng bộ cả 3 file tài liệu (QUY-TAC-NGHIEP-VU-V5, HUONG-DAN-CAU-HINH-GOLIVE-V5, README.txt).
+
+BẢN QUYỀN
+  Copyright (c) 2026 dangquangminh-gpt@gmail.vn. All rights reserved.
+  Xem chi tiết tại file: LICENSE
