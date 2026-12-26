@@ -1,5 +1,7 @@
-# Bỏ qua repo tham khảo bên thứ 3 & file tạm
-scroll-craft/
+# Bản test cục bộ (không Firebase, giữ riêng trên máy)
+html/Ru_la_uong_v5_BC.html
+
+# File tạm hệ điều hành
 .DS_Store
 Thumbs.db
 *.tmp

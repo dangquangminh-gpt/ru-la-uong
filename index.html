@@ -2727,7 +2727,7 @@ function playCurtainToCheckout(shopName){
 
 function getTotals(sh){
   sh = sh || curShop();
-  let people = 0, cups = 0, drinks = 0, ship = 0;
+  let people = 0, cups = 0, ownCups = 0, proxyCups = 0, drinks = 0, ship = 0;
   S.members.forEach(m => {
     const o = sh.orders[m.n];
     if(!o) return;
@@ -2735,19 +2735,20 @@ function getTotals(sh){
     if(o.m){
       const item = sh.menu.find(x => x.n === o.m);
       const q = Math.max(1, Math.min(5, Number(o.q) || 1));
-      cups += q; drinks += q * (item ? item.p : 0); ship += q * sh.ship;
+      cups += q; ownCups += q; drinks += q * (item ? item.p : 0); ship += q * sh.ship;
       hasAny = true;
     }
-    (o.proxies || []).forEach(px => {
+    const pxList = Array.isArray(o.proxies) ? o.proxies : (o.proxies && typeof o.proxies === "object" ? Object.values(o.proxies) : []);
+    pxList.forEach(px => {
       if(!px || !px.m) return;
       const item = sh.menu.find(x => x.n === px.m);
       const q = Math.max(1, Math.min(5, Number(px.q) || 1));
-      cups += q; drinks += q * (item ? item.p : 0); ship += q * sh.ship;
+      cups += q; proxyCups += q; drinks += q * (item ? item.p : 0); ship += q * sh.ship;
       hasAny = true;
     });
     if(hasAny) people++;
   });
-  return { people, cups, drinks, ship, total: drinks + ship };
+  return { people, cups, ownCups, proxyCups, drinks, ship, total: drinks + ship };
 }
 
 function render(){
@@ -3034,7 +3035,8 @@ function render(){
     return mainRow + proxyRowsHtml;
   }).join("");
 
-  $("#orderMiniSummary").innerHTML = `<strong>${t.cups} ly</strong> · Tạm tính <strong>${fm(t.total)}</strong>`;
+  const pxHint = t.proxyCups > 0 ? ` <small style="color:var(--sc-ink-soft);font-weight:600">(${t.ownCups} chính + ${t.proxyCups} hộ)</small>` : "";
+  $("#orderMiniSummary").innerHTML = `<strong>${t.cups} ly</strong>${pxHint} · Tạm tính <strong>${fm(t.total)}</strong>`;
   $("#mainChotBtn").style.display = (orderLocked || chotPending) ? "none" : "inline-flex";
   $("#mainChotBtn").disabled = t.cups === 0;
   $("#reopenBtn").style.display = orderLocked ? "inline-flex" : "none";
