@@ -3571,10 +3571,10 @@ $("#mainChotBtn").onclick = () => {
   const sh = curShop(), t = getTotals(sh);
   if(!t.cups) return showModal("Chưa có đơn nào", "Hãy chọn ít nhất 1 món nước trước khi chốt.");
   if(!sh.collector) return showModal("Chưa chọn người nhận tiền", "Vui lòng chọn người nhận tiền.");
-  askActor("Xác nhận chốt đơn", `Ghi nhận thành viên đề xuất chốt đơn "${sh.name}" (${t.cups} ly · ${fm(t.total)}). Cần thêm ${CHOT_CONFIRM_NEED} thành viên khác xác nhận đi đơn.`, actor => {
+  askActor("Xác nhận chốt đơn", `Ghi nhận thành viên đề xuất chốt đơn <strong>"${esc(sh.name)}"</strong> (<strong>${t.cups} ly · ${fm(t.total)}</strong>). Cần thêm <strong>${CHOT_CONFIRM_NEED} thành viên khác</strong> xác nhận đi đơn.`, actor => {
     sh.chotPending = { by: actor, at: vnNow().hm, confirms: [] };
     save(); render();
-  });
+  }, null, true);
 };
 
 $("#chotVoteBtn").onclick = () => {
@@ -4302,10 +4302,11 @@ function addLog(type, actor, detail, extra){
   S.lastActor = actor || S.lastActor || "";
 }
 let pendingActorCb = null;
-function askActor(title, desc, cb, excludeList){
+function askActor(title, desc, cb, excludeList, isHtml){
   pendingActorCb = cb;
   $("#actorTitle").textContent = title;
-  $("#actorDesc").textContent = desc;
+  if(isHtml) $("#actorDesc").innerHTML = desc;
+  else $("#actorDesc").textContent = desc;
   const sel = $("#actorSelect");
   const last = S.lastActor || "";
   const excl = Array.isArray(excludeList) ? excludeList : [];
@@ -4653,7 +4654,28 @@ function renderSeatMap(){
 }
 
 let activeSeatIdx = -1;
+let seatOpenHadItems = false;
+let seatOpenSnap = "";
 let orderToastTimer = null;
+function getPxList(o){
+  if(!o || !o.proxies) return [];
+  return Array.isArray(o.proxies) ? o.proxies : (typeof o.proxies === "object" ? Object.values(o.proxies) : []);
+}
+function orderSnapshotKey(o){
+  if(!o) return "";
+  const pxs = getPxList(o).filter(px => px && px.m).map(px => ({
+    m: px.m || "",
+    q: Math.max(1, Math.min(5, Number(px.q) || 1)),
+    n: (px.note || "").trim(),
+    d: (px.drinkNote || "").trim()
+  }));
+  return JSON.stringify({
+    m: o.m || "",
+    q: o.m ? Math.max(1, Math.min(5, Number(o.q) || 1)) : 0,
+    n: (o.note || "").trim(),
+    p: pxs
+  });
+}
 function showOrderToast(msg){
   const el = $("#orderToast");
   if(!el || !msg) return;
@@ -4666,8 +4688,13 @@ function showOrderToast(msg){
 function openSeatSheet(idx){
   const sh = curShop(), m = S.members[idx];
   if(!m) return;
-  activeSeatIdx = idx;
   const o = sh.orders[m.n] || { m:"", q:1, note:"", proxies:[] };
+  const bd = $("#seatSheetBackdrop");
+  if(!bd.classList.contains("open") || activeSeatIdx !== idx){
+    activeSeatIdx = idx;
+    seatOpenHadItems = Boolean(o.m) || getPxList(o).some(px => px && px.m);
+    seatOpenSnap = orderSnapshotKey(o);
+  }
   if(!Array.isArray(o.proxies)) o.proxies = [];
   const orderLocked = Boolean(sh.chotAt || (sh.chotPending && sh.chotPending.by));
 
@@ -4763,15 +4790,22 @@ $("#seatSheetDone").onclick = () => {
   closeSeatSheet();
   if(!m || !sh) return;
   const o = sh.orders[m.n];
-  if(!o) return;
-  const pxList = Array.isArray(o.proxies) ? o.proxies : (o.proxies && typeof o.proxies === "object" ? Object.values(o.proxies) : []);
-  const pxCups = pxList.reduce((acc, px) => acc + (px && px.m ? Math.max(1, Math.min(5, Number(px.q) || 1)) : 0), 0);
-  if(o.m){
-    const q = Math.max(1, Math.min(5, Number(o.q) || 1));
-    const extra = pxCups > 0 ? ` (+${pxCups} ly hộ)` : "";
-    showOrderToast(`✅ ${m.n} đã đặt ${q} ly ${o.m}${extra}`);
-  } else if(pxCups > 0){
-    showOrderToast(`✅ ${m.n} đã đặt hộ ${pxCups} ly`);
+  const newSnap = orderSnapshotKey(o);
+  if(newSnap === seatOpenSnap) return;
+  const pxCups = getPxList(o).reduce((acc, px) => acc + (px && px.m ? Math.max(1, Math.min(5, Number(px.q) || 1)) : 0), 0);
+  const hasNow = Boolean(o && o.m) || pxCups > 0;
+  if(!hasNow){
+    if(seatOpenHadItems) showOrderToast(`🗑️ ${m.n} đã hủy đơn nước`);
+    return;
+  }
+  const q = (o && o.m) ? Math.max(1, Math.min(5, Number(o.q) || 1)) : 0;
+  const extra = pxCups > 0 ? ` (+${pxCups} ly hộ)` : "";
+  if(!seatOpenHadItems){
+    if(o && o.m) showOrderToast(`✅ ${m.n} đã đặt ${q} ly ${o.m}${extra}`);
+    else showOrderToast(`✅ ${m.n} đã đặt hộ ${pxCups} ly`);
+  } else {
+    if(o && o.m) showOrderToast(`🔄 ${m.n} đã cập nhật đơn: ${q} ly ${o.m}${extra}`);
+    else showOrderToast(`🔄 ${m.n} đã cập nhật đơn đặt hộ (${pxCups} ly)`);
   }
 };
 $("#seatSheetBackdrop").onclick = e => { if(e.target.id === "seatSheetBackdrop") closeSeatSheet(); };
