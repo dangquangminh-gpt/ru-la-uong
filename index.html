@@ -1261,6 +1261,16 @@ body.view-mobile .gate-actions{margin-top:14px}
 }
 
 /* Rotate hint ONLY when Web mode is manually chosen on portrait phone */
+.order-toast{
+  position:fixed;top:68px;left:50%;z-index:260;
+  transform:translate(-50%,-14px) scale(0.96);opacity:0;pointer-events:none;
+  max-width:min(92vw,24rem);padding:10px 18px;border-radius:999px;
+  background:rgba(20,54,49,0.94);color:#f6fcf9;font-size:.86rem;font-weight:700;line-height:1.3;text-align:center;
+  box-shadow:0 14px 32px rgba(14,34,31,0.28),inset 0 1px 0 rgba(255,255,255,0.14);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:opacity 220ms ease,transform 240ms cubic-bezier(0.22,1,0.36,1);
+}
+.order-toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
 .rotate-hint{
   display:none;position:fixed;inset:0;z-index:200;
   background:rgba(20,37,35,.68);backdrop-filter:blur(6px);
@@ -1896,6 +1906,7 @@ body.view-mobile .rotate-hint{display:none!important}
     </div>
   </div>
 </div>
+<div class="order-toast" id="orderToast" role="status" aria-live="polite"></div>
 <div class="rotate-hint" id="rotateHint">
   <div class="rotate-hint-box">
     <div style="width:52px;height:52px;margin:0 auto 12px;border-radius:50%;background:#e6f4f1;color:#29766d;display:flex;align-items:center;justify-content:center">
@@ -4641,9 +4652,21 @@ function renderSeatMap(){
   });
 }
 
+let activeSeatIdx = -1;
+let orderToastTimer = null;
+function showOrderToast(msg){
+  const el = $("#orderToast");
+  if(!el || !msg) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(orderToastTimer);
+  orderToastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+}
+
 function openSeatSheet(idx){
   const sh = curShop(), m = S.members[idx];
   if(!m) return;
+  activeSeatIdx = idx;
   const o = sh.orders[m.n] || { m:"", q:1, note:"", proxies:[] };
   if(!Array.isArray(o.proxies)) o.proxies = [];
   const orderLocked = Boolean(sh.chotAt || (sh.chotPending && sh.chotPending.by));
@@ -4734,7 +4757,23 @@ function openSeatSheet(idx){
 
 function closeSeatSheet(){ $("#seatSheetBackdrop").classList.remove("open"); }
 $("#seatSheetClose").onclick = closeSeatSheet;
-$("#seatSheetDone").onclick = closeSeatSheet;
+$("#seatSheetDone").onclick = () => {
+  const sh = curShop();
+  const m = activeSeatIdx >= 0 ? S.members[activeSeatIdx] : null;
+  closeSeatSheet();
+  if(!m || !sh) return;
+  const o = sh.orders[m.n];
+  if(!o) return;
+  const pxList = Array.isArray(o.proxies) ? o.proxies : (o.proxies && typeof o.proxies === "object" ? Object.values(o.proxies) : []);
+  const pxCups = pxList.reduce((acc, px) => acc + (px && px.m ? Math.max(1, Math.min(5, Number(px.q) || 1)) : 0), 0);
+  if(o.m){
+    const q = Math.max(1, Math.min(5, Number(o.q) || 1));
+    const extra = pxCups > 0 ? ` (+${pxCups} ly hộ)` : "";
+    showOrderToast(`✅ ${m.n} đã đặt ${q} ly ${o.m}${extra}`);
+  } else if(pxCups > 0){
+    showOrderToast(`✅ ${m.n} đã đặt hộ ${pxCups} ly`);
+  }
+};
 $("#seatSheetBackdrop").onclick = e => { if(e.target.id === "seatSheetBackdrop") closeSeatSheet(); };
 document.addEventListener("keydown", e => { if(e.key === "Escape") closeSeatSheet(); });
 
