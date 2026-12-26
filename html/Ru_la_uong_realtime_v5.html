@@ -1903,7 +1903,6 @@ body.view-mobile .rotate-hint{display:none!important}
           <div style="font-size:.86rem;color:var(--sc-ink-soft)">Xuất/nhập JSON hoặc đưa toàn bộ dữ liệu về mặc định.</div>
         </div>
         <div class="toolbar">
-          <button type="button" class="btn btn-ghost btn-sm" id="resetTodayBtn">Đặt lại hôm nay (chọn lại quán)</button>
           <button type="button" class="btn btn-ghost btn-sm" id="exportBtn">Xuất JSON</button>
           <label class="btn btn-ghost btn-sm" style="cursor:pointer">
             Nhập JSON
@@ -1948,7 +1947,7 @@ body.view-mobile .rotate-hint{display:none!important}
 </div>
 
 <!-- Share Order modal with editable preview + Copy & optional native Share -->
-<div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+<div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle" style="z-index:290">
   <div class="modal-box" style="max-width:34rem;text-align:left;padding:24px 26px">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
       <h3 id="shareTitle" style="margin:0">📤 Chia sẻ đơn nước</h3>
@@ -3119,7 +3118,6 @@ function render(){
   // Always allow admin to reset/cancel anytime once config is unlocked
   $("#resetOrderBtn").disabled = orderLocked;
   $("#reopenBtn").disabled = false;
-  $("#resetTodayBtn").disabled = false;
   $("#wipeAllBtn").disabled = false;
   $("#remindCancelOrder").disabled = false;
 
@@ -3746,16 +3744,6 @@ $("#changeShopBtn").onclick = () => {
   S.shopLocked = false; S.shopLockedBy = ""; S.shopLockedAt = ""; save(); render();
   window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
 };
-
-$("#resetTodayBtn").onclick = () => requireConfig(() => {
-  S.shops.forEach(s => { s.orders = {}; s.chotAt = ""; s.chotBy = ""; s.paidAt = ""; s.paidBy = ""; s.collectorConfirmed = false; s.chotPending = null; });
-  S.shopLocked = false; S.shopLockedBy = ""; S.shopLockedAt = "";
-  if(S.sponsor && (!S.sponsor.completed || S.sponsor.completedDate === vnYmd())) S.sponsor = null;
-  releaseConfigLock();
-  save(); render();
-  window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-  showModal("Đã đặt lại hôm nay", "Đã xóa đơn, khóa lại cấu hình và mở lại bước chọn quán. Danh sách quán, menu, giá và QR vẫn được giữ nguyên.");
-});
 
 $("#resetOrderBtn").onclick = () => {
   const sh = curShop(); sh.orders = {}; sh.chotAt = ""; sh.chotPending = null;
