@@ -1,6 +1,6 @@
 # Quy tắc Nghiệp vụ — Rủ là uống (`v5` LIVE)
 
-> **Cập nhật lần cuối:** 2026-12-26 (khớp commit `74598cc` trên `origin/main`)  
+> **Cập nhật lần cuối:** 2026-12-26 (khớp commit `e45672f` trên `origin/main`)  
 > **Link chạy thực tế:** https://dangquangminh-gpt.github.io/ru-la-uong/  
 > **Tài liệu kỹ thuật & go-live:** [HUONG-DAN-CAU-HINH-GOLIVE-V5.md](./HUONG-DAN-CAU-HINH-GOLIVE-V5.md)
 
@@ -48,10 +48,16 @@
   - Lưới thẻ 2 cột bằng chiều cao (`min-height: 118px`), con dấu trạng thái (`待` chưa gọi / `済` đã gọi / `祝` bao), icon ly trà, thanh `☕ Quầy pha chế`, bộ lọc (`Tất cả / Đã gọi / Chưa gọi`), ghế phụ đặt hộ (`🪑 ...`) gọn dưới thẻ.
   - Chạm thẻ mở **Bottom Sheet** có **drink chips** chọn nhanh, **stepper `− / +`** đồng nhất cho cả món chính & món đặt hộ, ô ghi chú cho từng món và nút **`+ Thêm ly hộ`**.
 - **Đồng thuận chốt đơn 3/3 (`chotPending`):**
-  - Bấm **`Chốt đơn`** sẽ mở thanh tiến trình chờ xác nhận **`0/3 → 3/3`**.
+  - Bấm **`Chốt đơn`** sẽ mở modal bôi đậm 3 thông tin chính (**tên quán**, **số ly · tổng tiền**, **cần thêm 3 thành viên khác**) và kích hoạt thanh tiến trình chờ xác nhận **`0/3 → 3/3`**.
   - Cần **3 thành viên khác nhau** (không trùng người đề xuất) bấm **`✓ Xác nhận đi đơn`** thì đơn mới chốt thật (`chotAt` được ghi, nổ confetti).
   - 2 nút **`Hủy yêu cầu chốt`** và **`✓ Xác nhận đi đơn`** có chiều rộng bằng nhau (Web `min-width: 180px`; Mobile xếp dọc `100%`).
   - Khi đủ 3/3 **không tự cuộn trang**; hiện gợi ý cuộn 2 dòng: **`Đã chốt đủ 3/3!`** / **`Cuộn xuống để tới quầy thanh toán ↓`**.
+- **Tổng số ly & tạm tính (`#orderMiniSummary`):** cộng cả món chính và món đặt hộ (chỉ tính dòng đặt hộ đã chọn tên món); khi có ly đặt hộ sẽ hiện rõ tách số lượng **`(A chính + B hộ)`**.
+- **Popup thông báo nhanh 3s (`#orderToast` trên Mobile Bottom Sheet):** so sánh trạng thái lúc mở và lúc bấm **`✓ Xong`**:
+  - Đặt mới: **`✅ <Tên> đã đặt ...`**
+  - Cập nhật lại: **`🔄 <Tên> đã cập nhật đơn: ...`**
+  - Xóa hết món: **`🗑️ <Tên> đã hủy đơn nước`**
+  - Không thay đổi gì: **không hiện popup**.
 - **Kèo bao (`sponsor`):** đánh dấu thành viên bao trong ngày, tự tách/hiển thị dòng tương ứng trên hóa đơn và nội dung `Share`.
 
 ---
@@ -72,6 +78,19 @@
   - Gộp mục **`📋 Gom món gọi quán (SĐT: ...):`**.
   - **Ẩn `Người nhận tiền`** cho đến khi `collectorConfirmed === true`.
 - **Popup hóa đơn trong Log tháng:** bấm `🧾` xem lại hóa đơn đúng bố cục `Hóa đơn hôm nay` (hỗ trợ parse cả log cũ), đồng bộ `paidAt`, `paidBy`, `collector`, `collectorQr`, `collectorConfirmed`.
+- **Thanh nút phía trên hóa đơn (Mobile):** căn lưới 2 cột thẳng hàng với mép thẻ hóa đơn — dòng 1 (`✓ Đã nhận đủ nước`), dòng 2 (`Đổi người nhận tiền`), dòng 3 (`📤 Share` | `☕ Thưởng thức`).
+
+---
+
+## 6.1. Bonus — Góc thưởng thức đồ uống (`#enjoyOverlay`)
+- **Điều kiện tự kích hoạt:** hóa đơn đã có mộc **`ĐÃ THANH TOÁN`** (`paidAt`) **và** đã chọn người nhận tiền **có mã QR đầy đủ** (`collectorConfirmed && qr`): nổ pháo giấy chúc mừng và tự mở màn hình sau **`1.6s`** (có thể bấm nút **`☕ Thưởng thức`** trên thanh hóa đơn để mở lại bất cứ lúc nào).
+- **3 ly nước động:** **🥥 Nước dừa**, **🍊 Nước cam**, **🌿 Sâm dứa sữa** (tự ưu tiên theo món có trong đơn hôm đó, đổi trực tiếp bằng pill).
+- **1 ô chọn `🎵 Hộp nhạc` (4 bài MP3 thật trong `audio/`, lặp tự động):**
+  - `Tập trung và tĩnh lặng` *(mặc định tự phát)*
+  - `Sẵn sàng và chinh phục`
+  - `Vượt qua mọi thử thách`
+  - `Chiến thắng`
+- Có nút **`🔊 Tắt nhạc / 🔇 Bật nhạc`** và tự tạm dừng khi bấm **`← Xem lại hóa đơn`**.
 
 ---
 

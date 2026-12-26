@@ -5,12 +5,13 @@ Link chạy thực tế (GitHub Pages):
   https://dangquangminh-gpt.github.io/ru-la-uong/
 
 CẤU TRÚC THƯ MỤC
-  - index.html                        : bản LIVE trên GitHub Pages (Firebase thật, dùng ./assets/cafe-counter-bg.jpg)
-  - assets/cafe-counter-bg.jpg        : ảnh nền không gian quán cà phê cho hiệu ứng chuyển cảnh Trang 2 → Trang 3
-  - html/Ru_la_uong_realtime_v5.html  : bản nguồn LIVE v5 (Firebase thật, dùng ../assets/cafe-counter-bg.jpg)
+  - index.html                        : bản LIVE trên GitHub Pages (Firebase thật, dùng ./assets/ & ./audio/)
+  - assets/cafe-counter-bg.jpg        : ảnh nền không gian quán cà phê (chuyển cảnh Trang 2 → 3 & góc thưởng thức)
+  - audio/*.mp3                       : 4 bài nhạc MP3 cho ô chọn 🎵 Hộp nhạc ở góc thưởng thức
+  - html/Ru_la_uong_realtime_v5.html  : bản nguồn LIVE v5 (Firebase thật, dùng ../assets/ & ../audio/)
   - html/Ru_la_uong_v5_BC.html        : bản test cục bộ tách biệt (không Firebase, có dữ liệu mẫu — gitignore)
 
-TÀI LIỆU ĐỒNG BỘ (v5)
+TÀI LIỆU ĐỒNG BỘ (v5 · commit e45672f)
   - Nghiệp vụ & luồng sử dụng         : QUY-TAC-NGHIEP-VU-V5.md
   - Kỹ thuật, cấu hình & go-live      : HUONG-DAN-CAU-HINH-GOLIVE-V5.md
 
