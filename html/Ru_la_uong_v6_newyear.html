@@ -4648,6 +4648,17 @@
       background: linear-gradient(90deg, #b81d22, #d42b2e);
       color: #ffea9c; border: 1px solid rgba(255, 224, 118, .85);
     }
+    body.theme-hungkings .cafe-photo-layer,
+    body.theme-hungkings .counter-tunnel-sticky::before,
+    body.theme-hungkings .enjoy-bg-blur,
+    body.theme-liberation .cafe-photo-layer,
+    body.theme-liberation .counter-tunnel-sticky::before,
+    body.theme-liberation .enjoy-bg-blur,
+    body.theme-national .cafe-photo-layer,
+    body.theme-national .counter-tunnel-sticky::before,
+    body.theme-national .enjoy-bg-blur {
+      background-image: url("../assets/themes/national/cafe-counter-bg.jpg");
+    }
     /* Keep original jade-and-cream striped awning on national holidays; hang Vietnamese flags underneath! */
     body.theme-hungkings .tet-awning-decor,
     body.theme-liberation .tet-awning-decor,
@@ -8657,19 +8668,34 @@
         label: "🇻🇳 Giỗ Tổ Hùng Vương",
         banner: "🇻🇳 Giỗ Tổ Hùng Vương (10/3 Âm lịch)",
         notes: ["⭐", "✨", "🎵", "🎶", "♪", "♫"],
-        petals: ["⭐", "✨", "⭐", "✨", "⭐", "✨", "⭐", "✨"]
+        petals: ["⭐", "✨", "⭐", "✨", "⭐", "✨", "⭐", "✨"],
+        drinks: {
+          coconut: "../assets/themes/national/coconut-drink.jpg",
+          orange: "../assets/themes/national/orange-juice-drink.jpg",
+          coffee: "../assets/themes/national/coffee-tea-drink.jpg"
+        }
       },
       liberation: {
         label: "🇻🇳 30/4 - 1/5",
         banner: "🇻🇳 Chào mừng Đại lễ 30/4 - 1/5",
         notes: ["⭐", "🎉", "✨", "🎵", "♪", "♫"],
-        petals: ["⭐", "🎉", "✨", "⭐", "✨", "🎉", "⭐", "✨"]
+        petals: ["⭐", "🎉", "✨", "⭐", "✨", "🎉", "⭐", "✨"],
+        drinks: {
+          coconut: "../assets/themes/national/coconut-drink.jpg",
+          orange: "../assets/themes/national/orange-juice-drink.jpg",
+          coffee: "../assets/themes/national/coffee-tea-drink.jpg"
+        }
       },
       national: {
         label: "🇻🇳 Quốc khánh 2/9",
         banner: "🇻🇳 Chào mừng Quốc khánh 2/9",
         notes: ["⭐", "🎉", "✨", "🎵", "♪", "♫"],
-        petals: ["⭐", "✨", "🎉", "⭐", "✨", "⭐", "🎉", "✨"]
+        petals: ["⭐", "✨", "🎉", "⭐", "✨", "⭐", "🎉", "✨"],
+        drinks: {
+          coconut: "../assets/themes/national/coconut-drink.jpg",
+          orange: "../assets/themes/national/orange-juice-drink.jpg",
+          coffee: "../assets/themes/national/coffee-tea-drink.jpg"
+        }
       }
     };
 
