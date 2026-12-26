@@ -3267,10 +3267,17 @@
       display: none;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      margin-top: 12px;
-      font-size: .86rem;
-      font-weight: 750;
+      gap: 6px;
+      margin-top: 14px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .72);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(46, 111, 101, .16);
+      box-shadow: 0 6px 20px rgba(20, 37, 35, .07), inset 0 1px 0 rgba(255, 255, 255, .85);
+      font-size: .78rem;
+      font-weight: 700;
       color: var(--sc-ink-soft);
     }
 
@@ -3279,22 +3286,59 @@
     }
 
     .mobile-shop-pager .shop-nav-btn {
-      width: 36px;
-      height: 36px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      font-size: 1.25rem;
-      background: #fff;
-      border: 1px solid var(--sc-hairline-strong);
+      background: transparent;
+      border: none;
       color: var(--sc-accent-deep);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 4px 10px rgba(20, 37, 35, .08);
+      box-shadow: none;
+      transition: background-color .18s ease, transform .14s ease, color .18s ease;
+    }
+
+    .mobile-shop-pager .shop-nav-btn:hover {
+      background: rgba(46, 111, 101, .10);
     }
 
     .mobile-shop-pager .shop-nav-btn:active {
-      transform: scale(.94)
+      transform: scale(.90);
+      background: rgba(46, 111, 101, .16);
+    }
+
+    .mshop-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0 6px;
+    }
+
+    .mshop-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: rgba(46, 111, 101, .24);
+      cursor: pointer;
+      transition: width .24s cubic-bezier(.22, 1, .36, 1), background-color .2s ease;
+    }
+
+    .mshop-dot:hover {
+      background: rgba(46, 111, 101, .48);
+    }
+
+    .mshop-dot.is-active {
+      width: 20px;
+      background: var(--sc-accent);
+    }
+
+    .mshop-count-text {
+      padding: 0 8px;
+      letter-spacing: .04em;
     }
 
     body.view-mobile .gate-actions {
@@ -4527,6 +4571,11 @@
       background: linear-gradient(90deg, #1b4d3e, #9c2026);
       color: #fffaf0; border: 1px solid rgba(255, 224, 150, .75);
     }
+    body.theme-noel .cafe-photo-layer,
+    body.theme-noel .counter-tunnel-sticky::before,
+    body.theme-noel .enjoy-bg-blur {
+      background-image: url("./assets/themes/noel/cafe-counter-bg.jpg");
+    }
     body.theme-noel .awning {
       background: repeating-linear-gradient(90deg, #1b4d3e 0px, #1b4d3e 42px, #a82026 42px, #a82026 84px);
       border-bottom: 3px solid #f4f7f8;
@@ -4797,9 +4846,9 @@
           style="display:none">›</button>
       </div>
       <div class="mobile-shop-pager" id="mobileShopPager">
-        <button type="button" class="shop-nav-btn" id="mShopPrev" aria-label="Quán trước">‹</button>
-        <span class="nums" id="mShopCount">1 / 2</span>
-        <button type="button" class="shop-nav-btn" id="mShopNext" aria-label="Quán tiếp">›</button>
+        <button type="button" class="shop-nav-btn" id="mShopPrev" aria-label="Quán trước"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div class="nums" id="mShopCount"></div>
+        <button type="button" class="shop-nav-btn" id="mShopNext" aria-label="Quán tiếp"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
       </div>
       <div class="shop-carousel-dots nums" id="shopCarouselDots" style="display:none"></div>
 
@@ -8057,7 +8106,23 @@
         const showNav = total > 1;
         pager.classList.toggle("has-nav", showNav);
         pager.style.display = showNav ? "inline-flex" : "none";
-        $("#mShopCount").textContent = (v5ShopIdx + 1) + " / " + total;
+        const mc = $("#mShopCount");
+        if (mc) {
+          if (total <= 6) {
+            mc.className = "mshop-dots";
+            mc.innerHTML = S.shops.map((sh, i) => `<button type="button" class="mshop-dot${i === v5ShopIdx ? " is-active" : ""}" data-mshop-idx="${i}" aria-label="Quán ${i + 1}: ${esc(sh.name)}"></button>`).join("");
+            mc.querySelectorAll("[data-mshop-idx]").forEach(dot => {
+              dot.onclick = () => {
+                v5ShopIdx = Number(dot.dataset.mshopIdx);
+                S.activeShopId = S.shops[v5ShopIdx].id;
+                save(); render();
+              };
+            });
+          } else {
+            mc.className = "mshop-count-text nums";
+            mc.textContent = (v5ShopIdx + 1) + " / " + total;
+          }
+        }
       }
       const cardBtn = grid.querySelector("[data-shop-id]");
       if (cardBtn) {
@@ -8570,7 +8635,12 @@
         label: "🎄 Giáng Sinh",
         banner: "🎄 Giáng Sinh An Lành · Merry Christmas",
         notes: ["❄️", "🎄", "🔔", "✨", "♪", "♫"],
-        petals: ["❄️", "✨", "❄️", "❄️", "✨", "❄️", "🔔", "❄️", "✨", "❄️"]
+        petals: ["❄️", "✨", "❄️", "❄️", "✨", "❄️", "🔔", "❄️", "✨", "❄️"],
+        drinks: {
+          coconut: "./assets/themes/noel/coconut-drink.jpg",
+          orange: "./assets/themes/noel/orange-juice-drink.jpg",
+          coffee: "./assets/themes/noel/coffee-tea-drink.jpg"
+        }
       },
       newyear: {
         label: "🎆 Tết Dương lịch",
