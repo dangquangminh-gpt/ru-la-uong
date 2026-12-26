@@ -1,0 +1,95 @@
+# Quy tắc Nghiệp vụ — Rủ là uống (`v6` LIVE)
+
+> **Cập nhật lần cuối:** 2026-12-26 (khớp commit `36b42a2` trên `origin/main`)  
+> **Link chạy thực tế:** https://dangquangminh-gpt.github.io/ru-la-uong/  
+> **Tài liệu kỹ thuật & go-live:** [HUONG-DAN-CAU-HINH-GOLIVE-V6.md](./HUONG-DAN-CAU-HINH-GOLIVE-V6.md)
+
+---
+
+## 1. Phân quyền, mật khẩu & múi giờ
+- **Múi giờ chuẩn:** cố định giờ Việt Nam **`UTC+7`** (`vnNow()`, `vnYmd()`).
+- **2 mật khẩu tách quyền:**
+  - `cactinhyeua`: **Quản trị (`Admin`)** — mở khóa cấu hình, reset/mở lại khi cần, và dùng cho link cứu hộ URL (`?reset=`, `?unlock=`).
+  - `cactinhyeuoi`: **Thành viên** — xác nhận thao tác thông thường theo quyền thành viên.
+- **Khóa cấu hình đồng thời (`configLock`):** tại 1 thời điểm chỉ 1 người mở khóa cấu hình; tự gỡ khi tắt tab hoặc mất mạng.
+- **Bản quyền & nhận diện thương hiệu:** logo tròn **`Craft Tea`** (SVG seal) + favicon đồng bộ, footer `© 2026 Rủ là uống · dangquangminh.gpt@gmail.vn`.
+
+---
+
+## 2. Header, cấu hình thành viên & chế độ xem `Web / Mobile`
+- Tiêu đề trang: **`Rủ là uống - Rủ một lần, uống một đời`**.
+- Badge trạng thái kết nối: **`● Live`** (xanh ngọc khi nối Firebase) hoặc **`● Local`** (chế độ cục bộ).
+- Nút chuyển chế độ xem **`Web` / `Mobile`**: tự nhận diện `<= 768px` → `Mobile`; trên PC có thể bật khung giả lập dọc `430px`.
+- **Quản lý thành viên trong Cấu hình:**
+  - Có nút **`Sửa`** để cập nhật tên đầy đủ của thành viên.
+  - **`cleanMemberName()`:** lưu tên đầy đủ đã xóa khoảng trắng thừa trong Cấu hình.
+  - **`shortMemberName()`:** ngoài giao diện chính chỉ hiển thị **tên cuối** (vd `Đặng Quang Minh` → `Minh`); nếu **trùng tên cuối**, tự thêm chữ cái đầu tên đệm viết tắt (`Q. Minh` / `V. Minh`, hoặc `T.V. Minh` / `N.V. Minh` nếu trùng tiếp).
+- **Thông tin quán:** dùng `<textarea rows="2">` và `white-space: pre-line` để xuống dòng tự nhiên.
+- **Đã bỏ nút `Đặt lại hôm nay`** trong Cấu hình (chỉ giữ **`Đặt lại mặc định`** và cứu hộ URL).
+
+---
+
+## 3. Trang 1 — Chọn quán & mở cửa (`#storefront`)
+- **Carousel 1 thẻ quán thống nhất trên cả Web & Mobile:**
+  - Chiều rộng đồng bộ `max-width: min(76vw, 300px)`, chiều cao cố định **`184px`**.
+  - Mở mặc định ở quán **`S.defaultShopId`**, người dùng tự do vuốt ngang hoặc dùng thanh chuyển quán.
+  - **Thanh chuyển quán kính mờ hiện đại (`.mobile-shop-pager`):** khung pill `backdrop-filter: blur(12px)`, mũi tên SVG tối giản và **chấm dot giãn mượt** (`20×6px` cho quán đang chọn; tự động chuyển sang dạng số `1 / N` nếu có `> 6` quán).
+  - Địa chỉ / giờ mở cửa tối đa **2 dòng + `...`**, dòng cuối có SĐT và link **`Google Maps ↗`**.
+  - Không hiển thị badge **`Đang chọn`** và `#inviteBeaconWrap`; hiệu ứng ánh sáng chạy (`shimmerInvite`) nằm trên nút **`#lockShopBtn`**.
+- **Sau khi chốt quán:** ẩn bảng `CỬA QUÁN ĐANG MỞ`, hiện thông tin quán + lời chào lớn + gợi ý cuộn xuống (nằm gọn trong cửa vòm trên Mobile).
+
+---
+
+## 4. Trang 2 — Phòng đặt nước (`#order-section`)
+- **Desktop (`> 768px`):** bảng ngang đầy đủ (`min-width: 780px`), có ô ghi chú món chính & món đặt hộ.
+- **Mobile (`<= 768px` hoặc chế độ `Mobile`):** giao diện **B+C (Trà quán 2 cột)**, chạm thẻ mở **Bottom Sheet** với drink chips, stepper `− / +`, ghi chú & `+ Thêm ly hộ`.
+- **Đồng thuận chốt đơn linh hoạt theo số người đặt (`getChotConfirmNeed`):**
+  - **`1–2` người đặt:** chốt ngay lập tức, không cần chờ xác nhận.
+  - **`3–4` người đặt:** cần **`2`** thành viên khác xác nhận.
+  - **`≥ 5` người đặt:** cần **`3`** thành viên khác xác nhận.
+- **Modal xác nhận đi đơn (`#actorModal`):** thay `<select>` mặc định của hệ điều hành bằng lưới **chip chọn nhanh 1 chạm `#actorChips`** đúng tone xanh ngọc.
+- **Tổng số ly & tạm tính (`#orderMiniSummary`):** hiển thị tách rõ **`(A chính + B hộ)`** khi có ly đặt hộ.
+- **Popup thông báo nhanh 3s (`#orderToast` trên Mobile):** phân biệt rõ `✅` đặt mới / `🔄` cập nhật lại / `🗑️` hủy đơn / im lặng nếu không đổi.
+- **Kèo bao (`sponsor`):** đánh dấu thành viên bao trong ngày, tự tách/hiển thị trên hóa đơn & nội dung `Share`.
+
+---
+
+## 5. Chuyển cảnh Trang 2 → Trang 3 (`#counterTunnel`) & Trang 3 (`#summary-section`)
+- Chuyển cảnh mượt bằng ảnh quán cà phê thật (`assets/cafe-counter-bg.jpg` hoặc ảnh theo chủ đề ngày lễ đang kích hoạt).
+- **Dấu mộc `ĐÃ THANH TOÁN`** nằm gọn góc dưới phải khung QR (hoặc bên phải `.receipt-head`).
+- **Popup xem hóa đơn trong Log tháng (`#logReceiptModal`):** thu gọn vừa 1 màn hình (`max-width: min(92vw, 31rem)`, `max-height: 90svh`, QR `124×124px`).
+- **Popup `📤 Share` (`#shareModal`):** đặt `z-index: 290` để luôn nổi phía trên `#logReceiptModal`, kèm nút **`📋 Copy nội dung`** (dùng emoji `🥤`, gom món gọi quán, ẩn `Người nhận tiền` cho tới khi `collectorConfirmed === true`).
+- **Thanh nút phía trên hóa đơn (Mobile):** căn lưới 2 cột thẳng hàng — dòng 3 là `📤 Share | ☕ Thưởng thức`.
+
+---
+
+## 6. Bonus — Góc thưởng thức đồ uống (`#enjoyOverlay`)
+- **Điều kiện tự kích hoạt:** hóa đơn đã có mộc **`ĐÃ THANH TOÁN`** **và** đã xác nhận người nhận tiền **có mã QR đầy đủ** (`collectorConfirmed && qr`) → nổ pháo giấy chúc mừng và tự mở sau **`1.6s`** (có thể mở lại bằng nút **`☕ Thưởng thức`**).
+- **3 ảnh đồ uống chân thực** (không zoom vào/ra gây mỏi mắt, dùng `object-fit: contain` + **6 nốt nhạc bay** đổi theo chủ đề lễ):
+  - **🥥 Nước dừa xiêm xanh** (`coconut-drink.jpg`)
+  - **🍊 Nước cam tươi** (`orange-juice-drink.jpg`)
+  - **☕ Cà phê & trà đá** (`coffee-tea-drink.jpg`)
+- **1 ô chọn `🎵 Hộp nhạc` (4 bài MP3 trong `audio/`, lặp tự động):**
+  1. `Tập trung và tĩnh lặng` *(mặc định tự phát)*
+  2. `Sẵn sàng và chinh phục`
+  3. `Vượt qua mọi thử thách`
+  4. `Chiến thắng`
+
+---
+
+## 7. Chủ đề lễ hội Việt Nam tự động (`v6` Holiday Theme Engine)
+- **Cơ chế kích hoạt:** tự động nhận diện theo ngày hiện tại (`UTC+7`, tra bảng âm lịch `2026–2035`), bật **trước 14 ngày** và tự trở về giao diện mặc định sau khi kết thúc lễ.
+- **Có thể xem trước / ép chủ đề:** dùng dropdown **`#themePreviewSelect`** trong Cấu hình hoặc thêm tham số URL **`?theme=<key>`** (`tet`, `midautumn`, `noel`, `newyear`, `hungkings`, `liberation`, `national`, `default`, `auto`).
+- **Danh sách 7/7 ngày lễ đã đủ trọn bộ ảnh AI (`assets/themes/`):**
+  1. **`tet` — Tết Nguyên Đán** (`01–05/01 Âm`, 4/4 ảnh): mai vàng, đào hồng, bao lì xì, câu đối Tết, cánh hoa rơi.
+  2. **`midautumn` — Tết Trung Thu** (`15/08 Âm`, 4/4 ảnh + đầu lân PNG trong suốt): đèn ông sao SVG, đèn Hội An, cá chép, đầu lân, bánh trung thu.
+  3. **`noel` — Giáng Sinh** (`24–25/12`, 4/4 ảnh): mái che xanh đỏ, dây thông, quả thông & quả mọng đỏ, tuyết rơi, charm `🎄 🎅 ⛄ 🔔 🎁 ❄️`.
+  4. **`newyear` — Tết Dương lịch / Happy New Year** (`01/01`, 4/4 ảnh): **tông vàng champagne sang trọng**, ruy băng & hoa giấy sao vàng, **pháo hoa nền canvas** trên Trang 1.
+  5. **`hungkings` — Giỗ Tổ Hùng Vương** (`10/03 Âm`), **`liberation` — 30/4 – 1/5**, **`national` — Quốc khánh 2/9**: giữ mái che xanh ngọc kem gốc, treo **7 lá cờ đỏ sao vàng SVG**, dùng chung bộ **4/4 ảnh `assets/themes/national/`** (dây cờ đỏ sao vàng, nụ sen hồng, cờ cắm mini trên đồ uống).
+
+---
+
+## 8. Tự động qua ngày (`ensureDailyReset`) & cứu hộ URL
+- Hóa đơn chưa xác nhận thanh toán khi qua ngày tự đánh dấu `paidAt: "Tự động"`, `paidBy: "Hệ thống (qua ngày)"`, `autoPaid: true`.
+- Giá hẹn sẵn (`S.pendingPrices`) tự áp dụng đầu ngày hôm sau và hiện badge **`✨ Giá mới đã cập nhật hôm nay`**.
+- Link cứu hộ URL: `?reset=cactinhyeua` (reset ngày, giữ log tháng) và `?unlock=cactinhyeua` (gỡ `configLock`).
