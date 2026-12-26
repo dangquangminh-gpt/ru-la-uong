@@ -22,5 +22,5 @@ QUY TRÌNH CẬP NHẬT
   3. Khi nâng version: cập nhật đồng bộ cả 3 file tài liệu (QUY-TAC-NGHIEP-VU-V5, HUONG-DAN-CAU-HINH-GOLIVE-V5, README.txt).
 
 BẢN QUYỀN
-  Copyright (c) 2026 dangquangminh-gpt@gmail.vn. All rights reserved.
+  Copyright (c) 2026 dangquangminh.gpt@gmail.vn. All rights reserved.
   Xem chi tiết tại file: LICENSE
