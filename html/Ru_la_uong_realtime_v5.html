@@ -2336,7 +2336,24 @@ const shortMemberName = name => {
   const cleaned = cleanMemberName(name);
   if(!cleaned) return "";
   const parts = cleaned.split(" ");
-  return parts[parts.length - 1];
+  if(parts.length <= 1) return cleaned;
+  const last = parts[parts.length - 1];
+  const members = (typeof S !== "undefined" && S && Array.isArray(S.members)) ? S.members : [];
+  const sameLast = members.filter(m => {
+    const c = cleanMemberName(m && m.n);
+    if(!c) return false;
+    const ps = c.split(" ");
+    return ps[ps.length - 1].toLowerCase() === last.toLowerCase();
+  });
+  if(sameLast.length <= 1) return last;
+  const midInit = ps => ps.length >= 2 ? (ps[ps.length - 2].charAt(0).toUpperCase() + ". " + ps[ps.length - 1]) : ps[0];
+  const init1 = midInit(parts);
+  const sameInit1 = sameLast.filter(m => midInit(cleanMemberName(m && m.n).split(" ")).toLowerCase() === init1.toLowerCase());
+  if(sameInit1.length <= 1) return init1;
+  const allInit = ps => ps.length >= 2 ? (ps.slice(0, -1).map(w => w.charAt(0).toUpperCase() + ".").join("") + " " + ps[ps.length - 1]) : ps[0];
+  const initAll = allInit(parts);
+  const sameAll = sameLast.filter(m => allInit(cleanMemberName(m && m.n).split(" ")).toLowerCase() === initAll.toLowerCase());
+  return sameAll.length <= 1 ? initAll : cleaned;
 };
 const makeId = () => "s_" + Math.random().toString(36).slice(2, 8);
 const $ = s => document.querySelector(s);
