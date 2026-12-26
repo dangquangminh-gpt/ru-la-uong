@@ -1474,6 +1474,13 @@ body.view-mobile .rotate-hint{display:none!important}
 
 .site-footer{padding:18px var(--sc-gutter) 26px;text-align:center;font-size:.76rem;color:var(--sc-ink-soft);border-top:1px solid var(--sc-hairline);background:rgba(242,247,245,.86)}
 .site-footer strong{color:var(--sc-accent-deep);font-weight:700}
+.log-receipt-box .receipt-head{margin-bottom:8px}
+.log-receipt-box .receipt-head h3{font-size:1.15rem}
+.log-receipt-box .sum-list li{padding:6px 0;font-size:.88rem}
+.log-receipt-box .qr-stage{padding:12px 14px;gap:14px}
+.log-receipt-box .qr-box{width:124px!important;height:124px!important}
+.log-receipt-box .qr-meta strong{font-size:1.15rem!important}
+.log-receipt-box .paid-stamp{font-size:.78rem;padding:4px 10px}
 </style>
 </head>
 <body class="gate-lock">
@@ -1958,7 +1965,7 @@ body.view-mobile .rotate-hint{display:none!important}
 
 <!-- Log Receipt modal opened from Activity Log invoice icon -->
 <div class="modal" id="logReceiptModal" role="dialog" aria-modal="true" aria-labelledby="logReceiptTitle">
-  <div class="modal-box receipt-panel" style="max-width:44rem;text-align:left;padding:24px 28px">
+  <div class="modal-box receipt-panel log-receipt-box" style="max-width:min(92vw,31rem);max-height:90svh;overflow-y:auto;text-align:left;padding:18px 20px">
     <div id="logReceiptBody"></div>
     <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
       <button type="button" class="btn btn-sm" id="logReceiptShareBtn">📤 Share</button>
