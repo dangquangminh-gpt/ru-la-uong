@@ -8,7 +8,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Rủ là uống · v6 (Theme Lễ Hội · Tết)</title>
+  <title>Rủ là uống - Giỗ Tổ Hùng Vương</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none'%3E%3Ccircle cx='20' cy='20' r='19' fill='%231b5a52'/%3E%3Ccircle cx='20' cy='20' r='16.2' stroke='%23f0d186' stroke-opacity='.6' stroke-width='1.2' stroke-dasharray='1.8 1.6'/%3E%3Ccircle cx='20' cy='20' r='14.2' fill='%23fbf7ee'/%3E%3Cpath d='M22.2 9.5L20.4 16.5' stroke='%23d99f36' stroke-width='2.1' stroke-linecap='round'/%3E%3Cpath d='M16.5 14.5C12.8 14.2 12 10.6 15.6 10.4C18.2 10.3 18.7 13.2 16.5 14.5Z' fill='%233a9d71'/%3E%3Cpath d='M13.5 16.2H26.5L24.8 28.4C24.6 29.6 23.6 30.4 22.4 30.4H17.6C16.4 30.4 15.4 29.6 15.2 28.4Z' fill='%2335987c' stroke='%23184d46' stroke-width='1.6' stroke-linejoin='round'/%3E%3Crect x='12.2' y='14.6' width='15.6' height='2.4' rx='1.2' fill='%23184d46'/%3E%3Crect x='16.2' y='18.6' width='4.2' height='4.2' rx='1' transform='rotate(-10 18.3 20.7)' fill='%23e8faf2' fill-opacity='.85'/%3E%3C/svg%3E">
   <meta name="description" content="Cửa quán chọn món, vào quán đặt nước, rồi tới quầy thanh toán & QR.">
 <meta name="author" content="dangquangminh.gpt@gmail.vn">
@@ -3723,6 +3723,52 @@
       transform: translate(-50%, 0) scale(1);
     }
 
+    .price-star-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      margin-left: 5px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(196, 134, 18, .48);
+      background: #fff4cf;
+      color: #9e6300;
+      font-size: .92rem;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      vertical-align: middle;
+      flex-shrink: 0;
+      transition: transform .12s ease, background-color .15s ease;
+    }
+    .price-star-btn:hover { background: #ffe799; transform: scale(1.1); }
+    .price-star-note {
+      display: none;
+      margin-top: 4px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: #fff8df;
+      border: 1px solid rgba(196, 134, 18, .35);
+      color: #7c4d00;
+      font-size: .74rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .price-star-note.open { display: block; }
+    .price-star-dot {
+      color: #c27800;
+      font-weight: 900;
+      margin-left: 2px;
+    }
+    .menu-select-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .menu-select-row > select { flex: 1; min-width: 0; }
+
     .rotate-hint {
       display: none;
       position: fixed;
@@ -4633,6 +4679,7 @@
     body.theme-newyear .tet-couplet {
       background: linear-gradient(180deg, #b8861e, #7a5210);
       border-color: #ffe8a3; color: #fffaf0;
+      top: 11%; padding: 8px 6px; font-size: .63rem; line-height: 1.08; letter-spacing: .02em;
     }
     body.theme-newyear .storefront {
       background: radial-gradient(54% 48% at 50% 38%, rgba(255, 240, 190, .58), transparent 65%),
@@ -5505,7 +5552,15 @@
       const cur = getConfigLock();
       return (cur && cur.sid !== TAB_SID) ? cur : null;
     }
-    addEventListener("storage", e => { if (e.key === LOCK_KEY) render(); });
+    addEventListener("storage", e => {
+      if (e.key === LOCK_KEY) render();
+      if (e.key === KEY && !fbActive && e.newValue) {
+        try {
+          S = JSON.parse(e.newValue);
+          render();
+        } catch (err) { }
+      }
+    });
     addEventListener("beforeunload", () => releaseConfigLock());
     const mem = {};
     const store = {
@@ -6446,6 +6501,15 @@
       $("#wipeAllBtn").disabled = false;
       $("#remindCancelOrder").disabled = false;
 
+      const getTodayPU = name => {
+        if (!name || !sh.priceUpdates || !sh.priceUpdates[name]) return null;
+        return sh.priceUpdates[name].date === vnYmd() ? sh.priceUpdates[name] : null;
+      };
+      const puNoteText = pu => pu
+        ? (pu.isNew
+          ? `Món mới hôm nay · ${fm(pu.newP)} · bởi ${pu.by || "Quản trị"}${pu.at ? " (" + pu.at + ")" : ""}`
+          : `Giá cũ ${fm(pu.oldP)} → ${fm(pu.newP)} · bởi ${pu.by || "Quản trị"}${pu.at ? " (" + pu.at + ")" : ""}`)
+        : "";
       const menuOpts = sel => `<option value="">(không uống)</option>` +
         sh.menu.map(it => `<option value="${esc(it.n)}"${it.n === sel ? " selected" : ""}>${esc(it.n)} (${it.p / 1000}k)</option>`).join("");
 
@@ -6542,12 +6606,22 @@
         </div>
       </td>
       <td>
-        <select class="field" aria-label="Món của ${esc(m.n)}" data-m-idx="${i}"${orderFrozen ? " disabled" : ""}>${menuOpts(o.m)}</select>
+        ${(() => {
+          const pu = getTodayPU(o.m);
+          return `<div class="menu-select-row"><select class="field" aria-label="Món của ${esc(m.n)}" data-m-idx="${i}"${orderFrozen ? " disabled" : ""}>${menuOpts(o.m)}</select>${pu ? `<button type="button" class="price-star-btn" data-pstar-toggle="m-${i}" title="Xem chi tiết cập nhật giá hôm nay">*</button>` : ""}</div>`
+            + (pu ? `<div class="price-star-note" id="pstar-m-${i}">${esc(puNoteText(pu))}</div>` : "");
+        })()}
         ${o.m ? `<input type="text" class="field" style="margin-top:6px;width:100%;max-width:none;padding:5px 9px;font-size:.82rem;background:#fff" placeholder="Ghi chú (ít đường, đá riêng...)" aria-label="Ghi chú của ${esc(m.n)}" data-note-idx="${i}" value="${esc(o.note || "")}"${orderFrozen ? " disabled" : ""}>` : ""}
       </td>
       <td>${o.m ? `<select class="field qty" aria-label="SL của ${esc(m.n)}" data-q-idx="${i}"${orderFrozen ? " disabled" : ""}>${[1, 2, 3, 4, 5].map(n => `<option value="${n}"${n === q ? " selected" : ""}>${n}</option>`).join("")}</select>` : `<span style="color:var(--sc-ink-soft)">-</span>`}</td>
       <td class="num nums">${totalDrink ? fm(totalDrink) : "-"}</td>
-      <td class="num nums">${totalShip ? fm(totalShip) : "-"}</td>
+      <td class="num nums">${(() => {
+        if (!totalShip) return "-";
+        const su = (sh.shipUpdate && sh.shipUpdate.date === vnYmd()) ? sh.shipUpdate : null;
+        if (!su) return fm(totalShip);
+        const note = `Ship cũ ${fm(su.oldP)}/ly → ${fm(su.newP)}/ly · bởi ${su.by || "Quản trị"}${su.at ? " (" + su.at + ")" : ""}`;
+        return `${fm(totalShip)}<button type="button" class="price-star-btn" data-pstar-toggle="ship-${i}" title="Xem chi tiết cập nhật phí ship hôm nay">*</button><div class="price-star-note" id="pstar-ship-${i}" style="text-align:left;white-space:normal">${esc(note)}</div>`;
+      })()}</td>
       <td class="num nums money-strong">${payCellHtml}</td>
     </tr>`;
         return mainRow + proxyRowsHtml;
@@ -7242,32 +7316,50 @@
         col.qr = $("#qrLinkInput").value.trim();
       }
 
-      // If shop is ALREADY locked for today, block immediate price mutation and queue for tomorrow morning
-      if (S.shopLocked && priceChanged) {
+      // If today's order has ALREADY reached payment step (chotAt set), keep old prices for today and queue for tomorrow
+      const activeSh = curShop();
+      const isAtPayment = Boolean(sh.chotAt || (S.shopLocked && activeSh && activeSh.id === sh.id && activeSh.chotAt));
+      if (isAtPayment && priceChanged) {
         if (!S.pendingPrices) S.pendingPrices = { ships: {}, menus: {} };
         Object.assign(S.pendingPrices.ships, nextShips);
         if (!S.pendingPrices.menus[sh.id]) S.pendingPrices.menus[sh.id] = {};
         Object.assign(S.pendingPrices.menus[sh.id], nextMenu);
         S.pendingPrices.queuedOn = vnYmd();
         save(); render();
-        const locker = S.shopLockedBy || "Thành viên";
         return showModal(
-          "Chưa áp dụng đơn giá hôm nay",
-          `${locker} đã chốt quán. Đơn giá mới sẽ áp dụng vào đầu ngày mai!`
+          "Đã đến bước thanh toán",
+          "Đơn hôm nay đã chuyển sang quầy thanh toán nên vẫn giữ nguyên giá trước đó. Đơn giá mới sẽ áp dụng vào đầu ngày mai!"
         );
       }
 
-      // Shop not locked yet -> apply immediately
+      // Not yet at payment step -> apply immediately, record today's priceUpdates, & notify with 3s toast
+      const actor = shortMemberName(getConfigLock()?.by || "Quản trị");
+      const todayYmd = vnYmd();
+      const nowHm = vnNow().hm;
+      if (Object.keys(nextMenu).length > 0 && !sh.priceUpdates) sh.priceUpdates = {};
       Object.keys(nextShips).forEach(id => {
         const s = S.shops.find(x => x.id === id);
-        if (s) s.ship = nextShips[id];
+        if (s) {
+          s.shipUpdate = { date: todayYmd, oldP: s.ship, newP: nextShips[id], by: actor, at: nowHm };
+          s.ship = nextShips[id];
+        }
       });
       Object.keys(nextMenu).forEach(name => {
         const it = sh.menu.find(x => x.n === name);
-        if (it) it.p = nextMenu[name];
+        if (it) {
+          sh.priceUpdates[name] = { date: todayYmd, oldP: it.p, newP: nextMenu[name], by: actor, at: nowHm };
+          it.p = nextMenu[name];
+        }
       });
       save(); render();
-      showModal("Đã lưu cấu hình", "Toàn bộ phí ship, đơn giá món và link QR đã được cập nhật thành công.");
+      if (priceChanged) {
+        const hasShip = Object.keys(nextShips).length > 0;
+        const hasMenu = Object.keys(nextMenu).length > 0;
+        const what = (hasShip && hasMenu) ? "Giá món & phí ship" : (hasShip ? "Phí ship" : "Giá món");
+        showOrderToast(`💰 ${what} đã được cập nhật bởi ${actor}`);
+      } else {
+        showModal("Đã lưu cấu hình", "Toàn bộ thông tin quán và link QR đã được cập nhật thành công.");
+      }
     });
     $("#configLockBtn").onclick = () => { releaseConfigLock(); render(); };
 
@@ -7294,7 +7386,12 @@
         if (!sh) return showModal("Chưa chọn quán", "Hãy chọn một quán bên trái trước khi thêm món.");
         const name = $("#newMenuName").value.trim(), price = Math.max(0, Number($("#newMenuPrice").value) || 0);
         if (!name || sh.menu.some(m => m.n.toLowerCase() === name.toLowerCase())) return showModal("Không thể thêm món", "Tên món trống hoặc bị trùng.");
+        const actor = shortMemberName(getConfigLock()?.by || "Quản trị");
+        const nowHm = vnNow().hm;
+        if (!sh.priceUpdates) sh.priceUpdates = {};
+        sh.priceUpdates[name] = { date: vnYmd(), oldP: price, newP: price, by: actor, at: nowHm, isNew: true };
         sh.menu.push({ n: name, p: price }); $("#newMenuName").value = ""; save(); render();
+        showOrderToast(`🆕 Món mới "${name}" đã được thêm bởi ${actor}`);
       });
     };
     $("#addMemberForm").onsubmit = e => {
@@ -7413,7 +7510,7 @@
               }
             });
           }
-          S.shops.forEach(s => { s.orders = {}; s.chotAt = ""; s.chotBy = ""; s.paidAt = ""; s.paidBy = ""; s.collectorConfirmed = false; s.chotPending = null; });
+          S.shops.forEach(s => { s.orders = {}; s.chotAt = ""; s.chotBy = ""; s.paidAt = ""; s.paidBy = ""; s.collectorConfirmed = false; s.chotPending = null; s.priceUpdates = null; s.shipUpdate = null; });
           S.shopLocked = false; S.shopLockedBy = ""; S.shopLockedAt = "";
           if (S.sponsor && !S.sponsor.completed) S.sponsor = null;
           // Apply any queued price/ship updates saved while previous day's shop was locked
@@ -8261,6 +8358,25 @@
       clearTimeout(orderToastTimer);
       orderToastTimer = setTimeout(() => el.classList.remove("show"), 3000);
     }
+    document.addEventListener("click", e => {
+      const btn = e.target.closest("[data-pstar-toggle]");
+      if (btn) {
+        e.stopPropagation();
+        const id = "pstar-" + btn.dataset.pstarToggle;
+        const note = document.getElementById(id);
+        const wasOpen = note && note.classList.contains("open");
+        document.querySelectorAll(".price-star-note.open").forEach(el => {
+          if (!el.closest("#seatSheetBody")) el.classList.remove("open");
+        });
+        if (note && !wasOpen) note.classList.add("open");
+        return;
+      }
+      if (!e.target.closest(".price-star-note")) {
+        document.querySelectorAll(".price-star-note.open").forEach(el => {
+          if (!el.closest("#seatSheetBody")) el.classList.remove("open");
+        });
+      }
+    });
 
     function openSeatSheet(idx) {
       const sh = curShop(), m = S.members[idx];
@@ -8289,6 +8405,15 @@
       });
       $("#seatSheetTotal").textContent = fm(totalPay);
 
+      const getTodayPU = name => {
+        if (!name || !sh.priceUpdates || !sh.priceUpdates[name]) return null;
+        return sh.priceUpdates[name].date === vnYmd() ? sh.priceUpdates[name] : null;
+      };
+      const puNoteText = pu => pu
+        ? (pu.isNew
+          ? `Món mới hôm nay · ${fm(pu.newP)} · bởi ${pu.by || "Quản trị"}${pu.at ? " (" + pu.at + ")" : ""}`
+          : `Giá cũ ${fm(pu.oldP)} → ${fm(pu.newP)} · bởi ${pu.by || "Quản trị"}${pu.at ? " (" + pu.at + ")" : ""}`)
+        : "";
       const menuOpts = sel => `<option value="">(không uống)</option>` + sh.menu.map(it => `<option value="${esc(it.n)}"${it.n === sel ? " selected" : ""}>${esc(it.n)} (${it.p / 1000}k)</option>`).join("");
       const proxyHtml = o.proxies.map((px, pi) => `<div class="sheet-proxy-box">
     <div style="display:flex;gap:8px;align-items:center">
@@ -8311,8 +8436,15 @@
       <label class="sheet-label">Chọn món nhanh</label>
       <div class="drink-chip-grid">
         <button type="button" class="drink-chip${!o.m ? " active" : ""}" data-ss-chip=""${orderLocked ? " disabled" : ""}><strong>Không uống</strong><small>0 đ</small></button>
-        ${sh.menu.map(it => `<button type="button" class="drink-chip${it.n === o.m ? " active" : ""}" data-ss-chip="${esc(it.n)}"${orderLocked ? " disabled" : ""}><strong>${esc(it.n)}</strong><small class="nums">${it.p / 1000}k</small></button>`).join("")}
+        ${sh.menu.map(it => {
+          const pu = getTodayPU(it.n);
+          return `<button type="button" class="drink-chip${it.n === o.m ? " active" : ""}" data-ss-chip="${esc(it.n)}"${orderLocked ? " disabled" : ""}><strong>${esc(it.n)}${pu ? '<span class="price-star-dot">*</span>' : ''}</strong><small class="nums">${it.p / 1000}k</small></button>`;
+        }).join("")}
       </div>
+      ${(() => {
+        const pu = getTodayPU(o.m);
+        return pu ? `<div class="price-star-note open" style="margin-top:8px"><strong>*</strong> ${esc(puNoteText(pu))}</div>` : "";
+      })()}
     </div>
     ${o.m ? `<div style="display:flex;align-items:center;justify-content:space-between">
       <label class="sheet-label" style="margin:0">Số lượng</label>
@@ -8747,12 +8879,29 @@
 
       const theme = HOLIDAY_THEMES[key] || HOLIDAY_THEMES.default;
 
+      // Update browser tab title by theme (dynamic year for Happy New Year)
+      const vnDate = vnYmd();
+      const vnYr = Number(vnDate.slice(0, 4));
+      const vnMo = Number(vnDate.slice(5, 7));
+      const nyYear = vnMo >= 7 ? vnYr + 1 : vnYr;
+      const TITLE_MAP = {
+        default: "Rủ là uống - Rủ 1 lần, uống 1 đời",
+        tet: "Rủ là uống - Tết Nguyên Đán",
+        midautumn: "Rủ là uống - Tết Trung Thu",
+        noel: "Rủ là uống - Giáng Sinh",
+        newyear: `Rủ là uống - Happy New Year ${nyYear}`,
+        hungkings: "Rủ là uống - Giỗ Tổ Hùng Vương",
+        liberation: "Rủ là uống - 30/4 - 1/5",
+        national: "Rủ là uống - Quốc khánh 2/9"
+      };
+      document.title = TITLE_MAP[key] || TITLE_MAP.default;
+
       // Update door corner icons & couplets per holiday
       const DOOR_CFGS = {
         tet: { lIcon: "🌼", rIcon: "🌸", l1: "AN KHANG", r1: "THỊNH VƯỢNG", l2: "VẠN SỰ", r2: "NHƯ Ý" },
         midautumn: { lIcon: "🏮", rIcon: "🌕", l1: "TRĂNG RẰM", r1: "SUM VẦY", l2: "ĐÊM HỘI", r2: "ĐOÀN VIÊN" },
         noel: { lIcon: "🎄", rIcon: "🔔", l1: "GIÁNG SINH", r1: "AN LÀNH", l2: "MERRY", r2: "CHRISTMAS" },
-        newyear: { lIcon: "🎆", rIcon: "🥂", l1: "NĂM MỚI", r1: "RỰC RỠ", l2: "HAPPY", r2: "NEW YEAR" },
+        newyear: { lIcon: "🎆", rIcon: "🥂", l1: "NĂM MỚI", r1: "RỰC RỠ", l2: "HAPPY", r2: `NEW YEAR ${nyYear}` },
         hungkings: { lIcon: "🇻🇳", rIcon: "⭐", l1: "UỐNG NƯỚC", r1: "NHỚ NGUỒN", l2: "GIỖ TỔ", r2: "HÙNG VƯƠNG" },
         liberation: { lIcon: "🇻🇳", rIcon: "⭐", l1: "HÒA BÌNH", r1: "THỐNG NHẤT", l2: "30 THÁNG 4", r2: "1 THÁNG 5" },
         national: { lIcon: "🇻🇳", rIcon: "⭐", l1: "ĐỘC LẬP", r1: "TỰ DO", l2: "QUỐC KHÁNH", r2: "2 THÁNG 9" }
@@ -8787,7 +8936,9 @@
       }
       const banner = $("#holidayBanner");
       if (banner) {
-        if (theme.banner) {
+        if (key === "newyear") {
+          banner.textContent = `🎆 Chúc Mừng Năm Mới · Happy New Year ${nyYear}`;
+        } else if (theme.banner) {
           banner.textContent = theme.banner;
         } else {
           banner.textContent = "";
