@@ -3723,6 +3723,105 @@
       transform: translate(-50%, 0) scale(1);
     }
 
+    /* ===== Mini floating music player (always available, default OFF) ===== */
+    .mini-music-dock {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 140;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .enjoy-overlay.open ~ .mini-music-dock { display: none; }
+    .mini-music-fab {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(46, 111, 101, .28);
+      background: rgba(255, 255, 255, .86);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      color: var(--sc-accent-deep);
+      font-size: 1.15rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(20, 37, 35, .14);
+      transition: transform .16s ease, background-color .18s ease, box-shadow .2s ease;
+    }
+    .mini-music-fab:hover { transform: scale(1.06); background: #fff; }
+    .mini-music-fab.is-playing {
+      background: linear-gradient(135deg, #2e6f65, #1f544c);
+      color: #fff;
+      border-color: rgba(255, 255, 255, .5);
+      box-shadow: 0 0 0 5px rgba(46, 111, 101, .16), 0 8px 22px rgba(20, 37, 35, .2);
+      animation: miniPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes miniPulse {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(46, 111, 101, .14), 0 8px 22px rgba(20, 37, 35, .2); }
+      50% { box-shadow: 0 0 0 9px rgba(46, 111, 101, .08), 0 8px 24px rgba(20, 37, 35, .22); }
+    }
+    .mini-music-pop {
+      display: none;
+      width: min(86vw, 250px);
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .94);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(46, 111, 101, .18);
+      box-shadow: 0 14px 36px rgba(20, 37, 35, .16);
+      flex-direction: column;
+      gap: 9px;
+    }
+    .mini-music-pop.open { display: flex; }
+    .mini-music-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: .8rem;
+      font-weight: 800;
+      color: var(--sc-accent-deep);
+    }
+    .mini-music-close {
+      border: none;
+      background: transparent;
+      color: var(--sc-ink-soft);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 6px;
+    }
+    .mini-music-close:hover { background: rgba(46, 111, 101, .1); }
+    .mini-music-select {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 10px;
+      border: 1px solid var(--sc-hairline-strong);
+      background: #f9fbfa;
+      color: var(--sc-ink);
+      font-size: .82rem;
+      font-weight: 600;
+    }
+    .mini-music-btn {
+      width: 100%;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--sc-accent);
+      color: #fff;
+      font-size: .82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color .15s ease;
+    }
+    .mini-music-btn:hover { background: var(--sc-accent-deep); }
+    .mini-music-btn.is-playing { background: #eef4f2; color: var(--sc-accent-deep); border: 1px solid rgba(46, 111, 101, .22); }
+
     .price-star-btn {
       display: inline-flex;
       align-items: center;
@@ -5430,6 +5529,24 @@
     </div>
   </div>
   <div class="order-toast" id="orderToast" role="status" aria-live="polite"></div>
+  <div class="mini-music-dock" id="miniMusicDock">
+    <div class="mini-music-pop" id="miniMusicPop" role="dialog" aria-label="Nghe nhạc nền">
+      <div class="mini-music-head">
+        <span>🎵 Nhạc nền</span>
+        <button type="button" class="mini-music-close" id="miniMusicClose" aria-label="Đóng">×</button>
+      </div>
+      <select id="miniTrackSelect" class="mini-music-select" aria-label="Chọn bài nhạc nền">
+        <option value="calm">Tập trung và tĩnh lặng</option>
+        <option value="blox">Sẵn sàng và chinh phục</option>
+        <option value="heart">Vượt qua mọi thử thách</option>
+        <option value="victory">Chiến thắng</option>
+        <option value="lovers">Tưởng nhớ</option>
+        <option value="kientao">Kiến tạo và phát triển</option>
+      </select>
+      <button type="button" class="mini-music-btn" id="miniMusicPlayBtn">▶ Phát nhạc</button>
+    </div>
+    <button type="button" class="mini-music-fab" id="miniMusicFab" aria-label="Mở hộp nhạc nền" title="Nhạc nền (6 bài)">🎵</button>
+  </div>
   <div class="rotate-hint" id="rotateHint">
     <div class="rotate-hint-box">
       <div
@@ -8624,31 +8741,56 @@
       }
     }
 
+    function syncMiniMusicUI() {
+      const a = $("#enjoyAudio");
+      const playing = Boolean(a && !a.paused && !enjoyMusicMuted);
+      const fab = $("#miniMusicFab");
+      const btn = $("#miniMusicPlayBtn");
+      const msel = $("#miniTrackSelect");
+      if (fab) {
+        fab.classList.toggle("is-playing", playing);
+        fab.textContent = playing ? "🎶" : "🎵";
+        fab.title = playing ? `Đang phát: ${ENJOY_TRACKS[enjoyTrackKey]?.label || ""}` : "Nhạc nền (6 bài)";
+      }
+      if (btn) {
+        btn.classList.toggle("is-playing", playing);
+        btn.textContent = playing ? "⏸ Tạm dừng" : "▶ Phát nhạc";
+      }
+      if (msel && msel.value !== enjoyTrackKey) msel.value = enjoyTrackKey;
+    }
+
     function startEnjoyMusic() {
       const a = getEnjoyAudio();
-      if (!a || enjoyMusicMuted) return;
+      if (!a || enjoyMusicMuted) { syncMiniMusicUI(); return; }
       unlockEnjoyAudio();
       a.volume = 0.65;
       const p = a.play();
-      if (p && typeof p.catch === "function") p.catch(() => {});
+      if (p && typeof p.then === "function") {
+        p.then(syncMiniMusicUI).catch(syncMiniMusicUI);
+      } else {
+        syncMiniMusicUI();
+      }
     }
 
     function stopEnjoyMusic() {
       const a = getEnjoyAudio();
-      if (!a) return;
-      a.pause();
+      if (a) a.pause();
+      syncMiniMusicUI();
     }
 
     function setEnjoyTrack(key, autoPlay) {
       enjoyTrackKey = ENJOY_TRACKS[key] ? key : "calm";
       const sel = $("#enjoyTrackSelect");
       if (sel && sel.value !== enjoyTrackKey) sel.value = enjoyTrackKey;
+      const msel = $("#miniTrackSelect");
+      if (msel && msel.value !== enjoyTrackKey) msel.value = enjoyTrackKey;
       const a = getEnjoyAudio();
       if (a) {
         a.setAttribute("data-track", enjoyTrackKey);
         a.src = ENJOY_AUDIO_BASE + ENJOY_TRACKS[enjoyTrackKey].file;
         a.currentTime = 0;
         if (autoPlay && !enjoyMusicMuted) startEnjoyMusic();
+        else syncMiniMusicUI();
       }
     }
 
@@ -8717,6 +8859,46 @@
       }
       setEnjoyTrack(enjoyTrackSelect.value, true);
     };
+
+    // Mini floating music player wiring (always available, default OFF)
+    const miniMusicFab = $("#miniMusicFab");
+    const miniMusicPop = $("#miniMusicPop");
+    const miniMusicClose = $("#miniMusicClose");
+    const miniTrackSelect = $("#miniTrackSelect");
+    const miniMusicPlayBtn = $("#miniMusicPlayBtn");
+    if (miniMusicFab && miniMusicPop) {
+      miniMusicFab.onclick = e => {
+        e.stopPropagation();
+        miniMusicPop.classList.toggle("open");
+        syncMiniMusicUI();
+      };
+    }
+    if (miniMusicClose && miniMusicPop) {
+      miniMusicClose.onclick = () => miniMusicPop.classList.remove("open");
+    }
+    if (miniTrackSelect) {
+      miniTrackSelect.onchange = () => {
+        enjoyMusicMuted = false;
+        setEnjoyTrack(miniTrackSelect.value, true);
+      };
+    }
+    if (miniMusicPlayBtn) {
+      miniMusicPlayBtn.onclick = () => {
+        const a = getEnjoyAudio();
+        if (a && !a.paused && !enjoyMusicMuted) {
+          enjoyMusicMuted = true;
+          stopEnjoyMusic();
+        } else {
+          enjoyMusicMuted = false;
+          startEnjoyMusic();
+        }
+      };
+    }
+    document.addEventListener("click", e => {
+      if (miniMusicPop && miniMusicPop.classList.contains("open") && !e.target.closest("#miniMusicDock")) {
+        miniMusicPop.classList.remove("open");
+      }
+    });
     const enjoyCloseBtn = $("#enjoyCloseBtn");
     if (enjoyCloseBtn) enjoyCloseBtn.onclick = closeEnjoyLounge;
     const enjoyMusicBtn = $("#enjoyMusicBtn");
