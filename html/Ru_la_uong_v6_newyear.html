@@ -8890,6 +8890,54 @@
       });
     }
 
+    let mediaSessionBound = false;
+    function updateMediaSession(tr, playing) {
+      if (!("mediaSession" in navigator)) return;
+      try {
+        const themeFolder = (currentHolidayKey && currentHolidayKey !== "default")
+          ? ((currentHolidayKey === "hungkings" || currentHolidayKey === "liberation" || currentHolidayKey === "national") ? "national" : currentHolidayKey)
+          : "";
+        const relArt = themeFolder
+          ? `../assets/themes/${themeFolder}/cafe-counter-bg.jpg`
+          : "../assets/cafe-counter-bg.jpg";
+        const absArt = new URL(relArt, location.href).href;
+        if (typeof MediaMetadata !== "undefined") {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: tr.label || "Nhạc nền",
+            artist: "Rủ là uống",
+            album: "Rủ 1 lần, uống 1 đời",
+            artwork: [
+              { src: absArt, sizes: "512x512", type: "image/jpeg" }
+            ]
+          });
+        }
+        navigator.mediaSession.playbackState = playing ? "playing" : "paused";
+        if (!mediaSessionBound) {
+          mediaSessionBound = true;
+          navigator.mediaSession.setActionHandler("play", () => {
+            enjoyMusicMuted = false;
+            startEnjoyMusic();
+          });
+          navigator.mediaSession.setActionHandler("pause", () => {
+            enjoyMusicMuted = true;
+            stopEnjoyMusic();
+          });
+          navigator.mediaSession.setActionHandler("previoustrack", () => {
+            const keys = Object.keys(ENJOY_TRACKS);
+            const idx = keys.indexOf(enjoyTrackKey);
+            enjoyMusicMuted = false;
+            setEnjoyTrack(keys[(idx - 1 + keys.length) % keys.length], true);
+          });
+          navigator.mediaSession.setActionHandler("nexttrack", () => {
+            const keys = Object.keys(ENJOY_TRACKS);
+            const idx = keys.indexOf(enjoyTrackKey);
+            enjoyMusicMuted = false;
+            setEnjoyTrack(keys[(idx + 1) % keys.length], true);
+          });
+        }
+      } catch (e) { }
+    }
+
     function syncMiniMusicUI() {
       const a = $("#enjoyAudio");
       const playing = Boolean(a && !a.paused && !enjoyMusicMuted);
@@ -8909,6 +8957,7 @@
         btn.textContent = playing ? "⏸ Tạm dừng" : "▶ Phát nhạc";
       }
       renderMiniTrackList(playing);
+      updateMediaSession(tr, playing);
     }
 
     function startEnjoyMusic() {
