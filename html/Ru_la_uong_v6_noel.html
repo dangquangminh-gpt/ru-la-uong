@@ -8891,6 +8891,7 @@
     }
 
     let mediaSessionBound = false;
+    let enjoyAudioEventsBound = false;
     function updateMediaSession(tr, playing) {
       if (!("mediaSession" in navigator)) return;
       try {
@@ -8903,17 +8904,19 @@
         const absArt = new URL(relArt, location.href).href;
         if (typeof MediaMetadata !== "undefined") {
           navigator.mediaSession.metadata = new MediaMetadata({
-            title: tr.label || "Nhạc nền",
+            title: (tr && tr.label) ? tr.label : "Nhạc nền",
             artist: "Rủ là uống",
             album: "Rủ 1 lần, uống 1 đời",
             artwork: [
-              { src: absArt, sizes: "512x512", type: "image/jpeg" }
+              { src: absArt, type: "image/jpeg" }
             ]
           });
         }
         navigator.mediaSession.playbackState = playing ? "playing" : "paused";
         if (!mediaSessionBound) {
           mediaSessionBound = true;
+          try { navigator.mediaSession.setActionHandler("seekbackward", null); } catch (e) { }
+          try { navigator.mediaSession.setActionHandler("seekforward", null); } catch (e) { }
           navigator.mediaSession.setActionHandler("play", () => {
             enjoyMusicMuted = false;
             startEnjoyMusic();
@@ -8940,6 +8943,25 @@
 
     function syncMiniMusicUI() {
       const a = $("#enjoyAudio");
+      if (a && !enjoyAudioEventsBound) {
+        enjoyAudioEventsBound = true;
+        ["play", "playing", "loadedmetadata", "pause"].forEach(ev => {
+          a.addEventListener(ev, () => {
+            const curTr = ENJOY_TRACKS[enjoyTrackKey] || ENJOY_TRACKS.calm;
+            const isPlay = Boolean(!a.paused && !enjoyMusicMuted);
+            updateMediaSession(curTr, isPlay);
+            const fab = $("#miniMusicFab");
+            const btn = $("#miniMusicPlayBtn");
+            const kicker = $("#miniNowKicker");
+            if (fab) fab.classList.toggle("is-playing", isPlay);
+            if (kicker) kicker.textContent = isPlay ? "● Đang phát" : "Nhạc nền · 6 bài";
+            if (btn) {
+              btn.classList.toggle("is-playing", isPlay);
+              btn.textContent = isPlay ? "⏸ Tạm dừng" : "▶ Phát nhạc";
+            }
+          });
+        });
+      }
       const playing = Boolean(a && !a.paused && !enjoyMusicMuted);
       const tr = ENJOY_TRACKS[enjoyTrackKey] || ENJOY_TRACKS.calm;
       const fab = $("#miniMusicFab");
