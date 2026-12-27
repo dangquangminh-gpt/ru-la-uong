@@ -5,8 +5,10 @@
 
 ---
 
-## `v6` — Hệ thống 7 ngày lễ tự động & UI hiện đại (`2026-12-26`)
+## `v6` — Hệ thống 7 ngày lễ tự động & UI hiện đại (`2026-12-26` → `2026-12-27`)
 - **Chủ đề lễ hội tự động:** tự nhận diện **7 ngày lễ Việt Nam** trước 14 ngày theo giờ `UTC+7` (có bảng âm lịch `2026–2035`), hỗ trợ xem trước trong Cấu hình hoặc qua URL `?theme=...`.
+- **Tiêu đề & năm động:** tiêu đề tab trình duyệt (`<title>`) tự đổi theo ngày lễ; riêng **Happy New Year** tự tính năm động (`2027`, `2028`...) trên tab, banner mái che và câu đối phải.
+- **Cập nhật giá/món tức thì & dấu `*`:** trước bước thanh toán, giá món / phí ship / món mới áp dụng ngay (kèm popup 3s & đồng bộ Local 2 tab); các mục thay đổi trong ngày có **nút tròn vàng `*`** bấm xem chi tiết và tự xóa khi qua ngày mới. Nếu đã tới bước thanh toán vẫn giữ nguyên giá cũ.
 - **Trọn bộ 5 gói ảnh AI cho 7 ngày lễ:** Tết Nguyên Đán, Tết Trung Thu (kèm đầu lân PNG), Giáng Sinh (Noel), Happy New Year (tông vàng champagne + pháo hoa nền), và bộ ảnh chung cho 3 lễ quốc gia (Giỗ Tổ Hùng Vương, 30/4–1/5, Quốc khánh 2/9).
 - **Cập nhật ảnh nền mới:** ảnh quán mặc định và ảnh nền Happy New Year tối ưu dung lượng, tải nhanh hơn.
 - **Cải tiến giao diện & thao tác:**

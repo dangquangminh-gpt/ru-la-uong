@@ -1,6 +1,6 @@
 # Hướng dẫn Kỹ thuật, Cấu hình & Go-live — Rủ là uống (`v6` LIVE)
 
-> **Cập nhật lần cuối:** 2026-12-26 (khớp commit `36b42a2` trên `origin/main`)  
+> **Cập nhật lần cuối:** 2026-12-27 (khớp commit `b2f05f6` trên `origin/main`)  
 > **Link chạy thực tế:** https://dangquangminh-gpt.github.io/ru-la-uong/  
 > **Repo:** `https://github.com/dangquangminh-gpt/ru-la-uong.git` (nhánh `main`, tài khoản `dangquangminh-gpt`, vai trò `DEV`)  
 > **Tài liệu nghiệp vụ:** [QUY-TAC-NGHIEP-VU-V6.md](./QUY-TAC-NGHIEP-VU-V6.md)
@@ -98,3 +98,5 @@
 | `ab743be` / `ec09670` | Cập nhật ảnh nền `newyear/cafe-counter-bg.jpg` (`229 KB`) & ảnh mặc định `assets/cafe-counter-bg.jpg` (`390 KB`) |
 | `bc2988c` | Thanh chuyển quán kính mờ `.mobile-shop-pager` (chấm dot giãn mượt) & bộ ảnh **Noel 4/4** |
 | `36b42a2` | Hoàn tất bộ ảnh **3 lễ quốc gia chung (`national` 4/4)** & đồng bộ toàn bộ 7 bản preview `v6` |
+| `4e56011` | Đồng bộ bộ tài liệu `v6` & thêm trang `CHANGELOG.md` tóm tắt |
+| `b2f05f6` | Tiêu đề tab `<title>` động + năm động `Happy New Year`, áp dụng giá/món mới tức thì trước thanh toán, nút tròn vàng `*` (món & phí ship) tự xóa qua ngày, đồng bộ Local `storage` event |

@@ -1,6 +1,6 @@
 # Quy tắc Nghiệp vụ — Rủ là uống (`v6` LIVE)
 
-> **Cập nhật lần cuối:** 2026-12-26 (khớp commit `36b42a2` trên `origin/main`)  
+> **Cập nhật lần cuối:** 2026-12-27 (khớp commit `b2f05f6` trên `origin/main`)  
 > **Link chạy thực tế:** https://dangquangminh-gpt.github.io/ru-la-uong/  
 > **Tài liệu kỹ thuật & go-live:** [HUONG-DAN-CAU-HINH-GOLIVE-V6.md](./HUONG-DAN-CAU-HINH-GOLIVE-V6.md)
 
@@ -84,12 +84,21 @@
   1. **`tet` — Tết Nguyên Đán** (`01–05/01 Âm`, 4/4 ảnh): mai vàng, đào hồng, bao lì xì, câu đối Tết, cánh hoa rơi.
   2. **`midautumn` — Tết Trung Thu** (`15/08 Âm`, 4/4 ảnh + đầu lân PNG trong suốt): đèn ông sao SVG, đèn Hội An, cá chép, đầu lân, bánh trung thu.
   3. **`noel` — Giáng Sinh** (`24–25/12`, 4/4 ảnh): mái che xanh đỏ, dây thông, quả thông & quả mọng đỏ, tuyết rơi, charm `🎄 🎅 ⛄ 🔔 🎁 ❄️`.
-  4. **`newyear` — Tết Dương lịch / Happy New Year** (`01/01`, 4/4 ảnh): **tông vàng champagne sang trọng**, ruy băng & hoa giấy sao vàng, **pháo hoa nền canvas** trên Trang 1.
+  4. **`newyear` — Tết Dương lịch / Happy New Year** (`01/01`, 4/4 ảnh): **tông vàng champagne sang trọng**, ruy băng & hoa giấy sao vàng, **pháo hoa nền canvas** trên Trang 1, banner & câu đối phải **tự tính năm động** (`Happy New Year 2027`, `NEW YEAR 2027`).
   5. **`hungkings` — Giỗ Tổ Hùng Vương** (`10/03 Âm`), **`liberation` — 30/4 – 1/5**, **`national` — Quốc khánh 2/9**: giữ mái che xanh ngọc kem gốc, treo **7 lá cờ đỏ sao vàng SVG**, dùng chung bộ **4/4 ảnh `assets/themes/national/`** (dây cờ đỏ sao vàng, nụ sen hồng, cờ cắm mini trên đồ uống).
 
 ---
 
 ## 8. Tự động qua ngày (`ensureDailyReset`) & cứu hộ URL
-- Hóa đơn chưa xác nhận thanh toán khi qua ngày tự đánh dấu `paidAt: "Tự động"`, `paidBy: "Hệ thống (qua ngày)"`, `autoPaid: true`.
-- Giá hẹn sẵn (`S.pendingPrices`) tự áp dụng đầu ngày hôm sau và hiện badge **`✨ Giá mới đã cập nhật hôm nay`**.
-- Link cứu hộ URL: `?reset=cactinhyeua` (reset ngày, giữ log tháng) và `?unlock=cactinhyeua` (gỡ `configLock`).
+- **Tiêu đề tab `<title>` động theo ngày lễ:**
+  - Ngày thường: **`Rủ là uống - Rủ 1 lần, uống 1 đời`**
+  - Ngày lễ: **`Rủ là uống - <Tên lễ>`** (riêng Tết Dương lịch tự tính **năm động theo giờ `UTC+7`**, vd **`Rủ là uống - Happy New Year 2027`**).
+- **Cập nhật đơn giá món / phí ship / thêm món mới trong ngày:**
+  - **Chưa tới bước thanh toán (`!chotAt`):** áp dụng **ngay lập tức** (kể cả khi đã chốt quán), tự đồng bộ tức thì (Firebase + `storage` event khi dùng Local 2 tab), hiện **popup 3s (`#orderToast`)** ghi rõ người cập nhật.
+  - **Món hoặc phí ship có thay đổi trong ngày** hiện **nút tròn vàng `*`** (bấm vào mở dòng chú thích nhỏ: giá cũ → mới, người sửa, giờ sửa; tự biến mất khi qua ngày mới).
+  - **Đã tới bước thanh toán (`chotAt` đã có):** giữ nguyên giá cũ cho hóa đơn hôm nay, đưa giá mới vào `S.pendingPrices` áp dụng đầu ngày mai.
+- **Tự động qua ngày (`ensureDailyReset`):**
+  - Hóa đơn chưa xác nhận thanh toán khi qua ngày tự đánh dấu `paidAt: "Tự động"`, `paidBy: "Hệ thống (qua ngày)"`, `autoPaid: true`.
+  - Xóa sạch `s.priceUpdates` và `s.shipUpdate` của ngày cũ.
+  - Giá hẹn sẵn (`S.pendingPrices`) tự áp dụng đầu ngày hôm sau và hiện badge **`✨ Giá mới đã cập nhật hôm nay`**.
+  - Link cứu hộ URL: `?reset=cactinhyeua` (reset ngày, giữ log tháng) và `?unlock=cactinhyeua` (gỡ `configLock`).
