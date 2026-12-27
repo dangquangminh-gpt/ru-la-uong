@@ -1,6 +1,6 @@
 # Quy tắc Nghiệp vụ — Rủ là uống (`v6` LIVE)
 
-> **Cập nhật lần cuối:** 2026-12-27 (khớp commit `b2f05f6` trên `origin/main`)  
+> **Cập nhật lần cuối:** 2026-12-27 (khớp commit `936ee73` trên `origin/main`)  
 > **Link chạy thực tế:** https://dangquangminh-gpt.github.io/ru-la-uong/  
 > **Tài liệu kỹ thuật & go-live:** [HUONG-DAN-CAU-HINH-GOLIVE-V6.md](./HUONG-DAN-CAU-HINH-GOLIVE-V6.md)
 
@@ -24,8 +24,11 @@
   - Có nút **`Sửa`** để cập nhật tên đầy đủ của thành viên.
   - **`cleanMemberName()`:** lưu tên đầy đủ đã xóa khoảng trắng thừa trong Cấu hình.
   - **`shortMemberName()`:** ngoài giao diện chính chỉ hiển thị **tên cuối** (vd `Đặng Quang Minh` → `Minh`); nếu **trùng tên cuối**, tự thêm chữ cái đầu tên đệm viết tắt (`Q. Minh` / `V. Minh`, hoặc `T.V. Minh` / `N.V. Minh` nếu trùng tiếp).
-- **Thông tin quán:** dùng `<textarea rows="2">` và `white-space: pre-line` để xuống dòng tự nhiên.
-- **Đã bỏ nút `Đặt lại hôm nay`** trong Cấu hình (chỉ giữ **`Đặt lại mặc định`** và cứu hộ URL).
+- **Thông tin quán & menu:**
+  - Dùng `<textarea rows="2">` và `white-space: pre-line` để xuống dòng tự nhiên; mặc định `Quán nước vỉa hè` (`Gần 63A Võ Văn Kiệt, Phường An Lạc, Tp.HCM` / `Giờ mở cửa: 6h-18h`, SĐT `0937 707 034`).
+  - Hỗ trợ **đổi thứ tự món** bằng **kéo thả `⋮⋮`** (PC) và **nút `↑ / ↓`** (Web/Mobile), tự lưu & hiện toast `↕️ Đã cập nhật thứ tự món`.
+- **Thẻ quán đang chọn (Web `.selected` & Mobile `.is-active`):** nền trắng sứ phớt xanh cực nhẹ (`#ffffff → #f3faf8`), viền mảnh & hào quang mờ `6%`.
+- **Đã bỏ nút `Đặt lại hôm nay`** trong Cấu hình; cả **`Đặt lại mặc định`** và **`?reset=cactinhyeua`** dùng chung **`resetTodayFlowOnly(st)`** — chỉ reset quy trình chọn quán & đơn hôm nay, **giữ nguyên 100%** phí ship, thông tin quán, thứ tự menu, đơn giá, thành viên, QR & log tháng.
 
 ---
 
@@ -76,6 +79,8 @@
   4. `Chiến thắng`
   5. `Tưởng nhớ`
   6. `Kiến tạo và phát triển`
+  - **Nút nghe nhạc mini kính mờ góc dưới phải (`#miniMusicDock`):** mặc định **TẮT**, mở được mọi lúc không cần hoàn tất thanh toán. Khi phát nhạc, nút giãn thành **pill xanh ngọc có 3 thanh sóng nhạc động + `Đang phát`**; bảng chọn **6 bài 1 chạm** kèm `⏮ / ▶⏸ / ⏭` (bỏ `<select>` OS trên iPhone) và hỗ trợ **`MediaSession API`** ngoài màn hình khóa iOS/Android.
+  - **Tự động ẩn** nút mini khi `#enjoyOverlay` đang mở.
 
 ---
 

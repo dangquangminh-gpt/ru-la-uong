@@ -1,6 +1,6 @@
 # Hướng dẫn Kỹ thuật, Cấu hình & Go-live — Rủ là uống (`v6` LIVE)
 
-> **Cập nhật lần cuối:** 2026-12-27 (khớp commit `b2f05f6` trên `origin/main`)  
+> **Cập nhật lần cuối:** 2026-12-27 (khớp commit `936ee73` trên `origin/main`)  
 > **Link chạy thực tế:** https://dangquangminh-gpt.github.io/ru-la-uong/  
 > **Repo:** `https://github.com/dangquangminh-gpt/ru-la-uong.git` (nhánh `main`, tài khoản `dangquangminh-gpt`, vai trò `DEV`)  
 > **Tài liệu nghiệp vụ:** [QUY-TAC-NGHIEP-VU-V6.md](./QUY-TAC-NGHIEP-VU-V6.md)
@@ -100,3 +100,7 @@
 | `36b42a2` | Hoàn tất bộ ảnh **3 lễ quốc gia chung (`national` 4/4)** & đồng bộ toàn bộ 7 bản preview `v6` |
 | `4e56011` | Đồng bộ bộ tài liệu `v6` & thêm trang `CHANGELOG.md` tóm tắt |
 | `b2f05f6` | Tiêu đề tab `<title>` động + năm động `Happy New Year`, áp dụng giá/món mới tức thì trước thanh toán, nút tròn vàng `*` (món & phí ship) tự xóa qua ngày, đồng bộ Local `storage` event |
+| `8f24dda` | Thêm 2 bài MP3 mới (`Tưởng nhớ`, `Kiến tạo và phát triển`) — nâng hộp nhạc lên **6 bài** |
+| `7c01f10` / `6189d50` | Trình phát nhạc mini kính mờ `#miniMusicDock` (mặc định tắt, sóng nhạc động, danh sách 6 bài 1 chạm) |
+| `8d247ee` / `6fa277d` | Hỗ trợ **`MediaSession API`** ngoài màn hình khóa iOS/Android (gia cố sự kiện & ảnh bìa cho iOS Safari) |
+| `936ee73` | Sắp xếp thứ tự menu (`⋮⋮` / `↑ ↓`), `resetTodayFlowOnly()` (reset quy trình giữ nguyên cấu hình), mặc định mới `0937 707 034`, đồng bộ Firebase `priceUpdates`/`shipUpdate`, thẻ quán đang chọn trắng sứ phớt xanh |
