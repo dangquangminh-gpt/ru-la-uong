@@ -69,11 +69,13 @@
   - **🥥 Nước dừa xiêm xanh** (`coconut-drink.jpg`)
   - **🍊 Nước cam tươi** (`orange-juice-drink.jpg`)
   - **☕ Cà phê & trà đá** (`coffee-tea-drink.jpg`)
-- **1 ô chọn `🎵 Hộp nhạc` (4 bài MP3 trong `audio/`, lặp tự động):**
+- **1 ô chọn `🎵 Hộp nhạc` (6 bài MP3 trong `audio/`, lặp tự động):**
   1. `Tập trung và tĩnh lặng` *(mặc định tự phát)*
   2. `Sẵn sàng và chinh phục`
   3. `Vượt qua mọi thử thách`
   4. `Chiến thắng`
+  5. `Tưởng nhớ`
+  6. `Kiến tạo và phát triển`
 
 ---
 

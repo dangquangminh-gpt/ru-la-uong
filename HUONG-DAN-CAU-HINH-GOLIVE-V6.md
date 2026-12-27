@@ -16,7 +16,7 @@
   - `html/Ru_la_uong_realtime_v5.html`: bản `v5` cũ (giữ làm mốc tham chiếu trước `v6`).
   - `assets/`: bộ ảnh mặc định (`cafe-counter-bg.jpg`, `coconut-drink.jpg`, `orange-juice-drink.jpg`, `coffee-tea-drink.jpg`).
   - `assets/themes/{tet,midautumn,noel,newyear,national}/`: 5 bộ ảnh lễ hội dùng cho 7 ngày lễ Việt Nam (mỗi bộ đủ 4 ảnh: `cafe-counter-bg.jpg`, `coconut-drink.jpg`, `orange-juice-drink.jpg`, `coffee-tea-drink.jpg`; riêng `midautumn/` có thêm `lion-head.png` nền trong suốt).
-  - `audio/*.mp3`: 4 bài nhạc nền kebab-case (`calm-work-office-music-and-study-vibes-for-deep-focus-1.mp3`, `blox-fruit-music-2021.mp3`, `two-steps-from-hell-heart-of-courage-extended-version.mp3`, `two-steps-from-hell-victory.mp3`).
+  - `audio/*.mp3`: 6 bài nhạc nền kebab-case (`calm-work-office-music-and-study-vibes-for-deep-focus-1.mp3`, `blox-fruit-music-2021.mp3`, `two-steps-from-hell-heart-of-courage-extended-version.mp3`, `two-steps-from-hell-victory.mp3`, `lovers-in-paris-jacob-gurevitsch.mp3`, `kien-tao-va-phat-trien.mp3`).
   - `html/Ru_la_uong_v5_BC.html`: bản test cục bộ cũ (nằm trong `.gitignore`).
 - **Cache `localStorage`:**
   - Dữ liệu chính & khóa cấu hình: `rlu_daily_scrollcraft_v5` / `rlu_config_lock_v1`

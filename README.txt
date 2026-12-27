@@ -11,7 +11,7 @@ CẤU TRÚC THƯ MỤC
   - html/Ru_la_uong_realtime_v5.html  : bản v5 trước đó (mốc tham chiếu)
   - assets/                           : bộ ảnh quán & 3 thức uống mặc định
   - assets/themes/<theme>/            : 5 bộ ảnh lễ hội dùng cho 7/7 ngày lễ Việt Nam (tet, midautumn + lion-head.png, noel, newyear, national)
-  - audio/*.mp3                       : 4 bài nhạc MP3 cho ô chọn 🎵 Hộp nhạc ở góc thưởng thức
+  - audio/*.mp3                       : 6 bài nhạc MP3 cho ô chọn 🎵 Hộp nhạc ở góc thưởng thức
   - html/Ru_la_uong_v5_BC.html        : bản test cục bộ tách biệt (gitignore)
 
 TÀI LIỆU ĐỒNG BỘ (v6 · commit b2f05f6)
