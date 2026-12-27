@@ -1433,10 +1433,15 @@
       box-shadow: var(--sc-shadow-2)
     }
 
-    .shop-card.selected {
-      border-color: var(--sc-accent);
-      background: #f6fcfa;
-      box-shadow: 0 0 0 3px var(--sc-accent-glow), var(--sc-shadow-1);
+    .shop-card.selected,
+    .shop-card.is-active {
+      border-color: rgba(46, 111, 101, .52);
+      background: linear-gradient(160deg, #ffffff 0%, #ffffff 68%, #f3faf8 100%);
+      box-shadow: 0 0 0 3px rgba(46, 111, 101, .06), 0 14px 30px -12px rgba(24, 70, 62, .18), inset 0 1px 0 #ffffff;
+    }
+    .shop-card.selected::before,
+    .shop-card.is-active::before {
+      opacity: 1;
     }
 
     .shop-card.locked {
@@ -3942,6 +3947,38 @@
       border-color: rgba(255, 255, 255, .28);
     }
 
+    .menu-drag-handle {
+      color: var(--sc-ink-soft);
+      opacity: .55;
+      cursor: grab;
+      font-size: .95rem;
+      line-height: 1;
+      padding-right: 4px;
+      user-select: none;
+    }
+    .menu-drag-handle:active { cursor: grabbing; }
+    .menu-move-btn {
+      width: 26px;
+      height: 28px;
+      padding: 0;
+      border-radius: 7px;
+      border: 1px solid var(--sc-hairline-strong);
+      background: #fff;
+      color: var(--sc-accent-deep);
+      font-size: .78rem;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color .14s ease;
+    }
+    .menu-move-btn:hover:not(:disabled) { background: rgba(46, 111, 101, .1); }
+    .menu-move-btn:disabled { opacity: .28; cursor: not-allowed; }
+    #configMenuList li.is-dragging { opacity: .45; background: #eef6f4; }
+    #configMenuList li.drag-over { box-shadow: inset 0 -2px 0 var(--sc-accent); }
+
     .price-star-btn {
       display: inline-flex;
       align-items: center;
@@ -6074,8 +6111,8 @@
     ].map(([n, p]) => ({ n, p }));
 
     const DEFAULT_VIA_HE_INFO = {
-      info: "Gần 63A Võ Văn Kiệt, TpHCM - Giờ mở cửa: 8h-17h",
-      phone: "090966xxxx",
+      info: "Gần 63A Võ Văn Kiệt, Phường An Lạc, Tp.HCM\nGiờ mở cửa: 6h-18h",
+      phone: "0937 707 034",
       mapUrl: "https://maps.app.goo.gl/x8ijZsVrRUEtZ4Ea9"
     };
 
@@ -6130,8 +6167,8 @@
       });
       const viaHe = S.shops.find(s => s.id === "shop_via_he" || s.name === "Quán nước vỉa hè");
       if (viaHe) {
-        if (!viaHe.info) { viaHe.info = DEFAULT_VIA_HE_INFO.info; changed = true; }
-        if (!viaHe.phone) { viaHe.phone = DEFAULT_VIA_HE_INFO.phone; changed = true; }
+        if (!viaHe.info || viaHe.info.trim() === "Gần 63A Võ Văn Kiệt, TpHCM - Giờ mở cửa: 8h-17h") { viaHe.info = DEFAULT_VIA_HE_INFO.info; changed = true; }
+        if (!viaHe.phone || viaHe.phone.trim() === "090966xxxx") { viaHe.phone = DEFAULT_VIA_HE_INFO.phone; changed = true; }
         if (!viaHe.mapUrl) { viaHe.mapUrl = DEFAULT_VIA_HE_INFO.mapUrl; changed = true; }
         if (Array.isArray(viaHe.menu)) {
           DEFAULT_VIA_HE_MENU.forEach(it => {
@@ -6169,7 +6206,9 @@
           info: sh.info || "",
           phone: sh.phone || "",
           mapUrl: sh.mapUrl || "",
-          menu: Array.isArray(sh.menu) ? sh.menu : []
+          menu: Array.isArray(sh.menu) ? sh.menu : [],
+          priceUpdates: sh.priceUpdates || null,
+          shipUpdate: sh.shipUpdate || null
         };
       });
       const logs = {};
@@ -6251,6 +6290,8 @@
               phone: cs.phone || "",
               mapUrl: cs.mapUrl || "",
               menu: Array.isArray(cs.menu) ? cs.menu : [],
+              priceUpdates: cs.priceUpdates || null,
+              shipUpdate: cs.shipUpdate || null,
               orders: prev.orders || {},
               chotAt: prev.chotAt || "",
               chotBy: prev.chotBy || "",
@@ -6358,16 +6399,15 @@
           if (recoveryNotice && recoveryNotice.mode === "reset") {
             const fbLogs = data.logs ? Object.values(data.logs).sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0)) : (Array.isArray(S.logs) ? [...S.logs] : []);
             const fbCycle = (data.today && data.today.logCycle) ? data.today.logCycle : currentLogCycle();
-            store.del();
             try { localStorage.removeItem(LOCK_KEY); } catch (e) { }
             configUnlocked = false;
             fbRemoteLock = null;
-            S = defaultState();
+            if (data.config) applyRemoteSnapshot("config", data.config);
+            if (!S || !Array.isArray(S.shops) || !S.shops.length) S = defaultState();
+            resetTodayFlowOnly(S);
             S.logs = fbLogs;
             S.logCycle = fbCycle;
-            S.orderDate = vnYmd();
-            S.sponsor = null;
-            addLog("RESET_DEFAULT", "Admin (URL)", "Force reset qua tham số URL");
+            addLog("RESET_DEFAULT", "Admin (URL)", "Force reset quy trình chọn quán qua URL (giữ nguyên cấu hình)");
             store.set(JSON.stringify(S));
             rootRef.child("configLock").remove().catch(() => { });
             pushFullStateToFirebase();
@@ -7062,9 +7102,11 @@
         // Right panel lists menu & prices of the selected shop
         $("#configMenuTitle").textContent = `Menu & giá: ${cfgShop.name} (${cfgShop.menu.length} món)`;
         $("#addMenuForm").style.display = "flex";
-        $("#configMenuList").innerHTML = cfgShop.menu.map((it, idx) => `<li>
-      <span>${esc(it.n)}</span>
-      <span style="display:flex;align-items:center;gap:6px">
+        $("#configMenuList").innerHTML = cfgShop.menu.map((it, idx) => `<li draggable="true" data-menu-row="${idx}">
+      <span style="display:flex;align-items:center;gap:4px;min-width:0"><span class="menu-drag-handle" title="Kéo để đổi thứ tự">⋮⋮</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.n)}</span></span>
+      <span style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+        <button type="button" class="menu-move-btn" data-menu-up="${idx}" title="Lên trên"${idx === 0 ? " disabled" : ""}>↑</button>
+        <button type="button" class="menu-move-btn" data-menu-down="${idx}" title="Xuống dưới"${idx === cfgShop.menu.length - 1 ? " disabled" : ""}>↓</button>
         <input type="number" min="0" step="1000" class="price-edit nums" value="${it.p}" data-price-edit="${idx}">
         <button type="button" class="btn btn-sm btn-danger" data-menu-del="${idx}">×</button>
       </span>
@@ -7298,6 +7340,58 @@
           const it = targetShop.menu[Number(el.dataset.priceEdit)];
           if (it) { it.p = Math.max(0, Number(el.value) || 0); save(); render(); }
         });
+      });
+      const moveMenuIdx = (from, to) => {
+        const listEl = $("#configMenuList");
+        const prevScroll = listEl ? listEl.scrollTop : 0;
+        const targetShop = S.shops.find(x => x.id === selectedCfgShopId) || curShop();
+        if (!targetShop || from === to || from < 0 || to < 0 || from >= targetShop.menu.length || to >= targetShop.menu.length) return;
+        const [moved] = targetShop.menu.splice(from, 1);
+        targetShop.menu.splice(to, 0, moved);
+        save(); render();
+        const nextListEl = $("#configMenuList");
+        if (nextListEl) nextListEl.scrollTop = prevScroll;
+        showOrderToast("↕️ Đã cập nhật thứ tự món");
+      };
+      document.querySelectorAll("[data-menu-up]").forEach(el => {
+        el.onclick = () => requireConfig(() => {
+          const idx = Number(el.dataset.menuUp);
+          moveMenuIdx(idx, idx - 1);
+        });
+      });
+      document.querySelectorAll("[data-menu-down]").forEach(el => {
+        el.onclick = () => requireConfig(() => {
+          const idx = Number(el.dataset.menuDown);
+          moveMenuIdx(idx, idx + 1);
+        });
+      });
+      let dragMenuFrom = -1;
+      document.querySelectorAll("[data-menu-row]").forEach(row => {
+        row.ondragstart = e => {
+          dragMenuFrom = Number(row.dataset.menuRow);
+          row.classList.add("is-dragging");
+          if (e.dataTransfer) { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(dragMenuFrom)); }
+        };
+        row.ondragend = () => {
+          row.classList.remove("is-dragging");
+          document.querySelectorAll("#configMenuList li.drag-over").forEach(el => el.classList.remove("drag-over"));
+          dragMenuFrom = -1;
+        };
+        row.ondragover = e => {
+          e.preventDefault();
+          if (dragMenuFrom === -1 || dragMenuFrom === Number(row.dataset.menuRow)) return;
+          document.querySelectorAll("#configMenuList li.drag-over").forEach(el => el.classList.remove("drag-over"));
+          row.classList.add("drag-over");
+        };
+        row.ondragleave = () => row.classList.remove("drag-over");
+        row.ondrop = e => {
+          e.preventDefault();
+          row.classList.remove("drag-over");
+          const toIdx = Number(row.dataset.menuRow);
+          const fromIdx = dragMenuFrom;
+          dragMenuFrom = -1;
+          if (fromIdx >= 0 && fromIdx !== toIdx) requireConfig(() => moveMenuIdx(fromIdx, toIdx));
+        };
       });
       document.querySelectorAll("[data-menu-del]").forEach(el => {
         el.onclick = () => requireConfig(() => {
@@ -7670,21 +7764,32 @@
         r.readAsText(f);
       });
     };
+    function resetTodayFlowOnly(st) {
+      if (!st || !Array.isArray(st.shops)) return;
+      st.shops.forEach(s => {
+        s.orders = {};
+        s.chotAt = ""; s.chotBy = "";
+        s.paidAt = ""; s.paidBy = "";
+        s.collectorConfirmed = false;
+        s.chotPending = null;
+      });
+      st.shopLocked = false;
+      st.shopLockedBy = "";
+      st.shopLockedAt = "";
+      st.activeShopId = st.defaultShopId || (st.shops[0] ? st.shops[0].id : "");
+      st.sponsor = null;
+      st.orderDate = vnYmd();
+      shopSlideIdx = 0;
+    }
+
     $("#wipeAllBtn").onclick = () => requireConfig(() => {
-      askActor("Xác nhận đặt lại mặc định", "Ghi nhận thành viên bấm reset về mặc định (lịch sử log tháng vẫn được giữ lại).", actor => {
-        const prevLogs = Array.isArray(S.logs) ? [...S.logs] : [];
-        const prevCycle = S.logCycle || currentLogCycle();
-        store.del();
-        S = defaultState();
-        S.logs = prevLogs;
-        S.logCycle = prevCycle;
-        S.orderDate = vnYmd();
-        S.sponsor = null;
-        addLog("RESET_DEFAULT", actor, "Đưa dữ liệu về mặc định");
+      askActor("Xác nhận đặt lại mặc định", "Đặt lại quy trình chọn quán & đơn nước hôm nay từ đầu (giữ nguyên toàn bộ thông tin quán, thứ tự menu, đơn giá, phí ship, thành viên và log tháng).", actor => {
+        resetTodayFlowOnly(S);
+        addLog("RESET_DEFAULT", actor, "Đặt lại quy trình chọn quán từ đầu (giữ nguyên cấu hình)");
         releaseConfigLock();
         save(); render();
         window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-        showModal("Đã đặt lại mặc định", `Đã ghi nhận "${actor}" reset về mặc định và khóa lại cấu hình.`);
+        showModal("Đã đặt lại quy trình", `Đã ghi nhận "${actor}" đặt lại từ bước chọn quán. Toàn bộ thông tin quán, thứ tự món, đơn giá và phí ship vẫn được giữ nguyên!`);
       });
     });
 
@@ -8347,20 +8452,13 @@
       if (!resetKey && !unlockKey) return null;
 
       if (resetKey === CONFIG_PW) {
-        const prevLogs = Array.isArray(S.logs) ? [...S.logs] : [];
-        const prevCycle = S.logCycle || currentLogCycle();
-        store.del();
         try { localStorage.removeItem(LOCK_KEY); } catch (e) { }
         configUnlocked = false;
-        S = defaultState();
-        S.logs = prevLogs;
-        S.logCycle = prevCycle;
-        S.orderDate = vnYmd();
-        S.sponsor = null;
-        addLog("RESET_DEFAULT", "Admin (URL)", "Force reset qua tham số URL");
+        resetTodayFlowOnly(S);
+        addLog("RESET_DEFAULT", "Admin (URL)", "Force reset quy trình chọn quán qua URL (giữ nguyên cấu hình)");
         save();
         try { history.replaceState(null, "", location.pathname); } catch (e) { }
-        return { mode: "reset", title: "Đã force reset về mặc định", text: "Toàn bộ đơn, quán, menu, QR đã về mặc định (kể cả trên Firebase) và đã gỡ khóa cấu hình. Log tháng vẫn được giữ lại." };
+        return { mode: "reset", title: "Đã force reset quy trình", text: "Đã đặt lại từ bước chọn quán và gỡ khóa cấu hình. Toàn bộ thông tin quán, phí ship, thứ tự menu, đơn giá, QR và log tháng vẫn được giữ nguyên!" };
       }
       if (unlockKey === CONFIG_PW) {
         try { localStorage.removeItem(LOCK_KEY); } catch (e) { }
