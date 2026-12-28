@@ -8221,11 +8221,17 @@
     let statusSplashAwayAt = 0;
     let statusSplashTimer = null;
     let statusSplashTouchY = null;
+    let statusSplashVolunteerCall = false;
 
     function hideStatusSplash() {
       const ov = $("#statusSplash");
+      const wasOpen = Boolean(ov && ov.classList.contains("open"));
       if (ov) ov.classList.remove("open");
       clearTimeout(statusSplashTimer);
+      if (wasOpen && statusSplashVolunteerCall) {
+        statusSplashVolunteerCall = false;
+        openVolunteerModal();
+      }
     }
 
     function showStatusSplash() {
@@ -8289,6 +8295,7 @@
       $("#statusSplashText").textContent = text;
       ov.classList.add("open");
       clearTimeout(statusSplashTimer);
+      statusSplashVolunteerCall = icon === "🙋‍♂️";
       statusSplashTimer = setTimeout(hideStatusSplash, 15000);
     }
 
