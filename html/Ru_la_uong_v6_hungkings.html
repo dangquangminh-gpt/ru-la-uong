@@ -8199,11 +8199,17 @@
       if (tallyKeys.length) {
         const fk = v => `${Number((Number(v) / 1000).toFixed(2))}k`;
         lines.push("");
-        const phoneTag = (shopObj && shopObj.phone) ? ` (SĐT: ${shopObj.phone})` : "";
+        const phoneTag = (shopObj && shopObj.phone) ? ` (${shopObj.phone})` : "";
         lines.push(`📋 Gom món gọi quán${phoneTag}:`);
+        lines.push("");
         let sumCups = 0;
         let sumDrinks = 0;
-        tallyKeys.forEach(name => {
+        // Món có ghi chú lên trước (mỗi món cách nhau 1 dòng trống), món không ghi chú dồn liền phía dưới
+        const withNotes = tallyKeys.filter(name => drinkNotes[name] && drinkNotes[name].length);
+        const withoutNotes = tallyKeys.filter(name => !(drinkNotes[name] && drinkNotes[name].length));
+        const orderedKeys = [...withNotes, ...withoutNotes];
+        orderedKeys.forEach((name, idx) => {
+          if (idx > 0 && idx <= withNotes.length) lines.push("");
           const qty = drinkCounts[name];
           const unitP = Number(drinkUnitPrices[name]) || 0;
           const lineP = unitP * qty;
