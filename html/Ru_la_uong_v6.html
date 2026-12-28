@@ -5596,15 +5596,16 @@
                 <li><span>Tổng số ly</span><strong class="nums" id="sumCups">0</strong></li>
                 <li><span>Tiền nước</span><strong class="nums" id="sumDrinks">0 đ</strong></li>
                 <li><span>Tổng phí ship</span><strong class="nums" id="sumShip">0 đ</strong></li>
-                <li id="sumSupportActionRow" style="display:none"><button type="button" class="btn btn-ghost btn-sm"
-                    id="supportBtn">🙋 Tiếp sức lấy nước</button><small
+                <li id="sumSupportActionRow" style="display:none;padding-left:1.5rem"><button type="button"
+                    class="btn btn-ghost btn-sm" id="supportBtn">🙋 Tiếp sức lấy nước</button><small
                     style="color:var(--sc-ink-soft)">Chia đôi phí ship</small></li>
-                <li id="sumSupportMainRow" style="display:none"><span id="sumSupportMainLabel"></span><strong
-                    class="nums" id="sumSupportMainAmt"></strong></li>
-                <li id="sumSupportRow" style="display:none"><span id="sumSupportLabel"></span><span
-                    style="display:inline-flex;align-items:center;gap:8px"><strong class="nums"
-                      id="sumSupportAmt"></strong><button type="button" class="btn btn-ghost btn-sm"
-                      id="supportYieldBtn">Nhường lượt tiếp sức</button></span></li>
+                <li id="sumSupportMainRow" style="display:none;padding-left:1.5rem"><span
+                    id="sumSupportMainLabel"></span><strong class="nums" id="sumSupportMainAmt"></strong></li>
+                <li id="sumSupportRow" style="display:none;padding-left:1.5rem"><span
+                    style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"><span
+                      id="sumSupportLabel"></span><button type="button" class="btn btn-ghost btn-sm"
+                      id="supportYieldBtn">Nhường lượt tiếp sức</button></span><strong class="nums"
+                    id="sumSupportAmt"></strong></li>
                 <li id="sumSponsorRow" style="display:none;color:#8a5a08"><span id="sumSponsorLabel"
                     style="color:#8a5a08">Tổng tiền thành viên bao</span><strong class="nums" id="sumSponsorAmt">0
                     đ</strong></li>
@@ -7245,15 +7246,14 @@
       const supportValid = Boolean(orderLocked && sh.collectorConfirmed && sh.collector && supportColMem && supportColMem.qr && t.ship > 0);
       const supportName = (supportValid && sh.supportRunner && sh.supportRunner !== sh.collector &&
         S.members.some(m => m.n === sh.supportRunner)) ? sh.supportRunner : "";
-      const fkShip = v => `${Number((Number(v) / 1000).toFixed(2))}k`;
       $("#sumSupportActionRow").style.display = (supportValid && !supportName) ? "flex" : "none";
       $("#sumSupportMainRow").style.display = supportName ? "flex" : "none";
       $("#sumSupportRow").style.display = supportName ? "flex" : "none";
       if (supportName) {
         $("#sumSupportMainLabel").textContent = `Phí ship cho ${shortMemberName(sh.collector)}`;
-        $("#sumSupportMainAmt").textContent = fkShip(Math.ceil(t.ship / 2));
+        $("#sumSupportMainAmt").textContent = fm(Math.ceil(t.ship / 2));
         $("#sumSupportLabel").textContent = `Phí ship cho ${shortMemberName(supportName)}`;
-        $("#sumSupportAmt").textContent = fkShip(Math.floor(t.ship / 2));
+        $("#sumSupportAmt").textContent = fm(Math.floor(t.ship / 2));
       }
 
       // Sponsor ("Tôi bao") breakdown inside Hóa đơn hôm nay
@@ -8770,6 +8770,11 @@
       } else {
         lines.push(`👥 ${snap.people} người · ${snap.cups} ly`);
         lines.push(`💵 Tiền nước: ${fmtOrDash(snap.drinks)} | Ship: ${fmtOrDash(snap.ship)}`);
+        if (snap.collectorConfirmed && snap.collector && snap.supportRunner &&
+          snap.supportRunner !== snap.collector && Number(snap.ship) > 0) {
+          lines.push(`    Phí ship cho ${shortMemberName(snap.collector)}: ${fm(Math.ceil(snap.ship / 2))}`);
+          lines.push(`    Phí ship cho ${shortMemberName(snap.supportRunner)}: ${fm(Math.floor(snap.ship / 2))}`);
+        }
         lines.push(`💰 Tổng cộng: ${fmtOrDash(snap.total)}`);
         if (snap.collectorConfirmed && snap.collector) lines.push(`💳 Người nhận tiền: ${snap.collector}`);
       }
