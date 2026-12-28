@@ -5571,8 +5571,6 @@
       <textarea id="sharePreviewText" class="field" readonly
         style="width:100%;max-width:none;min-height:260px;resize:vertical;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.82rem;line-height:1.5;background:#f7faf9;color:var(--sc-ink);white-space:pre"></textarea>
       <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:14px">
-        <button type="button" class="btn btn-ghost btn-sm" id="shareNativeBtn" style="display:none">Gửi qua app
-          khác</button>
         <button type="button" class="btn btn-ghost btn-sm" id="shareCopyShopBtn">📋 Copy gọi quán</button>
         <button type="button" class="btn btn-sm" id="shareCopyBtn">📋 Copy toàn bộ</button>
       </div>
@@ -8279,14 +8277,12 @@
       const ta = $("#sharePreviewText");
       const copyBtn = $("#shareCopyBtn");
       const copyShopBtn = $("#shareCopyShopBtn");
-      const nativeBtn = $("#shareNativeBtn");
       if (ta) ta.value = text;
       if (copyBtn) copyBtn.textContent = "📋 Copy toàn bộ";
       if (copyShopBtn) {
         copyShopBtn.textContent = "📋 Copy gọi quán";
         copyShopBtn.style.display = text.includes("📋 Gom món gọi quán") ? "inline-flex" : "none";
       }
-      if (nativeBtn) nativeBtn.style.display = navigator.share ? "inline-flex" : "none";
       $("#shareModal").classList.add("open");
       if (ta) setTimeout(() => { ta.focus(); ta.select(); }, 40);
     }
@@ -8301,12 +8297,6 @@
     };
     $("#shareCopyBtn").onclick = () => {
       copyWithBtnFeedback($("#sharePreviewText").value, $("#shareCopyBtn"), "📋 Copy toàn bộ");
-    };
-    $("#shareNativeBtn").onclick = () => {
-      const text = $("#sharePreviewText").value;
-      if (navigator.share) {
-        navigator.share({ title: "Rủ là uống", text }).catch(() => { });
-      }
     };
 
     $("#shareOrderBtn").onclick = () => {
