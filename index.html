@@ -725,6 +725,8 @@
       margin: 14px auto 0;
       align-items: center;
       justify-content: center;
+      flex-wrap: wrap;
+      max-width: 94vw;
       gap: 10px;
       padding: 9px 18px;
       border-radius: 999px;
@@ -739,6 +741,120 @@
     .checkout-scroll-hint.show {
       display: inline-flex;
       animation: fadeUp 420ms var(--sc-ease) both
+    }
+
+    .checkout-hint-action {
+      border: 1.5px solid rgba(17, 110, 64, .35);
+      background: #11542c;
+      color: #fff;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font: inherit;
+      font-size: .82rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .checkout-hint-action:active {
+      transform: scale(.97);
+    }
+
+    /* Thanh niên bưng khay nước chạy xuống quầy thanh toán */
+    .checkout-runner {
+      width: 60px;
+      height: 45px;
+      flex-shrink: 0;
+      overflow: visible;
+    }
+
+    .checkout-runner .runner-bob {
+      animation: runnerBob .55s ease-in-out infinite alternate;
+    }
+
+    .checkout-runner .runner-leg-a,
+    .checkout-runner .runner-leg-b,
+    .checkout-runner .runner-arm-back,
+    .checkout-runner .runner-tray {
+      transform-box: fill-box;
+    }
+
+    .checkout-runner .runner-leg-a {
+      transform-origin: 20% 0;
+      animation: runnerLegA .55s ease-in-out infinite alternate;
+    }
+
+    .checkout-runner .runner-leg-b {
+      transform-origin: 80% 0;
+      animation: runnerLegB .55s ease-in-out infinite alternate;
+    }
+
+    .checkout-runner .runner-arm-back {
+      transform-origin: 90% 10%;
+      animation: runnerArm .55s ease-in-out infinite alternate;
+    }
+
+    .checkout-runner .runner-tray {
+      transform-origin: 50% 100%;
+      animation: runnerTray .55s ease-in-out infinite alternate;
+    }
+
+    .checkout-runner .runner-speed {
+      animation: runnerSpeed .55s ease-in-out infinite alternate;
+    }
+
+    .checkout-runner .runner-ground {
+      animation: runnerGround .55s linear infinite;
+    }
+
+    .checkout-runner .runner-chev {
+      animation: runnerChev 1.1s ease-in-out infinite;
+    }
+
+    @keyframes runnerBob {
+      from { transform: translateY(0) }
+      to { transform: translateY(-2.5px) }
+    }
+
+    @keyframes runnerLegA {
+      from { transform: rotate(14deg) }
+      to { transform: rotate(-16deg) }
+    }
+
+    @keyframes runnerLegB {
+      from { transform: rotate(-16deg) }
+      to { transform: rotate(14deg) }
+    }
+
+    @keyframes runnerArm {
+      from { transform: rotate(-12deg) }
+      to { transform: rotate(16deg) }
+    }
+
+    @keyframes runnerTray {
+      from { transform: rotate(-3deg) }
+      to { transform: rotate(3deg) }
+    }
+
+    @keyframes runnerSpeed {
+      from { opacity: .25; transform: translateX(2px) }
+      to { opacity: .85; transform: translateX(-3px) }
+    }
+
+    @keyframes runnerGround {
+      from { stroke-dashoffset: 0 }
+      to { stroke-dashoffset: 12 }
+    }
+
+    @keyframes runnerChev {
+      0%, 100% { opacity: .25; transform: translateY(-2px) }
+      50% { opacity: 1; transform: translateY(2px) }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      .checkout-runner * {
+        animation: none !important
+      }
     }
 
     /* Curtain wipe for "Tới quầy thanh toán" */
@@ -5306,8 +5422,44 @@
       </div>
       <div style="text-align:center">
         <div class="checkout-scroll-hint" id="checkoutScrollHint">
-          <span class="scroll-mouse" aria-hidden="true"><i></i></span>
-          <span style="text-align:center;line-height:1.35">Đã chốt đơn xong!<br>Cuộn xuống để tới quầy thanh toán ↓</span>
+          <svg class="checkout-runner" viewBox="0 0 76 54" aria-hidden="true" focusable="false">
+            <g class="runner-speed" stroke="#0f766e" stroke-width="2.4" stroke-linecap="round" opacity=".6">
+              <path d="M3 18h9M1 27h11M4 36h8" fill="none" />
+            </g>
+            <line class="runner-ground" x1="16" y1="50" x2="64" y2="50" stroke="#0f766e" stroke-width="2.4"
+              stroke-linecap="round" stroke-dasharray="6 6" opacity=".45" />
+            <g class="runner-bob">
+              <g class="runner-leg-b" fill="none" stroke="#243b35" stroke-width="5" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M32 29 25 36l4 9" />
+              </g>
+              <g class="runner-leg-a" fill="none" stroke="#243b35" stroke-width="5" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M32 29l7 8-2 9" />
+              </g>
+              <path d="M37 16 32 29" stroke="#0f766e" stroke-width="8" stroke-linecap="round" fill="none" />
+              <g class="runner-arm-back">
+                <path d="M35 20 27 27" stroke="#e8a87c" stroke-width="4.5" stroke-linecap="round" fill="none" />
+              </g>
+              <path d="M36 19l11-5" stroke="#e8a87c" stroke-width="4.5" stroke-linecap="round" fill="none" />
+              <circle cx="38" cy="10" r="6.2" fill="#f2c29b" />
+              <path d="M32 9q1-6 7-6 5 0 5.5 5-4-2.4-7-2.2Q34 6 32 9Z" fill="#243b35" />
+              <circle cx="41.2" cy="10.2" r=".9" fill="#243b35" />
+              <path d="M40.5 13q1.8 1.4 3.4.2" stroke="#243b35" stroke-width="1.1" stroke-linecap="round" fill="none" />
+              <g class="runner-tray">
+                <path d="M44 4h5l-.8 7h-3.4Z" fill="#f59e0b" />
+                <path d="M51 2.5h5l-.8 8.5h-3.4Z" fill="#ec4899" />
+                <path d="M58 4h5l-.8 7h-3.4Z" fill="#22c55e" />
+                <path d="M47.5 4 49 .5M54.5 2.5 56 0M61.5 4 63 .5" stroke="#11542c" stroke-width="1.3"
+                  stroke-linecap="round" fill="none" />
+                <ellipse cx="53.5" cy="12.5" rx="12" ry="2.6" fill="#11542c" />
+              </g>
+            </g>
+            <path class="runner-chev" d="M64 36l5 5 5-5" fill="none" stroke="#0f766e" stroke-width="3"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span id="checkoutHintText" style="text-align:center;line-height:1.35">Đã chốt đơn xong!<br>Cuộn xuống để tới quầy thanh toán ↓</span>
+          <button type="button" class="checkout-hint-action" id="volunteerBtn" style="display:none">🙋 Xung phong lấy nước</button>
         </div>
       </div>
     </div>
@@ -5601,6 +5753,18 @@
           <button type="submit" class="btn" id="actorConfirm">Xác nhận</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Volunteer runner modal: hiện 1 lần khi đơn từ 3 thành viên đặt được chốt -->
+  <div class="modal" id="volunteerModal" role="dialog" aria-modal="true" aria-labelledby="volunteerTitle">
+    <div class="modal-box" style="max-width:25rem">
+      <h3 id="volunteerTitle">🏃 Ai đi lấy nước cho anh em?</h3>
+      <p id="volunteerDesc">Chọn tên của bạn để nhận nhiệm vụ.</p>
+      <div class="actor-chip-grid" id="volunteerChips" role="listbox" aria-label="Chọn tên xung phong"></div>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button type="button" class="btn btn-ghost" id="volunteerLaterBtn">Để sau</button>
+      </div>
     </div>
   </div>
 
@@ -6188,6 +6352,7 @@
         shopMeta[sh.id] = {
           chotAt: sh.chotAt || "",
           chotBy: sh.chotBy || "",
+          chotTs: Number(sh.chotTs) || 0,
           paidAt: sh.paidAt || "",
           paidBy: sh.paidBy || "",
           collector: sh.collector || "",
@@ -6295,6 +6460,7 @@
               orders: prev.orders || {},
               chotAt: prev.chotAt || "",
               chotBy: prev.chotBy || "",
+              chotTs: Number(prev.chotTs) || 0,
               paidAt: prev.paidAt || "",
               paidBy: prev.paidBy || "",
               collector: prev.collector || "",
@@ -6319,6 +6485,7 @@
             if (m) {
               sh.chotAt = m.chotAt || "";
               sh.chotBy = m.chotBy || "";
+              sh.chotTs = Number(m.chotTs) || 0;
               sh.paidAt = m.paidAt || "";
               sh.paidBy = m.paidBy || "";
               sh.collector = m.collector || "";
@@ -6644,6 +6811,7 @@
       $("#counterTunnel").classList.toggle("enabled", S.shopLocked && orderLocked);
       const chHint = $("#checkoutScrollHint");
       if (chHint) chHint.classList.toggle("show", S.shopLocked && orderLocked);
+      updateCheckoutHint(sh, t, orderLocked);
       $("#summary-section").style.display = (S.shopLocked && orderLocked) ? "block" : "none";
       $("#config-section").style.display = configUnlocked ? "block" : "none";
 
@@ -7482,7 +7650,7 @@
     };
 
     $("#resetOrderBtn").onclick = () => {
-      const sh = curShop(); sh.orders = {}; sh.chotAt = ""; sh.chotPending = null;
+      const sh = curShop(); sh.orders = {}; sh.chotAt = ""; sh.chotTs = 0; sh.collectorConfirmed = false; sh.chotPending = null;
       if (S.sponsor && !S.sponsor.completed) S.sponsor = null;
       save(); render();
     };
@@ -7504,6 +7672,8 @@
       const t = getTotals(sh);
       sh.chotAt = vnNow().hm;
       sh.chotBy = proposer;
+      sh.chotTs = Date.now();
+      sh.collectorConfirmed = false;
       sh.chotPending = null;
       if (S.sponsor && !S.sponsor.completed) {
         S.sponsor.completed = true;
@@ -7517,6 +7687,192 @@
       save(); render(); burstConfetti();
       // Không tự động chuyển trang: mở khóa scroll để người dùng tự cuộn qua màn rèm Quầy thanh toán
     }
+
+    /* Nhiệm vụ lấy nước: người nhận tiền/mã QR sau cùng là người bưng nước */
+    const RUNNER_LINES = [
+      "Anh em ngồi yên, {name} đã xách khay lên đường rồi!",
+      "{name} đang phi tới quán, anh em chuẩn bị ống hút đi!",
+      "Việc khó cứ để {name}, anh em chỉ việc chờ nước về!",
+      "{name} nhận nhiệm vụ, cả đội ngồi chờ tin vui!",
+      "Khay đã lên tay {name}, nước ngon sắp về tới nơi!",
+      "{name} chạy một mạch, anh em ngồi mát chờ thưởng thức!",
+      "Đội hậu cần {name} đã xuất phát, anh em đừng đi đâu nhé!",
+      "{name} cân cả khay nước, anh em cân phần chờ đợi!",
+      "Nước đang trên đường về cùng {name}, sắp được uống rồi!",
+      "{name} đi lấy nước, anh em ngồi yên giữ chỗ đẹp nhé!"
+    ];
+    let volunteerPopupTimer = null;
+    let volunteerPopupKey = "";
+
+    function runnerName(sh) {
+      return (sh && sh.collectorConfirmed && sh.collector) ? sh.collector : "";
+    }
+
+    function volunteerOrderKey(sh) {
+      return [S.orderDate || "", sh.id, sh.chotTs || sh.chotAt || ""].join("|");
+    }
+
+    function runnerLine(sh) {
+      const seedText = volunteerOrderKey(sh);
+      let hash = 0;
+      for (let i = 0; i < seedText.length; i++) hash = ((hash << 5) - hash + seedText.charCodeAt(i)) | 0;
+      const line = RUNNER_LINES[Math.abs(hash) % RUNNER_LINES.length];
+      return line.replace("{name}", shortMemberName(runnerName(sh)));
+    }
+
+    function volunteerCandidates(sh) {
+      return S.members.filter(m => sh.orders[m.n] && sh.orders[m.n].m);
+    }
+
+    function closeVolunteerModal() {
+      $("#volunteerModal").classList.remove("open");
+    }
+
+    function openVolunteerModal() {
+      const sh = curShop();
+      const t = getTotals(sh);
+      if (!sh.chotAt || runnerName(sh)) return;
+      $("#volunteerDesc").innerHTML =
+        `Đơn <strong>${t.cups} ly</strong> đã chốt xong.<br>` +
+        `Toàn bộ phí ship <strong>${fm(t.ship)}</strong> sẽ thuộc về người xung phong nhanh nhất.<br>` +
+        `Chọn tên của bạn để nhận nhiệm vụ:`;
+      const chipWrap = $("#volunteerChips");
+      chipWrap.innerHTML = volunteerCandidates(sh).map(m =>
+        `<button type="button" class="actor-chip" data-volunteer-val="${esc(m.n)}">${esc(shortMemberName(m.n))}</button>`
+      ).join("");
+      chipWrap.querySelectorAll("[data-volunteer-val]").forEach(btn => {
+        btn.onclick = () => claimVolunteer(btn.dataset.volunteerVal);
+      });
+      $("#volunteerModal").classList.add("open");
+    }
+
+    function maybeShowVolunteerPopup(sh, t, orderLocked) {
+      if (!orderLocked || sh.paidAt || t.people < 3 || runnerName(sh)) return;
+      const key = volunteerOrderKey(sh);
+      let seen = "";
+      try { seen = localStorage.getItem(KEY + "_volunteer_popup_v1") || ""; } catch (e) { }
+      if (seen === key || volunteerPopupKey === key) return;
+      volunteerPopupKey = key;
+      clearTimeout(volunteerPopupTimer);
+      const tryShow = (attempt) => {
+        const cur = curShop();
+        const curT = getTotals(cur);
+        if (!cur.chotAt || cur.paidAt || curT.people < 3 || runnerName(cur) || volunteerOrderKey(cur) !== key) return;
+        if (document.querySelector(".modal.open")) {
+          if (attempt < 6) volunteerPopupTimer = setTimeout(() => tryShow(attempt + 1), 800);
+          return;
+        }
+        try { localStorage.setItem(KEY + "_volunteer_popup_v1", key); } catch (e) { }
+        openVolunteerModal();
+      };
+      volunteerPopupTimer = setTimeout(() => tryShow(0), 650);
+    }
+
+    function updateCheckoutHint(sh, t, orderLocked) {
+      const textEl = $("#checkoutHintText");
+      const btn = $("#volunteerBtn");
+      if (!textEl || !btn) return;
+      if (!orderLocked) { btn.style.display = "none"; return; }
+      const runner = runnerName(sh);
+      if (runner && document.querySelector("#volunteerModal.open")) closeVolunteerModal();
+      if (runner && sh.paidAt) {
+        textEl.innerHTML = `Đã chốt đơn xong!<br>Nước đã về rồi! Cảm ơn ${esc(shortMemberName(runner))} đã đi lấy cho anh em`;
+        btn.style.display = "none";
+      } else if (runner) {
+        textEl.innerHTML = `Đã chốt đơn xong!<br>${esc(runnerLine(sh))}<br>Cuộn xuống để tới quầy thanh toán ↓`;
+        btn.textContent = "Nhường lượt";
+        btn.style.display = "inline-flex";
+      } else if (t.people >= 3) {
+        textEl.innerHTML = `Đã chốt đơn xong!<br>Ai xung phong đi lấy nước cho anh em?<br>Cuộn xuống để tới quầy thanh toán ↓`;
+        btn.textContent = "🙋 Xung phong lấy nước";
+        btn.style.display = "inline-flex";
+      } else {
+        textEl.innerHTML = `Đã chốt đơn xong!<br>Cuộn xuống để tới quầy thanh toán ↓`;
+        btn.style.display = "none";
+      }
+      maybeShowVolunteerPopup(sh, t, orderLocked);
+    }
+
+    function applyVolunteerWin(sh, name) {
+      const t = getTotals(sh);
+      sh.collector = name;
+      sh.collectorConfirmed = true;
+      syncLatestLockSnapshot({
+        collector: name,
+        collectorQr: (S.members.find(m => m.n === name) || {}).qr || "",
+        collectorConfirmed: true,
+        paidAt: sh.paidAt || "",
+        paidBy: sh.paidBy || ""
+      }, sh);
+      closeVolunteerModal();
+      save(); render(); burstConfetti();
+      showModal("🎉 Nhanh nhất là bạn!", `${shortMemberName(name)} nhận nhiệm vụ lấy ${t.cups} ly cho anh em. Phí ship ${fm(t.ship)} là của bạn!`);
+      const colMem = S.members.find(m => m.n === name);
+      if (sh.paidAt && colMem && colMem.qr) {
+        unlockEnjoyAudio();
+        scheduleEnjoyAutoOpen(sh);
+      }
+    }
+
+    function claimVolunteer(name) {
+      const sh = curShop();
+      if (!sh.chotAt || !name) return;
+      const current = runnerName(sh);
+      if (current) {
+        closeVolunteerModal();
+        showModal("Chậm một nhịp!", `${shortMemberName(current)} đã xung phong đi lấy nước cho anh em rồi.`);
+        return;
+      }
+      if (fbActive && fbDb && fbIsConnected) {
+        const ref = fbDb.ref(`${FB_ROOT}/today/shopMeta/${sh.id}`);
+        ref.transaction(meta => {
+          if (!meta || !meta.chotAt) return meta;
+          if (meta.collectorConfirmed && meta.collector) return;
+          return Object.assign({}, meta, { collector: name, collectorConfirmed: true });
+        }, (err, committed, snap) => {
+          if (!err && committed) { applyVolunteerWin(curShop(), name); return; }
+          const meta = snap ? snap.val() : null;
+          if (meta && meta.collectorConfirmed && meta.collector) {
+            closeVolunteerModal();
+            showModal("Chậm một nhịp!", `${shortMemberName(meta.collector)} đã xung phong đi lấy nước cho anh em rồi.`);
+            return;
+          }
+          applyVolunteerWin(curShop(), name);
+        });
+        return;
+      }
+      applyVolunteerWin(sh, name);
+    }
+
+    function yieldVolunteer() {
+      const sh = curShop();
+      const current = runnerName(sh);
+      if (!current || sh.paidAt) return;
+      const applyYield = () => {
+        const cur = curShop();
+        if (runnerName(cur) !== current) { render(); return; }
+        cur.collectorConfirmed = false;
+        syncLatestLockSnapshot({ collectorConfirmed: false }, cur);
+        save(); render();
+      };
+      if (fbActive && fbDb && fbIsConnected) {
+        const ref = fbDb.ref(`${FB_ROOT}/today/shopMeta/${sh.id}`);
+        ref.transaction(meta => {
+          if (!meta || meta.collector !== current || !meta.collectorConfirmed) return meta;
+          return Object.assign({}, meta, { collectorConfirmed: false });
+        }, () => applyYield());
+        return;
+      }
+      applyYield();
+    }
+
+    $("#volunteerBtn").onclick = () => {
+      const sh = curShop();
+      if (runnerName(sh)) yieldVolunteer();
+      else openVolunteerModal();
+    };
+    $("#volunteerLaterBtn").onclick = closeVolunteerModal;
+    $("#volunteerModal").onclick = e => { if (e.target.id === "volunteerModal") closeVolunteerModal(); };
 
     $("#mainChotBtn").onclick = () => {
       const sh = curShop(), t = getTotals(sh);
@@ -7549,9 +7905,19 @@
       askActor("Xác nhận đã nhận đủ nước", `Xác nhận cả nhà đã nhận đủ nước "${sh.name}" và đóng dấu "Đã thanh toán".`, actor => {
         sh.paidAt = vnNow().hm;
         sh.paidBy = actor;
-        sh.collectorConfirmed = false;
-        syncLatestLockSnapshot({ paidAt: sh.paidAt, paidBy: sh.paidBy }, sh);
+        syncLatestLockSnapshot({
+          paidAt: sh.paidAt,
+          paidBy: sh.paidBy,
+          collector: sh.collector || "",
+          collectorQr: (S.members.find(m => m.n === sh.collector) || {}).qr || "",
+          collectorConfirmed: Boolean(sh.collectorConfirmed)
+        }, sh);
         save(); render(); burstConfetti();
+        const colMem = S.members.find(m => m.n === sh.collector);
+        if (sh.collectorConfirmed && colMem && colMem.qr) {
+          unlockEnjoyAudio();
+          scheduleEnjoyAutoOpen(sh);
+        }
       });
     };
 
@@ -7580,7 +7946,7 @@
 
     $("#reopenBtn").onclick = () => {
       const sh = curShop();
-      sh.chotAt = ""; sh.chotBy = ""; sh.paidAt = ""; sh.paidBy = ""; sh.collectorConfirmed = false; sh.chotPending = null;
+      sh.chotAt = ""; sh.chotBy = ""; sh.chotTs = 0; sh.paidAt = ""; sh.paidBy = ""; sh.collectorConfirmed = false; sh.chotPending = null;
       if (S.sponsor && S.sponsor.completedDate === vnYmd()) S.sponsor = null;
       save(); render();
       $("#order-section").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });

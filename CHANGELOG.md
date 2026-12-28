@@ -6,6 +6,7 @@
 ---
 
 ## `v6` — Hệ thống 7 ngày lễ tự động & UI hiện đại (`2026-12-26` → `2026-12-28`)
+- **Nhiệm vụ lấy nước (`2026-12-28`):** pill sau chốt đơn có hình thanh niên bưng khay chạy; đơn từ 3 thành viên đặt hiện popup xung phong 1 lần, ai bấm nhanh nhất đi lấy nước và thành người nhận tiền/mã QR sau cùng, giữ phí ship theo hiểu ngầm của nhóm (Bill giữ nguyên dòng tổng phí ship). Có nút Nhường lượt bấm nhanh không hỏi lại và 10 câu ngẫu nhiên nhắc tên người bưng nước.
 - **Rule chốt đơn mới (`2026-12-28`):** đơn có **≤3 thành viên đặt** bấm Chốt đơn là qua quầy thanh toán luôn; đơn có **>3 thành viên đặt** tạo trạng thái chờ xác nhận đồng bộ Firebase (`0/1`), chỉ cần **1 thành viên bất kỳ** bấm nút **✓ Xác nhận đi đơn** là qua thanh toán luôn, không hộp thoại xác nhận lại, không chọn tên. Không ghi tên người chốt, log ghi Ẩn danh.
 - **Share & gọi quán gọn hơn (`2026-12-28`):** popup `Share` tách 2 nút **`Copy gọi quán`** (chỉ lấy đoạn gom món gửi chủ quán) và **`Copy toàn bộ`** (toàn bộ nội dung chia sẻ); đoạn gom món dùng giá rút gọn dạng `k`, món có ghi chú xếp lên trước (mỗi món cách nhau một dòng trống, ghi chú thụt vào dòng riêng), món không ghi chú dồn liền phía dưới, tiêu đề chỉ ghi số điện thoại trong ngoặc, và dòng tổng `số ly → tổng tiền nước` cũng theo dạng `k`. Cùng ngày, `index.html` được khôi phục cấu hình Firebase live, root dữ liệu thật và bỏ seed test.
 - **Thẻ quán trên máy nhỏ:** thông tin quán được hiện tối đa **3 dòng** để giờ mở cửa không bị cắt trên iPhone SE / 13 mini.
