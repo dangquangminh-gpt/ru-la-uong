@@ -851,6 +851,83 @@
       50% { opacity: 1; transform: translateY(2px) }
     }
 
+    /* Hoàn thành nhiệm vụ: dừng chạy, nhảy ăn mừng, pháo giấy + dấu tích */
+    .checkout-runner .runner-arm-front {
+      transform-box: fill-box;
+      transform-origin: 10% 90%;
+    }
+
+    .checkout-runner .runner-check,
+    .checkout-runner .runner-confetti {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .checkout-scroll-hint.is-done .runner-bob {
+      animation: runnerCelebrate .62s ease-in-out infinite alternate;
+    }
+
+    .checkout-scroll-hint.is-done .runner-leg-a,
+    .checkout-scroll-hint.is-done .runner-leg-b {
+      animation: none;
+      transform: rotate(0deg);
+    }
+
+    .checkout-scroll-hint.is-done .runner-arm-back {
+      animation: runnerArmUp .62s ease-in-out infinite alternate;
+    }
+
+    .checkout-scroll-hint.is-done .runner-arm-front {
+      animation: runnerTrayUp .62s ease-in-out infinite alternate;
+    }
+
+    .checkout-scroll-hint.is-done .runner-check {
+      opacity: 1;
+      animation: runnerCheckPop .62s ease-in-out infinite alternate;
+    }
+
+    .checkout-scroll-hint.is-done .runner-speed,
+    .checkout-scroll-hint.is-done .runner-chev {
+      display: none;
+    }
+
+    .checkout-scroll-hint.is-done .runner-ground {
+      animation: none;
+      stroke-dasharray: none;
+      opacity: .35;
+    }
+
+    .checkout-scroll-hint.is-done .runner-confetti {
+      opacity: 1;
+      animation: runnerConfetti .9s ease-in-out infinite alternate;
+    }
+
+    @keyframes runnerCelebrate {
+      from { transform: translateY(0) }
+      to { transform: translateY(-5px) }
+    }
+
+    @keyframes runnerArmUp {
+      from { transform: rotate(-118deg) }
+      to { transform: rotate(-138deg) }
+    }
+
+    @keyframes runnerTrayUp {
+      from { transform: rotate(-14deg) }
+      to { transform: rotate(-26deg) }
+    }
+
+    @keyframes runnerCheckPop {
+      from { transform: scale(.88) rotate(-5deg) }
+      to { transform: scale(1.12) rotate(5deg) }
+    }
+
+    @keyframes runnerConfetti {
+      from { transform: translateY(1.5px) rotate(-6deg); opacity: .55 }
+      to { transform: translateY(-2.5px) rotate(8deg); opacity: 1 }
+    }
+
     @media (prefers-reduced-motion:reduce) {
       .checkout-runner * {
         animation: none !important
@@ -5441,7 +5518,9 @@
               <g class="runner-arm-back">
                 <path d="M35 20 27 27" stroke="#e8a87c" stroke-width="4.5" stroke-linecap="round" fill="none" />
               </g>
-              <path d="M36 19l11-5" stroke="#e8a87c" stroke-width="4.5" stroke-linecap="round" fill="none" />
+              <g class="runner-arm-front">
+                <path d="M36 19l11-5" stroke="#e8a87c" stroke-width="4.5" stroke-linecap="round" fill="none" />
+              </g>
               <circle cx="38" cy="10" r="6.2" fill="#f2c29b" />
               <path d="M32 9q1-6 7-6 5 0 5.5 5-4-2.4-7-2.2Q34 6 32 9Z" fill="#243b35" />
               <circle cx="41.2" cy="10.2" r=".9" fill="#243b35" />
@@ -5457,6 +5536,17 @@
             </g>
             <path class="runner-chev" d="M64 36l5 5 5-5" fill="none" stroke="#0f766e" stroke-width="3"
               stroke-linecap="round" stroke-linejoin="round" />
+            <g class="runner-confetti">
+              <rect x="8" y="6" width="4" height="2.4" rx="1" fill="#ec4899" transform="rotate(-24 10 7)" />
+              <rect x="17" y="2" width="4" height="2.4" rx="1" fill="#f59e0b" transform="rotate(20 19 3)" />
+              <circle cx="5" cy="15" r="1.8" fill="#22c55e" />
+              <path d="M24 8l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.5-2.5 1.5.6-2.8-2.1-1.9 2.8-.3Z" fill="#f0b429" />
+            </g>
+            <g class="runner-check">
+              <circle cx="66" cy="14" r="8" fill="#16a34a" stroke="#fff" stroke-width="2" />
+              <path d="M62 14.5l2.8 2.8L70.5 11" fill="none" stroke="#fff" stroke-width="2.6"
+                stroke-linecap="round" stroke-linejoin="round" />
+            </g>
           </svg>
           <span id="checkoutHintText" style="text-align:center;line-height:1.35">Đã chốt đơn xong!<br>Cuộn xuống để tới quầy thanh toán ↓</span>
           <button type="button" class="checkout-hint-action" id="volunteerBtn" style="display:none">🙋 Xung phong lấy nước</button>
@@ -5506,6 +5596,15 @@
                 <li><span>Tổng số ly</span><strong class="nums" id="sumCups">0</strong></li>
                 <li><span>Tiền nước</span><strong class="nums" id="sumDrinks">0 đ</strong></li>
                 <li><span>Tổng phí ship</span><strong class="nums" id="sumShip">0 đ</strong></li>
+                <li id="sumSupportActionRow" style="display:none"><button type="button" class="btn btn-ghost btn-sm"
+                    id="supportBtn">🙋 Tiếp sức lấy nước</button><small
+                    style="color:var(--sc-ink-soft)">Chia đôi phí ship</small></li>
+                <li id="sumSupportMainRow" style="display:none"><span id="sumSupportMainLabel"></span><strong
+                    class="nums" id="sumSupportMainAmt"></strong></li>
+                <li id="sumSupportRow" style="display:none"><span id="sumSupportLabel"></span><span
+                    style="display:inline-flex;align-items:center;gap:8px"><strong class="nums"
+                      id="sumSupportAmt"></strong><button type="button" class="btn btn-ghost btn-sm"
+                      id="supportYieldBtn">Nhường lượt tiếp sức</button></span></li>
                 <li id="sumSponsorRow" style="display:none;color:#8a5a08"><span id="sumSponsorLabel"
                     style="color:#8a5a08">Tổng tiền thành viên bao</span><strong class="nums" id="sumSponsorAmt">0
                     đ</strong></li>
@@ -5794,7 +5893,6 @@
       </form>
     </div>
   </div>
-
 
   <div class="seat-sheet-backdrop" id="seatSheetBackdrop">
     <div class="seat-sheet" id="seatSheet" role="dialog" aria-modal="true" aria-labelledby="seatSheetTitle">
@@ -6357,6 +6455,7 @@
           paidBy: sh.paidBy || "",
           collector: sh.collector || "",
           collectorConfirmed: Boolean(sh.collectorConfirmed),
+          supportRunner: sh.supportRunner || "",
           chotPending: sh.chotPending || null
         };
         const encodedOrd = {};
@@ -6464,7 +6563,8 @@
               paidAt: prev.paidAt || "",
               paidBy: prev.paidBy || "",
               collector: prev.collector || "",
-              collectorConfirmed: Boolean(prev.collectorConfirmed)
+              collectorConfirmed: Boolean(prev.collectorConfirmed),
+              supportRunner: prev.supportRunner || ""
             });
           });
           if (Array.isArray(val.members)) S.members = val.members;
@@ -6490,6 +6590,7 @@
               sh.paidBy = m.paidBy || "";
               sh.collector = m.collector || "";
               sh.collectorConfirmed = Boolean(m.collectorConfirmed);
+              sh.supportRunner = m.supportRunner || "";
               sh.chotPending = m.chotPending || null;
             }
           });
@@ -7140,6 +7241,22 @@
       $("#sumDrinks").textContent = fm(t.drinks);
       $("#sumShip").textContent = fm(t.ship);
 
+      // Tiếp sức lấy nước: người giữ QR hợp lệ là người lấy nước chính, đồng đội tiếp sức chia đôi phí ship
+      const supportColMem = S.members.find(m => m.n === sh.collector);
+      const supportValid = Boolean(orderLocked && sh.collectorConfirmed && sh.collector && supportColMem && supportColMem.qr && t.ship > 0);
+      const supportName = (supportValid && sh.supportRunner && sh.supportRunner !== sh.collector &&
+        S.members.some(m => m.n === sh.supportRunner)) ? sh.supportRunner : "";
+      const fkShip = v => `${Number((Number(v) / 1000).toFixed(2))}k`;
+      $("#sumSupportActionRow").style.display = (supportValid && !supportName) ? "flex" : "none";
+      $("#sumSupportMainRow").style.display = supportName ? "flex" : "none";
+      $("#sumSupportRow").style.display = supportName ? "flex" : "none";
+      if (supportName) {
+        $("#sumSupportMainLabel").textContent = `Phí ship cho ${shortMemberName(sh.collector)}`;
+        $("#sumSupportMainAmt").textContent = fkShip(Math.ceil(t.ship / 2));
+        $("#sumSupportLabel").textContent = `Phí ship cho ${shortMemberName(supportName)}`;
+        $("#sumSupportAmt").textContent = fkShip(Math.floor(t.ship / 2));
+      }
+
       // Sponsor ("Tôi bao") breakdown inside Hóa đơn hôm nay
       if (todaySponsorName) {
         const sponsorPayFinal = Math.max(0, t.total - otherProxyTotalAll);
@@ -7650,7 +7767,7 @@
     };
 
     $("#resetOrderBtn").onclick = () => {
-      const sh = curShop(); sh.orders = {}; sh.chotAt = ""; sh.chotTs = 0; sh.collectorConfirmed = false; sh.chotPending = null;
+      const sh = curShop(); sh.orders = {}; sh.chotAt = ""; sh.chotTs = 0; sh.collectorConfirmed = false; sh.supportRunner = ""; sh.chotPending = null;
       if (S.sponsor && !S.sponsor.completed) S.sponsor = null;
       save(); render();
     };
@@ -7674,6 +7791,7 @@
       sh.chotBy = proposer;
       sh.chotTs = Date.now();
       sh.collectorConfirmed = false;
+      sh.supportRunner = "";
       sh.chotPending = null;
       if (S.sponsor && !S.sponsor.completed) {
         S.sponsor.completed = true;
@@ -7703,6 +7821,7 @@
     ];
     let volunteerPopupTimer = null;
     let volunteerPopupKey = "";
+    let volunteerMode = "runner";
 
     function runnerName(sh) {
       return (sh && sh.collectorConfirmed && sh.collector) ? sh.collector : "";
@@ -7732,6 +7851,8 @@
       const sh = curShop();
       const t = getTotals(sh);
       if (!sh.chotAt || runnerName(sh)) return;
+      volunteerMode = "runner";
+      $("#volunteerTitle").textContent = "🏃 Ai đi lấy nước cho anh em?";
       $("#volunteerDesc").innerHTML =
         `Đơn <strong>${t.cups} ly</strong> đã chốt xong.<br>` +
         `Toàn bộ phí ship <strong>${fm(t.ship)}</strong> sẽ thuộc về người xung phong nhanh nhất.<br>` +
@@ -7774,7 +7895,9 @@
       if (!textEl || !btn) return;
       if (!orderLocked) { btn.style.display = "none"; return; }
       const runner = runnerName(sh);
-      if (runner && document.querySelector("#volunteerModal.open")) closeVolunteerModal();
+      const hintEl = $("#checkoutScrollHint");
+      if (hintEl) hintEl.classList.toggle("is-done", Boolean(runner && sh.paidAt));
+      if (runner && volunteerMode === "runner" && document.querySelector("#volunteerModal.open")) closeVolunteerModal();
       if (runner && sh.paidAt) {
         textEl.innerHTML = `Đã chốt đơn xong!<br>Nước đã về rồi! Cảm ơn ${esc(shortMemberName(runner))} đã đi lấy cho anh em`;
         btn.style.display = "none";
@@ -7797,6 +7920,7 @@
       const t = getTotals(sh);
       sh.collector = name;
       sh.collectorConfirmed = true;
+      if (sh.supportRunner === name) sh.supportRunner = "";
       syncLatestLockSnapshot({
         collector: name,
         collectorQr: (S.members.find(m => m.n === name) || {}).qr || "",
@@ -7871,6 +7995,95 @@
       if (runnerName(sh)) yieldVolunteer();
       else openVolunteerModal();
     };
+
+    function supportRunnerName(sh) {
+      return (sh && sh.supportRunner && sh.supportRunner !== sh.collector) ? sh.supportRunner : "";
+    }
+
+    function openSupportModal() {
+      const sh = curShop();
+      const t = getTotals(sh);
+      const colMem = S.members.find(m => m.n === sh.collector);
+      if (!sh.chotAt || !sh.collectorConfirmed || !colMem || !colMem.qr || supportRunnerName(sh)) return;
+      volunteerMode = "support";
+      $("#volunteerTitle").textContent = `🙋 Ai tiếp sức lấy nước cùng ${shortMemberName(sh.collector)}?`;
+      $("#volunteerDesc").innerHTML =
+        `${shortMemberName(sh.collector)} là người lấy nước chính và giữ mã QR nhận tiền.<br>` +
+        `Đồng đội tiếp sức đi cùng sẽ chia đôi phí ship <strong>${fm(t.ship)}</strong>.<br>` +
+        `Chọn tên của bạn để tiếp sức:`;
+      const chipWrap = $("#volunteerChips");
+      chipWrap.innerHTML = volunteerCandidates(sh).filter(m => m.n !== sh.collector).map(m =>
+        `<button type="button" class="actor-chip" data-support-val="${esc(m.n)}">${esc(shortMemberName(m.n))}</button>`
+      ).join("");
+      chipWrap.querySelectorAll("[data-support-val]").forEach(btn => {
+        btn.onclick = () => claimSupport(btn.dataset.supportVal);
+      });
+      $("#volunteerModal").classList.add("open");
+    }
+
+    function applySupportWin(sh, name) {
+      const t = getTotals(sh);
+      sh.supportRunner = name;
+      syncLatestLockSnapshot({ supportRunner: name }, sh);
+      closeVolunteerModal();
+      save(); render(); burstConfetti();
+      showModal("🎉 Tiếp sức thành công!", `${shortMemberName(name)} đi lấy nước cùng ${shortMemberName(sh.collector)}. Phí ship ${fm(t.ship)} được chia đôi cho hai anh em.`);
+    }
+
+    function claimSupport(name) {
+      const sh = curShop();
+      if (!sh.chotAt || !name || name === sh.collector) return;
+      const current = supportRunnerName(sh);
+      if (current) {
+        closeVolunteerModal();
+        showModal("Chậm một nhịp!", `${shortMemberName(current)} đã tiếp sức lấy nước cùng ${shortMemberName(sh.collector)} rồi.`);
+        return;
+      }
+      if (fbActive && fbDb && fbIsConnected) {
+        const ref = fbDb.ref(`${FB_ROOT}/today/shopMeta/${sh.id}`);
+        ref.transaction(meta => {
+          if (!meta || !meta.chotAt || !meta.collectorConfirmed) return meta;
+          if (meta.supportRunner && meta.supportRunner !== meta.collector) return;
+          return Object.assign({}, meta, { supportRunner: name });
+        }, (err, committed, snap) => {
+          if (!err && committed) { applySupportWin(curShop(), name); return; }
+          const meta = snap ? snap.val() : null;
+          if (meta && meta.supportRunner && meta.supportRunner !== meta.collector) {
+            closeVolunteerModal();
+            showModal("Chậm một nhịp!", `${shortMemberName(meta.supportRunner)} đã tiếp sức lấy nước cùng ${shortMemberName(meta.collector)} rồi.`);
+            return;
+          }
+          applySupportWin(curShop(), name);
+        });
+        return;
+      }
+      applySupportWin(sh, name);
+    }
+
+    function yieldSupport() {
+      const sh = curShop();
+      const current = supportRunnerName(sh);
+      if (!current) return;
+      const applyYield = () => {
+        const cur = curShop();
+        if (supportRunnerName(cur) !== current) { render(); return; }
+        cur.supportRunner = "";
+        syncLatestLockSnapshot({ supportRunner: "" }, cur);
+        save(); render();
+      };
+      if (fbActive && fbDb && fbIsConnected) {
+        const ref = fbDb.ref(`${FB_ROOT}/today/shopMeta/${sh.id}`);
+        ref.transaction(meta => {
+          if (!meta || meta.supportRunner !== current) return meta;
+          return Object.assign({}, meta, { supportRunner: "" });
+        }, () => applyYield());
+        return;
+      }
+      applyYield();
+    }
+
+    $("#supportBtn").onclick = openSupportModal;
+    $("#supportYieldBtn").onclick = yieldSupport;
     $("#volunteerLaterBtn").onclick = closeVolunteerModal;
     $("#volunteerModal").onclick = e => { if (e.target.id === "volunteerModal") closeVolunteerModal(); };
 
@@ -7927,6 +8140,7 @@
       askActor("Chọn thành viên nhận tiền", `Chọn người nhận tiền để hiển thị mã QR ngay trong Hóa đơn hôm nay.`, actor => {
         sh.collector = actor;
         sh.collectorConfirmed = true;
+        if (sh.supportRunner === actor) sh.supportRunner = "";
         const colMem = S.members.find(m => m.n === sh.collector);
         syncLatestLockSnapshot({
           collector: sh.collector,
@@ -7946,7 +8160,7 @@
 
     $("#reopenBtn").onclick = () => {
       const sh = curShop();
-      sh.chotAt = ""; sh.chotBy = ""; sh.chotTs = 0; sh.paidAt = ""; sh.paidBy = ""; sh.collectorConfirmed = false; sh.chotPending = null;
+      sh.chotAt = ""; sh.chotBy = ""; sh.chotTs = 0; sh.paidAt = ""; sh.paidBy = ""; sh.collectorConfirmed = false; sh.supportRunner = ""; sh.chotPending = null;
       if (S.sponsor && S.sponsor.completedDate === vnYmd()) S.sponsor = null;
       save(); render();
       $("#order-section").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
@@ -8112,6 +8326,7 @@
         s.chotAt = ""; s.chotBy = "";
         s.paidAt = ""; s.paidBy = "";
         s.collectorConfirmed = false;
+        s.supportRunner = "";
         s.chotPending = null;
       });
       st.shopLocked = false;
@@ -8205,7 +8420,7 @@
               }
             });
           }
-          S.shops.forEach(s => { s.orders = {}; s.chotAt = ""; s.chotBy = ""; s.paidAt = ""; s.paidBy = ""; s.collectorConfirmed = false; s.chotPending = null; s.priceUpdates = null; s.shipUpdate = null; });
+          S.shops.forEach(s => { s.orders = {}; s.chotAt = ""; s.chotBy = ""; s.paidAt = ""; s.paidBy = ""; s.collectorConfirmed = false; s.supportRunner = ""; s.chotPending = null; s.priceUpdates = null; s.shipUpdate = null; });
           S.shopLocked = false; S.shopLockedBy = ""; S.shopLockedAt = "";
           if (S.sponsor && !S.sponsor.completed) S.sponsor = null;
           // Apply any queued price/ship updates saved while previous day's shop was locked
@@ -8349,6 +8564,7 @@
         collector: sh.collector || "",
         collectorQr: (S.members.find(m => m.n === sh.collector) || {}).qr || "",
         collectorConfirmed: Boolean(sh.collectorConfirmed),
+        supportRunner: sh.supportRunner || "",
         people: t.people,
         cups: t.cups,
         drinks: t.drinks,
@@ -9649,7 +9865,6 @@ setV5Mode(window.innerWidth <= 768 ? "mobile" : "web");
     };
     const openEnjoyBtn = $("#openEnjoyBtn");
     if (openEnjoyBtn) openEnjoyBtn.onclick = () => { unlockEnjoyAudio(); openEnjoyLounge(curShop()); };
-
 
     // ===== v6: AUTOMATIC VIETNAMESE HOLIDAY THEME ENGINE (UTC+7, 14 days before) =====
     const HOLIDAY_LUNAR_TABLE = {
