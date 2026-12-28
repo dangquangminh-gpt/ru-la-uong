@@ -8159,8 +8159,8 @@
           }
           const dNote = it.isProxy ? (it.drinkNote || "") : (it.note || "");
           if (dNote) {
-            if (!drinkNotes[it.drink]) drinkNotes[it.drink] = [];
-            drinkNotes[it.drink].push(`${q} ly: ${dNote}`);
+            if (!drinkNotes[it.drink]) drinkNotes[it.drink] = {};
+            drinkNotes[it.drink][dNote] = (drinkNotes[it.drink][dNote] || 0) + q;
           }
           if (!it.isProxy) {
             idx++;
@@ -8206,8 +8206,9 @@
         let sumCups = 0;
         let sumDrinks = 0;
         // Món có ghi chú lên trước (mỗi món cách nhau 1 dòng trống), món không ghi chú dồn liền phía dưới
-        const withNotes = tallyKeys.filter(name => drinkNotes[name] && drinkNotes[name].length);
-        const withoutNotes = tallyKeys.filter(name => !(drinkNotes[name] && drinkNotes[name].length));
+        const hasNotes = name => drinkNotes[name] && Object.keys(drinkNotes[name]).length;
+        const withNotes = tallyKeys.filter(hasNotes);
+        const withoutNotes = tallyKeys.filter(name => !hasNotes(name));
         const orderedKeys = [...withNotes, ...withoutNotes];
         orderedKeys.forEach((name, idx) => {
           if (idx > 0 && idx <= withNotes.length) lines.push("");
@@ -8219,9 +8220,14 @@
           const priceSuffix = unitP > 0 ? ` (${fk(unitP)})` : "";
           const subSuffix = unitP > 0 ? ` → ${fk(lineP)}` : "";
           lines.push(`• ${name}${priceSuffix} × ${qty}${subSuffix}`);
-          const noteList = drinkNotes[name];
-          if (noteList && noteList.length) {
-            lines.push(`    o ghi chú: ${noteList.join("; ")}`);
+          const noteEntries = drinkNotes[name] ? Object.entries(drinkNotes[name]) : [];
+          if (noteEntries.length) {
+            const notedCups = noteEntries.reduce((sum, [, cups]) => sum + cups, 0);
+            // Ghi chú áp cho toàn bộ số ly của món thì ghi thẳng, chỉ một phần mới ghi "N ly:"
+            const noteText = (noteEntries.length === 1 && notedCups >= qty)
+              ? noteEntries[0][0]
+              : noteEntries.map(([note, cups]) => `${cups} ly: ${note}`).join("; ");
+            lines.push(`    o ghi chú: ${noteText}`);
           }
         });
         const finalDrinks = (typeof snap.drinks === "number" && snap.drinks >= 0) ? snap.drinks : sumDrinks;
