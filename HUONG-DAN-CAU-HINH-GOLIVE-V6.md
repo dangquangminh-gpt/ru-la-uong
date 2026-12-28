@@ -75,7 +75,7 @@
 2. Đồng bộ sang 7 bản preview `html/Ru_la_uong_v6_<theme>.html` (đổi `HOLIDAY_THEME_KEY` và default `"auto"` → `"<theme>"`).
 3. Đồng bộ sang `index.html`, **chuyển toàn bộ đường dẫn `../assets/` → `./assets/` và `../audio/` → `./audio/`**, đồng thời giữ nguyên cấu hình Firebase live, `FB_ROOT` thật, khóa `localStorage` live và trạng thái không seed test của `index.html`. Tuyệt đối không chép nguyên master đè lên bản live.
 4. Kiểm tra diff đủ 9 file HTML v6 (phần chung phải giống nhau; phần riêng chỉ gồm đường dẫn assets/audio, chủ đề mặc định, cấu hình/root/khóa/seed), CSS braces, JS syntax (`new vm.Script(...)`) và **100% đường dẫn `./assets/` tồn tại trên đĩa**.
-5. **Kiểm tra rule chốt đơn:** đơn đúng 3 thành viên đặt phải chốt ngay không hộp thoại; đơn 4 thành viên đặt phải hiện thẻ chờ `0/1`, hộp thoại **Xác nhận đi đơn** không có chip chọn thành viên, bấm Xác nhận mới qua quầy thanh toán; hủy yêu cầu chốt phải mở lại được đơn.
+5. **Kiểm tra rule chốt đơn:** đơn đúng 3 thành viên đặt phải chốt ngay không hộp thoại; đơn 4 thành viên đặt phải hiện thẻ chờ `0/1`, bấm nút **✓ Xác nhận đi đơn** là qua quầy thanh toán luôn, không hộp thoại xác nhận lại, không chọn thành viên; hủy yêu cầu chốt phải mở lại được đơn.
 6. **An toàn Git:** trước khi push luôn hiển thị rõ **Role / Account / Repo** (`DEV` / `dangquangminh-gpt` / `dangquangminh-gpt/ru-la-uong`), không commit file backup tạm (`cafe-counter-bg.OLD.jpg`, `dds.jpg`, `html/Ru_la_uong_v5_BC.html`). Chỉ commit/push khi Minh đồng ý rõ ràng.
 
 ---

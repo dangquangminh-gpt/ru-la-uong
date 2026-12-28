@@ -7535,11 +7535,7 @@
     $("#chotVoteBtn").onclick = () => {
       const sh = curShop();
       if (!hasChotPending(sh) || sh.chotAt) return;
-      const t = getTotals(sh);
-      askConfirm("Xác nhận đi đơn", `Chốt đơn <strong>"${esc(sh.name)}"</strong> (<strong>${t.cups} ly · ${fm(t.total)}</strong>) và qua quầy thanh toán?`, () => {
-        if (!hasChotPending(sh) || sh.chotAt) return;
-        finalizeOrderLock(sh, "");
-      }, true);
+      finalizeOrderLock(sh, "");
     };
 
     $("#chotCancelPendingBtn").onclick = () => {

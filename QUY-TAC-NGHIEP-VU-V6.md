@@ -48,7 +48,7 @@
 - **Mobile (`<= 768px` hoặc chế độ `Mobile`):** giao diện **B+C (Trà quán 2 cột)**, chạm thẻ mở **Bottom Sheet** với drink chips, stepper `− / +`, ghi chú & `+ Thêm ly hộ`.
 - **Đồng thuận chốt đơn theo số thành viên đặt (`getChotConfirmNeed`, đổi 2026-12-28):** số thành viên đặt là số thành viên có món chính hoặc món đặt hộ, không phải tổng số ly.
   - **`≤ 3` thành viên đặt:** bấm **Chốt đơn** là chốt và qua quầy thanh toán luôn, không hộp thoại, không chọn thành viên.
-  - **`> 3` thành viên đặt:** bấm **Chốt đơn** tạo trạng thái chờ xác nhận đồng bộ Firebase (`chotPending`, đơn tạm đóng băng, thẻ tiến trình `0/1`); chỉ cần **1 thành viên bất kỳ** bấm **Xác nhận đi đơn** là chốt và qua quầy thanh toán. Có nút **Hủy yêu cầu chốt** để mở lại đơn.
+  - **`> 3` thành viên đặt:** bấm **Chốt đơn** tạo trạng thái chờ xác nhận đồng bộ Firebase (`chotPending`, đơn tạm đóng băng, thẻ tiến trình `0/1`); chỉ cần **1 thành viên bất kỳ** bấm nút **✓ Xác nhận đi đơn** là chốt và qua quầy thanh toán luôn, không hộp thoại xác nhận lại, không chọn thành viên. Có nút **Hủy yêu cầu chốt** để mở lại đơn.
   - Không ghi tên người đề xuất/người xác nhận chốt: `chotBy` để trống, log ghi **Ẩn danh**, hóa đơn/Share chỉ hiện giờ chốt.
 - **Hộp thoại xác nhận đi đơn (`askConfirm` dùng chung `#actorModal`):** chỉ hiện nội dung đơn và 2 nút **Hủy / Xác nhận**, ẩn lưới chip chọn thành viên. Lưới **chip chọn nhanh 1 chạm `#actorChips`** vẫn dùng cho các thao tác cần ghi danh khác (nhận nước, chọn người nhận tiền…).
 - **Tổng số ly & tạm tính (`#orderMiniSummary`):** hiển thị tách rõ **`(A chính + B hộ)`** khi có ly đặt hộ.
