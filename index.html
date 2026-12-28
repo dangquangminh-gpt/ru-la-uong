@@ -848,29 +848,74 @@
       z-index: 1;
     }
 
-    .status-splash .checkout-runner {
-      width: 150px;
-      height: 112px;
+    .status-run-stage {
+      position: relative;
+      width: 170px;
+      height: 96px;
       margin: 0 auto;
     }
 
-    .status-splash .runner-dust circle {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: runnerDust .7s ease-out infinite;
+    .status-run-stage .status-splash-icon {
+      position: absolute;
+      left: 14px;
+      top: 0;
     }
 
-    .status-splash .runner-dust circle:nth-child(2) { animation-delay: .18s; }
-    .status-splash .runner-dust circle:nth-child(3) { animation-delay: .36s; }
-    .status-splash .runner-dust circle:nth-child(4) { animation-delay: .5s; }
+    .status-run-lines {
+      position: absolute;
+      right: 6px;
+      top: 24px;
+      width: 52px;
+      display: none;
+    }
 
-    @keyframes runnerDust {
-      0% { opacity: .75; transform: translate(0, 0) scale(.55); }
-      100% { opacity: 0; transform: translate(9px, -4px) scale(1.5); }
+    .status-run-stage.is-running .status-run-lines { display: block; }
+
+    .status-run-lines i {
+      display: block;
+      height: 3px;
+      border-radius: 99px;
+      background: #a7e8d5;
+      margin: 10px 0;
+      animation: statusRunSpeed .45s ease-in-out infinite alternate;
+    }
+
+    .status-run-lines i:nth-child(1) { width: 42px; }
+    .status-run-lines i:nth-child(2) { width: 52px; animation-delay: .12s; }
+    .status-run-lines i:nth-child(3) { width: 36px; animation-delay: .24s; }
+
+    @keyframes statusRunSpeed {
+      from { opacity: .35; transform: translateX(-4px); }
+      to { opacity: .95; transform: translateX(5px); }
+    }
+
+    .status-run-dust {
+      position: absolute;
+      right: 52px;
+      bottom: 6px;
+      display: none;
+    }
+
+    .status-run-stage.is-running .status-run-dust { display: block; }
+
+    .status-run-dust i {
+      position: absolute;
+      border-radius: 50%;
+      background: #d8efe6;
+      animation: statusRunDust .7s ease-out infinite;
+    }
+
+    .status-run-dust i:nth-child(1) { width: 12px; height: 12px; right: 12px; bottom: 2px; }
+    .status-run-dust i:nth-child(2) { width: 9px; height: 9px; right: 0; bottom: 0; animation-delay: .2s; }
+    .status-run-dust i:nth-child(3) { width: 7px; height: 7px; right: 24px; bottom: 0; animation-delay: .4s; }
+
+    @keyframes statusRunDust {
+      0% { opacity: .7; transform: translate(0, 0) scale(.55); }
+      100% { opacity: 0; transform: translate(22px, -8px) scale(1.4); }
     }
 
     @media (prefers-reduced-motion:reduce) {
-      .status-splash .runner-dust circle { animation: none; }
+      .status-run-lines i, .status-run-dust i { animation: none; }
     }
 
     .status-splash-card {
@@ -6075,61 +6120,11 @@
   </div>
   <div class="status-splash" id="statusSplash" role="dialog" aria-modal="true" aria-labelledby="statusSplashTitle">
     <div class="status-splash-card">
-      <div id="statusSplashIcon"><span class="status-splash-icon" id="statusSplashEmoji" style="display:none"></span><svg class="checkout-runner" viewBox="0 0 76 54" aria-hidden="true" focusable="false">
-            <g class="runner-speed" stroke="#a7e8d5" stroke-width="2.2" stroke-linecap="round" opacity=".85">
-              <path d="M58 15h13M55 22h16M59 29h11" fill="none" />
-            </g>
-            <g class="runner-dust" fill="#d8efe6">
-              <circle cx="62" cy="47" r="3.2" opacity=".7" />
-              <circle cx="68" cy="49" r="2.4" opacity=".6" />
-              <circle cx="58" cy="50" r="2" opacity=".55" />
-              <circle cx="72" cy="46" r="1.7" opacity=".5" />
-            </g>
-            <line class="runner-ground" x1="16" y1="50" x2="64" y2="50" stroke="#0f766e" stroke-width="2.4"
-              stroke-linecap="round" stroke-dasharray="6 6" opacity=".45" />
-            <g class="runner-bob">
-              <g class="runner-leg-b" fill="none" stroke="#243b35" stroke-width="5" stroke-linecap="round"
-                stroke-linejoin="round">
-                <path d="M32 29 25 36l4 9" />
-              </g>
-              <g class="runner-leg-a" fill="none" stroke="#243b35" stroke-width="5" stroke-linecap="round"
-                stroke-linejoin="round">
-                <path d="M32 29l7 8-2 9" />
-              </g>
-              <path d="M37 16 32 29" stroke="#0f766e" stroke-width="8" stroke-linecap="round" fill="none" />
-              <g class="runner-arm-back">
-                <path d="M35 20 27 27" stroke="#e8a87c" stroke-width="4.5" stroke-linecap="round" fill="none" />
-              </g>
-              <g class="runner-arm-front">
-                <path d="M36 19l11-5" stroke="#e8a87c" stroke-width="4.5" stroke-linecap="round" fill="none" />
-              </g>
-              <circle cx="38" cy="10" r="6.2" fill="#f2c29b" />
-              <path d="M32 9q1-6 7-6 5 0 5.5 5-4-2.4-7-2.2Q34 6 32 9Z" fill="#243b35" />
-              <circle cx="41.2" cy="10.2" r=".9" fill="#243b35" />
-              <path d="M40.5 13q1.8 1.4 3.4.2" stroke="#243b35" stroke-width="1.1" stroke-linecap="round" fill="none" />
-              <g class="runner-tray">
-                <path d="M44 4h5l-.8 7h-3.4Z" fill="#f59e0b" />
-                <path d="M51 2.5h5l-.8 8.5h-3.4Z" fill="#ec4899" />
-                <path d="M58 4h5l-.8 7h-3.4Z" fill="#22c55e" />
-                <path d="M47.5 4 49 .5M54.5 2.5 56 0M61.5 4 63 .5" stroke="#11542c" stroke-width="1.3"
-                  stroke-linecap="round" fill="none" />
-                <ellipse cx="53.5" cy="12.5" rx="12" ry="2.6" fill="#11542c" />
-              </g>
-            </g>
-            <path class="runner-chev" d="M64 36l5 5 5-5" fill="none" stroke="#0f766e" stroke-width="3"
-              stroke-linecap="round" stroke-linejoin="round" />
-            <g class="runner-confetti">
-              <rect x="8" y="6" width="4" height="2.4" rx="1" fill="#ec4899" transform="rotate(-24 10 7)" />
-              <rect x="17" y="2" width="4" height="2.4" rx="1" fill="#f59e0b" transform="rotate(20 19 3)" />
-              <circle cx="5" cy="15" r="1.8" fill="#22c55e" />
-              <path d="M24 8l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.5-2.5 1.5.6-2.8-2.1-1.9 2.8-.3Z" fill="#f0b429" />
-            </g>
-            <g class="runner-check">
-              <circle cx="66" cy="14" r="8" fill="#16a34a" stroke="#fff" stroke-width="2" />
-              <path d="M62 14.5l2.8 2.8L70.5 11" fill="none" stroke="#fff" stroke-width="2.6"
-                stroke-linecap="round" stroke-linejoin="round" />
-            </g>
-          </svg></div>
+      <div class="status-run-stage" id="statusSplashIcon">
+        <span class="status-splash-icon" id="statusSplashEmoji">🏃</span>
+        <span class="status-run-lines" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="status-run-dust" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
       <h3 id="statusSplashTitle">Đơn nước hôm nay</h3>
       <p id="statusSplashText"></p>
     </div>
@@ -8239,8 +8234,14 @@
       if (!ov || ov.classList.contains("open")) return;
       if (document.querySelector(".modal.open, .enjoy-overlay.open")) return;
       const sh = curShop();
-      const t = getTotals(sh);
-      if (!t.people && !sh.chotAt) return;
+      if (!sh.chotAt) return;
+      if (sh.paidAt && runnerName(sh)) {
+        const splashSig = [S.orderDate || "", sh.id, sh.chotTs || sh.chotAt || "", sh.paidAt, runnerName(sh)].join("|");
+        try {
+          if (localStorage.getItem(KEY + "_splash_paid_once_v1") === splashSig) return;
+          localStorage.setItem(KEY + "_splash_paid_once_v1", splashSig);
+        } catch (e) { }
+      }
       const runner = runnerName(sh);
       let icon = "🥤", title = "", text = "";
       if (sh.paidAt && runner) {
@@ -8248,7 +8249,7 @@
         title = "Nước đã về rồi!";
         text = `Cảm ơn ${shortMemberName(runner)} đã đi lấy cho anh em. Nhận đủ nước lúc ${sh.paidAt}.`;
       } else if (runner) {
-        icon = "";
+        icon = "🏃";
         const mins = sh.chotTs ? Math.max(0, Math.round((Date.now() - sh.chotTs) / 60000)) : 0;
       const waitingLines = [
         `Đã ${mins} phút rồi, ${shortMemberName(runner)} chắc đang cân khay thật khéo để không đổ giọt nào.`,
@@ -8266,22 +8267,25 @@
         title = `${shortMemberName(runner)} đang đi lấy nước`;
         text = waitingLine;
       } else if (sh.chotAt) {
-        icon = "🙋";
+        icon = "🙋‍♂️";
         title = "Đã chốt đơn, chưa ai đi lấy";
-        text = "Đơn đã chốt xong nhưng chưa có người xung phong bưng nước. Ai nhanh nhất là người đó!";
-      } else if (hasChotPending(sh)) {
-        icon = "⏳";
-        title = "Đang chờ xác nhận chốt đơn";
-        text = "Chỉ cần 1 thành viên bất kỳ bấm xác nhận là đơn qua quầy thanh toán.";
-      } else {
-        icon = "🥤";
-        title = "Đang gom đơn nước";
-        text = `Hiện có ${t.people} người đặt, ${t.cups} ly. Chưa chốt đơn, anh em cứ thong thả chọn món.`;
+        const shipText = fm(getTotals(sh).ship);
+        const volunteerLines = [
+          `Ai xung phong đi lấy nước, phí ship ${shipText} sẽ thuộc về người đó. Nhanh tay lên anh em ơi!`,
+          `Khay nước đang chờ người hùng, phí ship ${shipText} đang chờ chủ nhân. Ai nhận nhiệm vụ nào?`,
+          `Chỉ cần một bước chân xung phong, phí ship ${shipText} là của bạn. Anh em đâu rồi?`,
+          `Nước đã chốt, người bưng chưa có, phí ship ${shipText} chưa có chủ. Cơ hội vàng đây!`,
+          `Ai đi lấy nước cho anh em, phí ship ${shipText} thuộc về người nhanh nhất. Xung phong ngay nhé!`,
+          `Một chuyến đi, một khay nước, phí ship ${shipText} về tay người hùng. Ai lên tiếng trước nào?`,
+          `Anh em khát nước, khay đang chờ, phí ship ${shipText} đang gọi tên người xung phong.`,
+          `Đừng để phí ship ${shipText} bơ vơ, xung phong đi lấy nước là có chủ ngay.`,
+          `Người nhanh nhất nhận nhiệm vụ, phí ship ${shipText} thuộc về người đó. Chuẩn bị bấm nào anh em!`,
+          `Việc nhẹ, khay nước vui, phí ship ${shipText} là phần thưởng. Ai xung phong đây?`
+        ];
+        text = volunteerLines[Math.floor(Math.random() * volunteerLines.length)];
       }
-      const emojiEl = $("#statusSplashEmoji");
-      const runnerSvg = $("#statusSplashIcon .checkout-runner");
-      if (icon) { emojiEl.textContent = icon; emojiEl.style.display = "block"; if (runnerSvg) runnerSvg.style.display = "none"; }
-      else { emojiEl.style.display = "none"; if (runnerSvg) runnerSvg.style.display = "block"; }
+      $("#statusSplashEmoji").textContent = icon;
+      $("#statusSplashIcon").classList.toggle("is-running", icon === "🏃");
       $("#statusSplashTitle").textContent = title;
       $("#statusSplashText").textContent = text;
       ov.classList.add("open");
@@ -8425,6 +8429,10 @@
     $("#confirmReceivedBtn").onclick = () => {
       const sh = curShop();
       if (!sh.chotAt || sh.paidAt) return;
+      const notOrdering = S.members.filter(m => {
+        const o = sh.orders[m.n];
+        return !(o && (o.m || (o.proxies && o.proxies.length)));
+      }).map(m => m.n);
       askActor("Xác nhận đã nhận đủ nước", `Xác nhận cả nhà đã nhận đủ nước "${sh.name}" và đóng dấu "Đã thanh toán".`, actor => {
         sh.paidAt = vnNow().hm;
         sh.paidBy = actor;
@@ -8441,7 +8449,7 @@
           unlockEnjoyAudio();
           scheduleEnjoyAutoOpen(sh);
         }
-      });
+      }, notOrdering);
     };
 
     $("#chooseCollectorBtn").onclick = () => {
@@ -9179,7 +9187,7 @@
         copyShopBtn.style.display = text.includes("📋 Gom món gọi quán") ? "inline-flex" : "none";
       }
       $("#shareModal").classList.add("open");
-      if (ta) setTimeout(() => { ta.focus(); ta.select(); }, 40);
+      if (ta) setTimeout(() => { ta.scrollTop = 0; ta.scrollLeft = 0; try { ta.setSelectionRange(0, 0); } catch (e) { } }, 40);
     }
     $("#shareCloseBtn").onclick = () => $("#shareModal").classList.remove("open");
     $("#shareModal").onclick = e => { if (e.target.id === "shareModal") $("#shareModal").classList.remove("open"); };
