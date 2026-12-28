@@ -9108,9 +9108,9 @@
       if (tallyKeys.length) {
         const fk = v => `${Number((Number(v) / 1000).toFixed(2))}k`;
         lines.push("");
+        lines.push("=======================");
         const phoneTag = (shopObj && shopObj.phone) ? ` (${shopObj.phone})` : "";
         lines.push(`📋 Gom món gọi quán${phoneTag}:`);
-        lines.push("");
         let sumCups = 0;
         let sumDrinks = 0;
         // Món có ghi chú lên trước (mỗi món cách nhau 1 dòng trống), món không ghi chú dồn liền phía dưới
