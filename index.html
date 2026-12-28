@@ -2570,7 +2570,7 @@
       background: #c0392b
     }
 
-    /* Consensus 3-member order-lock progress card */
+    /* Consensus 1-confirmation order-lock progress card */
     .chot-progress-card {
       display: none;
       margin-top: 16px;
@@ -5281,11 +5281,11 @@
         <div class="chot-prog-head">
           <div>
             <strong id="chotProgTitle">⏳ Đang chờ xác nhận đi đơn</strong>
-            <small id="chotProgSub">Cần thêm 3 thành viên khác xác nhận để đơn được chốt thật sự.</small>
+            <small id="chotProgSub">Chỉ cần 1 thành viên bất kỳ bấm xác nhận để qua quầy thanh toán.</small>
           </div>
-          <span class="chot-prog-count nums" id="chotProgCount">0 / 3</span>
+          <span class="chot-prog-count nums" id="chotProgCount">0 / 1</span>
         </div>
-        <div class="chot-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"
+        <div class="chot-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"
           id="chotBarTrack">
           <div class="chot-bar-fill" id="chotBarFill"></div>
         </div>
@@ -6619,7 +6619,7 @@
     function render() {
       const sh = curShop();
       const orderLocked = Boolean(sh.chotAt);
-      const chotPending = (!orderLocked && sh.chotPending && sh.chotPending.by) ? sh.chotPending : null;
+      const chotPending = (!orderLocked && hasChotPending(sh)) ? sh.chotPending : null;
       const orderFrozen = orderLocked || Boolean(chotPending);
       const t = getTotals(sh);
 
@@ -6924,7 +6924,7 @@
       $("#mainChotBtn").disabled = t.cups === 0;
       $("#reopenBtn").style.display = orderLocked ? "inline-flex" : "none";
 
-      // Consensus 3-member confirmation progress bar
+      // Consensus 1-confirmation progress bar
       const chotCard = $("#chotProgressCard");
       if (chotCard) {
         chotCard.classList.toggle("show", Boolean(chotPending));
@@ -6933,21 +6933,15 @@
           const confirms = Array.isArray(chotPending.confirms) ? chotPending.confirms : [];
           const done = Math.min(NEED, confirms.length);
           const pct = Math.round((done / NEED) * 100);
-          const remain = Math.max(0, NEED - done);
           $("#chotProgTitle").textContent = `⏳ Đang chờ xác nhận đi đơn (${done}/${NEED})`;
-          $("#chotProgSub").textContent = `${chotPending.by} đã đề xuất chốt đơn lúc ${chotPending.at || "-"}. Cần thêm ${remain} thành viên khác xác nhận để chốt thật sự.`;
+          $("#chotProgSub").textContent = `Đơn đã đề xuất chốt lúc ${chotPending.at || "-"}. Chỉ cần 1 thành viên bất kỳ bấm xác nhận để qua quầy thanh toán.`;
           $("#chotProgCount").textContent = `${done} / ${NEED}`;
           $("#chotBarFill").style.width = `${pct}%`;
+          $("#chotBarTrack").setAttribute("aria-valuemax", String(NEED));
           $("#chotBarTrack").setAttribute("aria-valuenow", String(done));
-          const chips = [`<span class="chot-chip is-proposer">📝 ${esc(chotPending.by)} (đề xuất)</span>`];
-          for (let k = 0; k < NEED; k++) {
-            if (confirms[k]) {
-              chips.push(`<span class="chot-chip is-done">✓ ${esc(confirms[k])}</span>`);
-            } else {
-              chips.push(`<span class="chot-chip">${k + 1}. Chờ xác nhận…</span>`);
-            }
-          }
-          $("#chotProgChips").innerHTML = chips.join("");
+          $("#chotProgChips").innerHTML = done
+            ? `<span class="chot-chip is-done">✓ Đã có xác nhận</span>`
+            : `<span class="chot-chip">Chờ 1 xác nhận…</span>`;
         }
       }
 
@@ -7501,9 +7495,11 @@
     });
     function getChotConfirmNeed(sh) {
       const t = getTotals(sh);
-      if (t.people <= 2) return 0;
-      if (t.people <= 4) return 2;
-      return 3;
+      return t.people <= 3 ? 0 : 1;
+    }
+
+    function hasChotPending(sh) {
+      return Boolean(sh && sh.chotPending && (sh.chotPending.at || sh.chotPending.by));
     }
 
     function finalizeOrderLock(sh, proposer) {
@@ -7530,38 +7526,21 @@
       if (!sh.collector) return showModal("Chưa chọn người nhận tiền", "Vui lòng chọn người nhận tiền.");
       const need = getChotConfirmNeed(sh);
       if (need === 0) {
-        askActor("Xác nhận chốt đơn", `Chốt ngay đơn <strong>"${esc(sh.name)}"</strong> (<strong>${t.cups} ly · ${fm(t.total)}</strong>).`, actor => {
-          finalizeOrderLock(sh, actor);
-        }, null, true);
+        finalizeOrderLock(sh, "");
         return;
       }
-      askActor("Xác nhận chốt đơn", `Ghi nhận thành viên đề xuất chốt đơn <strong>"${esc(sh.name)}"</strong> (<strong>${t.cups} ly · ${fm(t.total)}</strong>). Cần thêm <strong>${need} thành viên khác</strong> xác nhận đi đơn.`, actor => {
-        sh.chotPending = { by: actor, at: vnNow().hm, confirms: [] };
-        save(); render();
-      }, null, true);
+      sh.chotPending = { by: "", at: vnNow().hm, confirms: [] };
+      save(); render();
     };
 
     $("#chotVoteBtn").onclick = () => {
       const sh = curShop();
-      if (!sh.chotPending || sh.chotAt) return;
-      const blocked = [sh.chotPending.by].concat(sh.chotPending.confirms || []);
-      const eligible = S.members.filter(m => !blocked.includes(m.n));
-      if (!eligible.length) {
-        return showModal("Không còn thành viên để xác nhận", "Nhóm cần thêm thành viên khác để đủ 3 lượt xác nhận.");
-      }
-      const need = getChotConfirmNeed(sh);
-      const remain = Math.max(0, need - (sh.chotPending.confirms || []).length);
-      askActor("Xác nhận đi đơn", `Chọn tên bạn để xác nhận đồng ý chốt đơn "${sh.name}" (còn thiếu ${remain} lượt).`, actor => {
-        if (!sh.chotPending) return;
-        if (!Array.isArray(sh.chotPending.confirms)) sh.chotPending.confirms = [];
-        if (actor === sh.chotPending.by || sh.chotPending.confirms.includes(actor)) return;
-        sh.chotPending.confirms.push(actor);
-        if (sh.chotPending.confirms.length >= need) {
-          finalizeOrderLock(sh, sh.chotPending.by);
-        } else {
-          save(); render();
-        }
-      }, blocked);
+      if (!hasChotPending(sh) || sh.chotAt) return;
+      const t = getTotals(sh);
+      askConfirm("Xác nhận đi đơn", `Chốt đơn <strong>"${esc(sh.name)}"</strong> (<strong>${t.cups} ly · ${fm(t.total)}</strong>) và qua quầy thanh toán?`, () => {
+        if (!hasChotPending(sh) || sh.chotAt) return;
+        finalizeOrderLock(sh, "");
+      }, true);
     };
 
     $("#chotCancelPendingBtn").onclick = () => {
@@ -8133,7 +8112,7 @@
   </div>
   <ul class="sum-list">
     <li><span>Quán đã chọn</span><strong>${esc(shopInfo)}</strong></li>
-    <li><span>Giờ chốt đơn</span><strong class="nums">${esc(snap.chotAt)} · ${esc(snap.chotBy)}</strong></li>
+    <li><span>Giờ chốt đơn</span><strong class="nums">${esc(snap.chotAt)}${snap.chotBy ? ` · ${esc(snap.chotBy)}` : ""}</strong></li>
     ${paidRow}
     <li><span>Số người đặt</span><strong class="nums">${esc(snap.people)}</strong></li>
     <li><span>Tổng số ly</span><strong class="nums">${esc(snap.cups)}</strong></li>
@@ -8162,7 +8141,7 @@
       } else {
         lines.push(`🥤 RỦ LÀ UỐNG · ${dmy}`);
       }
-      lines.push(`🏪 Quán: ${snap.shopName} (chốt bởi ${snap.chotBy || "-"} · ${snap.chotAt || "-"})`);
+      lines.push(`🏪 Quán: ${snap.shopName} (${snap.chotBy ? `chốt bởi ${snap.chotBy} · ` : "chốt lúc "}${snap.chotAt || "-"})`);
       if (shopObj && shopObj.phone) lines.push(`📞 SĐT: ${shopObj.phone}`);
       lines.push("━━━━━━━━━━━━━━");
 
@@ -8348,8 +8327,12 @@
       S.lastActor = actor || S.lastActor || "";
     }
     let pendingActorCb = null;
+    let pendingActorAnonymous = false;
     function askActor(title, desc, cb, excludeList, isHtml) {
       pendingActorCb = cb;
+      pendingActorAnonymous = false;
+      const chipWrap0 = $("#actorChips");
+      if (chipWrap0) chipWrap0.style.display = "";
       $("#actorTitle").textContent = title;
       if (isHtml) $("#actorDesc").innerHTML = desc;
       else $("#actorDesc").textContent = desc;
@@ -8371,13 +8354,24 @@
       }
       $("#actorModal").classList.add("open");
     }
-    $("#actorCancel").onclick = () => { pendingActorCb = null; $("#actorModal").classList.remove("open"); };
-    $("#actorModal").onclick = e => { if (e.target.id === "actorModal") { pendingActorCb = null; $("#actorModal").classList.remove("open"); } };
+    function askConfirm(title, desc, cb, isHtml) {
+      pendingActorCb = cb;
+      pendingActorAnonymous = true;
+      $("#actorTitle").textContent = title;
+      if (isHtml) $("#actorDesc").innerHTML = desc;
+      else $("#actorDesc").textContent = desc;
+      const chipWrap = $("#actorChips");
+      if (chipWrap) chipWrap.style.display = "none";
+      $("#actorModal").classList.add("open");
+    }
+    $("#actorCancel").onclick = () => { pendingActorCb = null; pendingActorAnonymous = false; $("#actorModal").classList.remove("open"); };
+    $("#actorModal").onclick = e => { if (e.target.id === "actorModal") { pendingActorCb = null; pendingActorAnonymous = false; $("#actorModal").classList.remove("open"); } };
     $("#actorForm").onsubmit = e => {
       e.preventDefault();
-      const actor = $("#actorSelect").value;
+      const actor = pendingActorAnonymous ? "" : $("#actorSelect").value;
       const cb = pendingActorCb;
       pendingActorCb = null;
+      pendingActorAnonymous = false;
       $("#actorModal").classList.remove("open");
       if (cb) cb(actor);
     };
@@ -8780,7 +8774,7 @@
         seatOpenSnap = orderSnapshotKey(o);
       }
       if (!Array.isArray(o.proxies)) o.proxies = [];
-      const orderLocked = Boolean(sh.chotAt || (sh.chotPending && sh.chotPending.by));
+      const orderLocked = Boolean(sh.chotAt || hasChotPending(sh));
 
       $("#seatSheetSub").textContent = orderLocked ? "Đơn đã tạm khóa / chốt" : ("Bàn của thành viên · " + sh.name);
       $("#seatSheetTitle").textContent = shortMemberName(m.n);

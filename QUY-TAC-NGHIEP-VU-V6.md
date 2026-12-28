@@ -1,7 +1,7 @@
 # Quy tắc Nghiệp vụ — Rủ là uống (`v6` LIVE)
 
-> **Cập nhật lần cuối:** 2026-12-27 (khớp commit `936ee73` trên `origin/main`)  
-> **Link chạy thực tế:** https://dangquangminh-gpt.github.io/ru-la-uong/  
+> **Cập nhật lần cuối:** 2026-12-28 (cập nhật 2026-12-28, rule chốt đơn mới)
+> **Link chạy thực tế:** https://dangquangminh-gpt.github.io/ru-la-uong/
 > **Tài liệu kỹ thuật & go-live:** [HUONG-DAN-CAU-HINH-GOLIVE-V6.md](./HUONG-DAN-CAU-HINH-GOLIVE-V6.md)
 
 ---
@@ -37,7 +37,7 @@
   - Chiều rộng đồng bộ `max-width: min(76vw, 300px)`, chiều cao cố định **`184px`**.
   - Mở mặc định ở quán **`S.defaultShopId`**, người dùng tự do vuốt ngang hoặc dùng thanh chuyển quán.
   - **Thanh chuyển quán kính mờ hiện đại (`.mobile-shop-pager`):** khung pill `backdrop-filter: blur(12px)`, mũi tên SVG tối giản và **chấm dot giãn mượt** (`20×6px` cho quán đang chọn; tự động chuyển sang dạng số `1 / N` nếu có `> 6` quán).
-  - Địa chỉ / giờ mở cửa tối đa **2 dòng + `...`**, dòng cuối có SĐT và link **`Google Maps ↗`**.
+  - Thông tin quán tối đa **3 dòng** để giờ mở cửa vẫn hiện đủ trên iPhone SE / 13 mini, dòng cuối có SĐT và link **`Google Maps ↗`**.
   - Không hiển thị badge **`Đang chọn`** và `#inviteBeaconWrap`; hiệu ứng ánh sáng chạy (`shimmerInvite`) nằm trên nút **`#lockShopBtn`**.
 - **Sau khi chốt quán:** ẩn bảng `CỬA QUÁN ĐANG MỞ`, hiện thông tin quán + lời chào lớn + gợi ý cuộn xuống (nằm gọn trong cửa vòm trên Mobile).
 
@@ -46,11 +46,11 @@
 ## 4. Trang 2 — Phòng đặt nước (`#order-section`)
 - **Desktop (`> 768px`):** bảng ngang đầy đủ (`min-width: 780px`), có ô ghi chú món chính & món đặt hộ.
 - **Mobile (`<= 768px` hoặc chế độ `Mobile`):** giao diện **B+C (Trà quán 2 cột)**, chạm thẻ mở **Bottom Sheet** với drink chips, stepper `− / +`, ghi chú & `+ Thêm ly hộ`.
-- **Đồng thuận chốt đơn linh hoạt theo số người đặt (`getChotConfirmNeed`):**
-  - **`1–2` người đặt:** chốt ngay lập tức, không cần chờ xác nhận.
-  - **`3–4` người đặt:** cần **`2`** thành viên khác xác nhận.
-  - **`≥ 5` người đặt:** cần **`3`** thành viên khác xác nhận.
-- **Modal xác nhận đi đơn (`#actorModal`):** thay `<select>` mặc định của hệ điều hành bằng lưới **chip chọn nhanh 1 chạm `#actorChips`** đúng tone xanh ngọc.
+- **Đồng thuận chốt đơn theo số thành viên đặt (`getChotConfirmNeed`, đổi 2026-12-28):** số thành viên đặt là số thành viên có món chính hoặc món đặt hộ, không phải tổng số ly.
+  - **`≤ 3` thành viên đặt:** bấm **Chốt đơn** là chốt và qua quầy thanh toán luôn, không hộp thoại, không chọn thành viên.
+  - **`> 3` thành viên đặt:** bấm **Chốt đơn** tạo trạng thái chờ xác nhận đồng bộ Firebase (`chotPending`, đơn tạm đóng băng, thẻ tiến trình `0/1`); chỉ cần **1 thành viên bất kỳ** bấm **Xác nhận đi đơn** là chốt và qua quầy thanh toán. Có nút **Hủy yêu cầu chốt** để mở lại đơn.
+  - Không ghi tên người đề xuất/người xác nhận chốt: `chotBy` để trống, log ghi **Ẩn danh**, hóa đơn/Share chỉ hiện giờ chốt.
+- **Hộp thoại xác nhận đi đơn (`askConfirm` dùng chung `#actorModal`):** chỉ hiện nội dung đơn và 2 nút **Hủy / Xác nhận**, ẩn lưới chip chọn thành viên. Lưới **chip chọn nhanh 1 chạm `#actorChips`** vẫn dùng cho các thao tác cần ghi danh khác (nhận nước, chọn người nhận tiền…).
 - **Tổng số ly & tạm tính (`#orderMiniSummary`):** hiển thị tách rõ **`(A chính + B hộ)`** khi có ly đặt hộ.
 - **Popup thông báo nhanh 3s (`#orderToast` trên Mobile):** phân biệt rõ `✅` đặt mới / `🔄` cập nhật lại / `🗑️` hủy đơn / im lặng nếu không đổi.
 - **Kèo bao (`sponsor`):** đánh dấu thành viên bao trong ngày, tự tách/hiển thị trên hóa đơn & nội dung `Share`.
@@ -61,7 +61,7 @@
 - Chuyển cảnh mượt bằng ảnh quán cà phê thật (`assets/cafe-counter-bg.jpg` hoặc ảnh theo chủ đề ngày lễ đang kích hoạt).
 - **Dấu mộc `ĐÃ THANH TOÁN`** nằm gọn góc dưới phải khung QR (hoặc bên phải `.receipt-head`).
 - **Popup xem hóa đơn trong Log tháng (`#logReceiptModal`):** thu gọn vừa 1 màn hình (`max-width: min(92vw, 31rem)`, `max-height: 90svh`, QR `124×124px`).
-- **Popup `📤 Share` (`#shareModal`):** đặt `z-index: 290` để luôn nổi phía trên `#logReceiptModal`, kèm nút **`📋 Copy nội dung`** (dùng emoji `🥤`, gom món gọi quán, ẩn `Người nhận tiền` cho tới khi `collectorConfirmed === true`).
+- **Popup `📤 Share` (`#shareModal`):** đặt `z-index: 290` để luôn nổi phía trên `#logReceiptModal`, ẩn `Người nhận tiền` cho tới khi `collectorConfirmed === true`. Có 2 nút copy riêng: **`📋 Copy gọi quán`** chỉ copy đoạn `📋 Gom món gọi quán` để gửi thẳng cho chủ quán (tự ẩn nếu nội dung không có đoạn gom món) và **`📋 Copy toàn bộ`** copy toàn bộ nội dung chia sẻ. Đoạn gom món ghi từng món theo dạng `• Tên món (giá k) × số lượng → thành tiền k`, ghi chú của món thụt vào dòng `o ghi chú:` ngay dưới món đó, cuối đoạn là dòng tổng `🥤 Tổng: N ly → tổng tiền nước dạng k`.
 - **Thanh nút phía trên hóa đơn (Mobile):** căn lưới 2 cột thẳng hàng — dòng 3 là `📤 Share | ☕ Thưởng thức`.
 
 ---

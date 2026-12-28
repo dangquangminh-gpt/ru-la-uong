@@ -5,7 +5,10 @@
 
 ---
 
-## `v6` — Hệ thống 7 ngày lễ tự động & UI hiện đại (`2026-12-26` → `2026-12-27`)
+## `v6` — Hệ thống 7 ngày lễ tự động & UI hiện đại (`2026-12-26` → `2026-12-28`)
+- **Rule chốt đơn mới (`2026-12-28`):** đơn có **≤3 thành viên đặt** bấm Chốt đơn là qua quầy thanh toán luôn; đơn có **>3 thành viên đặt** tạo trạng thái chờ xác nhận đồng bộ Firebase (`0/1`), chỉ cần **1 thành viên bất kỳ** bấm **Xác nhận đi đơn** trong hộp thoại không chọn tên là qua thanh toán. Không ghi tên người chốt, log ghi Ẩn danh.
+- **Share & gọi quán gọn hơn (`2026-12-28`):** popup `Share` tách 2 nút **`Copy gọi quán`** (chỉ lấy đoạn gom món gửi chủ quán) và **`Copy toàn bộ`** (toàn bộ nội dung chia sẻ); đoạn gom món dùng giá rút gọn dạng `k`, ghi chú từng món thụt vào dòng riêng và dòng tổng `số ly → tổng tiền nước` cũng theo dạng `k`. Cùng ngày, `index.html` được khôi phục cấu hình Firebase live, root dữ liệu thật và bỏ seed test.
+- **Thẻ quán trên máy nhỏ:** thông tin quán được hiện tối đa **3 dòng** để giờ mở cửa không bị cắt trên iPhone SE / 13 mini.
 - **Chủ đề lễ hội tự động:** tự nhận diện **7 ngày lễ Việt Nam** trước 14 ngày theo giờ `UTC+7` (có bảng âm lịch `2026–2035`), hỗ trợ xem trước trong Cấu hình hoặc qua URL `?theme=...`.
 - **Tiêu đề & năm động:** tiêu đề tab trình duyệt (`<title>`) tự đổi theo ngày lễ; riêng **Happy New Year** tự tính năm động (`2027`, `2028`...) trên tab, banner mái che và câu đối phải.
 - **Trình phát nhạc mini & màn hình khóa:** mở rộng hộp nhạc lên **6 bài MP3**, thêm **nút nhạc mini kính mờ góc dưới phải** (mặc định tắt, sóng nhạc động + danh sách 6 bài 1 chạm) và hỗ trợ **`MediaSession API`** hiện tên bài, ảnh bìa & nút `⏮ / ⏭` trên màn hình khóa iOS/Android.
@@ -16,7 +19,7 @@
 - **Cải tiến giao diện & thao tác:**
   - Thiết kế lại thanh chuyển quán dạng **pill kính mờ có chấm dot giãn mượt**.
   - Thay ô chọn tên trong modal chốt đơn bằng **lưới chip chọn nhanh 1 chạm**.
-  - Chốt đơn linh hoạt theo số người đặt (`1–2` chốt ngay, `3–4` cần `2`, `≥5` cần `3`).
+  - Chốt đơn linh hoạt theo số người đặt (rule ban đầu `1–2` chốt ngay, `3–4` cần `2`, `≥5` cần `3`; đã thay bằng rule 2026-12-28 ở đầu mục v6).
 
 ---
 
