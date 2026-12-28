@@ -727,8 +727,8 @@
       justify-content: center;
       flex-wrap: wrap;
       max-width: 94vw;
-      gap: 10px;
-      padding: 9px 18px;
+      gap: 14px;
+      padding: 10px 24px;
       border-radius: 999px;
       background: linear-gradient(135deg, #e7f6ee, #ffffff);
       border: 1.5px solid rgba(17, 110, 64, .30);
@@ -744,6 +744,9 @@
     }
 
     .checkout-hint-action {
+      align-self: center;
+      flex-shrink: 0;
+      margin-left: 4px;
       border: 1.5px solid rgba(17, 110, 64, .35);
       background: #11542c;
       color: #fff;
@@ -751,7 +754,7 @@
       padding: 7px 13px;
       font: inherit;
       font-size: .82rem;
-      font-weight: 800;
+      font-weight: 750;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -760,10 +763,168 @@
       transform: scale(.97);
     }
 
+    /* Nút cuộn xuống quầy: dùng chung phong cách pill trang 1 (.scroll-action) */
+    .checkout-scroll-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 16px auto 0;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .88);
+      border: 1px solid rgba(41, 118, 109, .24);
+      color: var(--sc-accent-deep);
+      font: inherit;
+      font-size: .84rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--sc-shadow-1);
+    }
+
+    .checkout-scroll-btn.show {
+      display: inline-flex;
+      animation: fadeUp 420ms var(--sc-ease) both, checkoutBtnFloat 1.6s ease-in-out .45s infinite;
+    }
+
+    .checkout-scroll-btn .chev {
+      display: inline-block;
+      animation: checkoutChevBounce 1.6s ease-in-out infinite;
+    }
+
+    .checkout-scroll-btn:active {
+      transform: scale(.97);
+    }
+
+    @keyframes checkoutBtnFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(3px); }
+    }
+
+    @keyframes checkoutChevBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(3px); }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      .checkout-scroll-btn.show, .checkout-scroll-btn .chev { animation: none; }
+    }
+
+    /* Màn hình trạng thái toàn màn hình khi quay lại tab */
+    .status-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 260;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(70% 50% at 50% 18%, rgba(255, 240, 198, .35), transparent 70%),
+        linear-gradient(180deg, rgba(16, 42, 38, .94), rgba(20, 52, 46, .97));
+      backdrop-filter: blur(10px);
+      color: #fff;
+      text-align: center;
+      touch-action: none;
+    }
+
+    .status-splash.open {
+      display: flex;
+      animation: fadeUp 420ms var(--sc-ease) both;
+    }
+
+    .status-splash-card {
+      max-width: 34rem;
+      width: 100%;
+    }
+
+    .status-splash-icon {
+      font-size: 4.2rem;
+      line-height: 1.1;
+      animation: checkoutBtnFloat 1.8s ease-in-out infinite;
+    }
+
+    .status-splash h3 {
+      font-family: var(--sc-font-display);
+      font-size: clamp(1.7rem, 5vw, 2.5rem);
+      margin: 10px 0 6px;
+      line-height: 1.2;
+    }
+
+    .status-splash p {
+      margin: 0 auto;
+      max-width: 28rem;
+      color: rgba(255, 255, 255, .88);
+      font-size: 1.02rem;
+      line-height: 1.55;
+    }
+
+    .status-steps {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin: 24px auto 6px;
+      flex-wrap: wrap;
+    }
+
+    .status-steps span {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, .35);
+      color: rgba(255, 255, 255, .75);
+      font-size: .82rem;
+      font-weight: 700;
+    }
+
+    .status-steps span.done {
+      background: rgba(255, 255, 255, .18);
+      color: #fff;
+    }
+
+    .status-steps span.now {
+      background: #fff;
+      color: #11542c;
+      border-color: #fff;
+    }
+
+    .status-splash-meta {
+      margin-top: 14px;
+      color: rgba(255, 255, 255, .80);
+      font-size: .92rem;
+      font-weight: 650;
+    }
+
+    .status-splash-cta {
+      margin-top: 22px;
+      padding: 13px 28px;
+      border-radius: 999px;
+      border: none;
+      background: #fff;
+      color: #11542c;
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 850;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, .28);
+    }
+
+    .status-splash-hint {
+      margin-top: 18px;
+      color: rgba(255, 255, 255, .65);
+      font-size: .84rem;
+      font-weight: 650;
+      animation: checkoutChevBounce 1.6s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      .status-splash-icon, .status-splash-hint { animation: none; }
+    }
+
     /* Thanh niên bưng khay nước chạy xuống quầy thanh toán */
     .checkout-runner {
       width: 60px;
       height: 45px;
+      align-self: center;
       flex-shrink: 0;
       overflow: visible;
     }
@@ -1145,6 +1306,7 @@
       border: 1px solid transparent;
       background: var(--sc-accent);
       color: var(--sc-accent-ink);
+      font-family: inherit;
       font-weight: 700;
       font-size: .92rem;
       line-height: 1.1;
@@ -5548,8 +5710,11 @@
                 stroke-linecap="round" stroke-linejoin="round" />
             </g>
           </svg>
-          <span id="checkoutHintText" style="text-align:center;line-height:1.35">Đã chốt đơn xong!<br>Cuộn xuống để tới quầy thanh toán ↓</span>
+          <span id="checkoutHintText" style="text-align:center;line-height:1.35">Đã chốt đơn xong!</span>
           <button type="button" class="checkout-hint-action" id="volunteerBtn" style="display:none">🙋 Xung phong lấy nước</button>
+        </div>
+        <div>
+          <button type="button" class="checkout-scroll-btn" id="checkoutScrollBtn"><span class="scroll-mouse" aria-hidden="true"><i></i></span><span>Cuộn xuống để tới quầy thanh toán <span class="chev">↓</span></span></button>
         </div>
       </div>
     </div>
@@ -5909,6 +6074,17 @@
         <div class="sheet-total nums" id="seatSheetTotal">0 đ</div>
         <button type="button" class="btn btn-sm" id="seatSheetDone">✓ Xong</button>
       </div>
+    </div>
+  </div>
+  <div class="status-splash" id="statusSplash" role="dialog" aria-modal="true" aria-labelledby="statusSplashTitle">
+    <div class="status-splash-card">
+      <div class="status-splash-icon" id="statusSplashIcon">🥤</div>
+      <h3 id="statusSplashTitle">Đơn nước hôm nay</h3>
+      <p id="statusSplashText"></p>
+      <div class="status-steps" id="statusSplashSteps"></div>
+      <div class="status-splash-meta" id="statusSplashMeta"></div>
+      <button type="button" class="status-splash-cta" id="statusSplashCta">Xem tiếp ↓</button>
+      <div class="status-splash-hint">Cuộn hoặc vuốt để bỏ qua ↓</div>
     </div>
   </div>
   <div class="enjoy-overlay" id="enjoyOverlay" role="dialog" aria-modal="true" aria-labelledby="enjoyTitle">
@@ -7889,7 +8065,9 @@
       const textEl = $("#checkoutHintText");
       const btn = $("#volunteerBtn");
       if (!textEl || !btn) return;
-      if (!orderLocked) { btn.style.display = "none"; return; }
+      const scrollBtn = $("#checkoutScrollBtn");
+      if (!orderLocked) { btn.style.display = "none"; if (scrollBtn) scrollBtn.classList.remove("show"); return; }
+      if (scrollBtn) scrollBtn.classList.add("show");
       const runner = runnerName(sh);
       const hintEl = $("#checkoutScrollHint");
       if (hintEl) hintEl.classList.toggle("is-done", Boolean(runner && sh.paidAt));
@@ -7898,15 +8076,15 @@
         textEl.innerHTML = `Đã chốt đơn xong!<br>Nước đã về rồi! Cảm ơn ${esc(shortMemberName(runner))} đã đi lấy cho anh em`;
         btn.style.display = "none";
       } else if (runner) {
-        textEl.innerHTML = `Đã chốt đơn xong!<br>${esc(runnerLine(sh))}<br>Cuộn xuống để tới quầy thanh toán ↓`;
+        textEl.innerHTML = `Đã chốt đơn xong!<br>${esc(runnerLine(sh))}`;
         btn.textContent = "Nhường lượt";
         btn.style.display = "inline-flex";
       } else if (t.people >= 3) {
-        textEl.innerHTML = `Đã chốt đơn xong!<br>Ai xung phong đi lấy nước cho anh em?<br>Cuộn xuống để tới quầy thanh toán ↓`;
+        textEl.innerHTML = `Đã chốt đơn xong!<br>Ai xung phong đi lấy nước cho anh em?`;
         btn.textContent = "🙋 Xung phong lấy nước";
         btn.style.display = "inline-flex";
       } else {
-        textEl.innerHTML = `Đã chốt đơn xong!<br>Cuộn xuống để tới quầy thanh toán ↓`;
+        textEl.innerHTML = `Đã chốt đơn xong!`;
         btn.style.display = "none";
       }
       maybeShowVolunteerPopup(sh, t, orderLocked);
@@ -7986,11 +8164,101 @@
       applyYield();
     }
 
+    $("#checkoutScrollBtn").onclick = () => {
+      const target = $("#summary-section");
+      if (target) target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    };
+
     $("#volunteerBtn").onclick = () => {
       const sh = curShop();
       if (runnerName(sh)) yieldVolunteer();
       else openVolunteerModal();
     };
+
+    /* Màn hình trạng thái toàn màn hình: quay lại tab sau khi đi làm việc khác */
+    let statusSplashAwayAt = 0;
+    let statusSplashTimer = null;
+    let statusSplashTouchY = null;
+
+    function hideStatusSplash() {
+      const ov = $("#statusSplash");
+      if (ov) ov.classList.remove("open");
+      clearTimeout(statusSplashTimer);
+    }
+
+    function showStatusSplash() {
+      const ov = $("#statusSplash");
+      if (!ov || ov.classList.contains("open")) return;
+      if (document.querySelector(".modal.open, .enjoy-overlay.open")) return;
+      const sh = curShop();
+      const t = getTotals(sh);
+      if (!t.people && !sh.chotAt) return;
+      const runner = runnerName(sh);
+      const steps = ["Gom đơn", "Chốt đơn", "Đi lấy nước", "Nước về"];
+      let step = 0, icon = "🥤", title = "", text = "", cta = "Tiếp tục đặt món ↓", action = "order";
+      if (sh.paidAt && runner) {
+        step = 3; icon = "🎉";
+        title = "Nước đã về rồi!";
+        text = `Cảm ơn ${shortMemberName(runner)} đã đi lấy cho anh em. Nhận đủ nước lúc ${sh.paidAt}.`;
+        cta = "Xem hóa đơn & QR ↓"; action = "summary";
+      } else if (runner) {
+        step = 2; icon = "🏃";
+        const mins = sh.chotTs ? Math.max(0, Math.round((Date.now() - sh.chotTs) / 60000)) : 0;
+        title = `${shortMemberName(runner)} đang đi lấy nước`;
+        text = `Đơn đã chốt${sh.chotAt ? " lúc " + sh.chotAt : ""}${mins ? `, đã ${mins} phút rồi` : ""}. Anh em ngồi yên chờ nước về nhé!`;
+        cta = "Tới quầy thanh toán ↓"; action = "summary";
+      } else if (sh.chotAt) {
+        step = 1; icon = "🙋";
+        title = "Đã chốt đơn, chưa ai đi lấy";
+        text = "Đơn đã chốt xong nhưng chưa có người xung phong bưng nước. Ai nhanh nhất là người đó!";
+        cta = "🙋 Xung phong lấy nước"; action = "volunteer";
+      } else if (hasChotPending(sh)) {
+        step = 1; icon = "⏳";
+        title = "Đang chờ xác nhận chốt đơn";
+        text = "Chỉ cần 1 thành viên bất kỳ bấm xác nhận là đơn qua quầy thanh toán.";
+        cta = "Xem đơn & xác nhận ↓"; action = "order";
+      } else {
+        step = 0; icon = "🥤";
+        title = "Đang gom đơn nước";
+        text = `Hiện có ${t.people} người đặt, ${t.cups} ly. Chưa chốt đơn, anh em cứ thong thả chọn món.`;
+      }
+      $("#statusSplashIcon").textContent = icon;
+      $("#statusSplashTitle").textContent = title;
+      $("#statusSplashText").textContent = text;
+      $("#statusSplashSteps").innerHTML = steps.map((s, i) =>
+        `<span class="${i < step ? "done" : i === step ? "now" : ""}">${i < step ? "✓ " : ""}${s}</span>`).join("");
+      $("#statusSplashMeta").textContent =
+        `${sh.name || "Quán hôm nay"} · ${t.people} người · ${t.cups} ly · Tổng ${fm(t.total)}`;
+      const ctaBtn = $("#statusSplashCta");
+      ctaBtn.textContent = cta;
+      ctaBtn.dataset.action = action;
+      ov.classList.add("open");
+      clearTimeout(statusSplashTimer);
+      statusSplashTimer = setTimeout(hideStatusSplash, 15000);
+    }
+
+    $("#statusSplashCta").onclick = () => {
+      const action = $("#statusSplashCta").dataset.action;
+      hideStatusSplash();
+      if (action === "volunteer") { openVolunteerModal(); return; }
+      const target = $(action === "summary" ? "#summary-section" : "#order-section");
+      if (target) target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    };
+    $("#statusSplash").addEventListener("wheel", hideStatusSplash, { passive: true });
+    $("#statusSplash").addEventListener("touchstart", e => {
+      statusSplashTouchY = e.touches[0].clientY;
+    }, { passive: true });
+    $("#statusSplash").addEventListener("touchmove", e => {
+      if (statusSplashTouchY !== null && Math.abs(e.touches[0].clientY - statusSplashTouchY) > 40) hideStatusSplash();
+    }, { passive: true });
+    document.addEventListener("keydown", e => {
+      if ((e.key === "Escape" || e.key === "ArrowDown") && $("#statusSplash").classList.contains("open")) hideStatusSplash();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { statusSplashAwayAt = Date.now(); return; }
+      if (statusSplashAwayAt && Date.now() - statusSplashAwayAt >= 45000) showStatusSplash();
+      statusSplashAwayAt = 0;
+    });
 
     function supportRunnerName(sh) {
       return (sh && sh.supportRunner && sh.supportRunner !== sh.collector) ? sh.supportRunner : "";
