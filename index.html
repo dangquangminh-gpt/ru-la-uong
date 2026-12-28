@@ -5600,12 +5600,11 @@
                     class="btn btn-ghost btn-sm" id="supportBtn">🙋 Tiếp sức lấy nước</button><small
                     style="color:var(--sc-ink-soft)">Chia đôi phí ship</small></li>
                 <li id="sumSupportMainRow" style="display:none;padding-left:1.5rem"><span
-                    id="sumSupportMainLabel"></span><strong class="nums" id="sumSupportMainAmt"></strong></li>
+                    id="sumSupportMainLabel"></span></li>
                 <li id="sumSupportRow" style="display:none;padding-left:1.5rem"><span
                     style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap"><span
                       id="sumSupportLabel"></span><button type="button" class="btn btn-ghost btn-sm"
-                      id="supportYieldBtn">Nhường lượt tiếp sức</button></span><strong class="nums"
-                    id="sumSupportAmt"></strong></li>
+                      id="supportYieldBtn">Nhường lượt tiếp sức</button></span></li>
                 <li id="sumSponsorRow" style="display:none;color:#8a5a08"><span id="sumSponsorLabel"
                     style="color:#8a5a08">Tổng tiền thành viên bao</span><strong class="nums" id="sumSponsorAmt">0
                     đ</strong></li>
@@ -7228,8 +7227,8 @@
       $("#receiptCollectorName").textContent = sh.collector ? shortMemberName(sh.collector) : "-";
       $("#paidEvidenceBadge").style.display = isPaid ? "inline-flex" : "none";
       $("#paidEvidenceBadge").textContent = isPaid ? `✓ Đã nhận đủ nước · ${sh.paidAt}${sh.paidBy ? " · " + sh.paidBy : ""}` : "";
-      $("#paidStamp").classList.toggle("show", isPaid && !colConfirmed);
-      $("#paidStampQr").classList.toggle("show", isPaid && colConfirmed);
+      $("#paidStamp").classList.toggle("show", isPaid);
+      $("#paidStampQr").classList.toggle("show", false);
       $("#sumPaidRow").style.display = isPaid ? "flex" : "none";
       $("#sumPaidAt").textContent = isPaid ? `${sh.paidAt}${sh.paidBy ? " · " + sh.paidBy : ""}` : "-";
       $("#step3Tag").textContent = isPaid ? "Đã thanh toán" : "Quầy thanh toán & QR";
@@ -7251,10 +7250,8 @@
       $("#sumSupportMainRow").style.display = supportName ? "flex" : "none";
       $("#sumSupportRow").style.display = supportName ? "flex" : "none";
       if (supportName) {
-        $("#sumSupportMainLabel").textContent = `Phí ship cho ${shortMemberName(sh.collector)}`;
-        $("#sumSupportMainAmt").textContent = fm(Math.ceil(t.ship / 2));
-        $("#sumSupportLabel").textContent = `Phí ship cho ${shortMemberName(supportName)}`;
-        $("#sumSupportAmt").textContent = fm(Math.floor(t.ship / 2));
+        $("#sumSupportMainLabel").textContent = `Phí ship cho ${shortMemberName(sh.collector)} (${fm(Math.ceil(t.ship / 2))})`;
+        $("#sumSupportLabel").textContent = `Phí ship cho ${shortMemberName(supportName)} (${fm(Math.floor(t.ship / 2))})`;
       }
 
       // Sponsor ("Tôi bao") breakdown inside Hóa đơn hôm nay
@@ -8641,7 +8638,7 @@
       const hasCollector = Boolean(snap.collector);
       const hasQr = hasCollector;
       const showPaidStamp = isPaid || hasCollector;
-      const headerStampHtml = (showPaidStamp && !hasQr)
+      const headerStampHtml = showPaidStamp
         ? `<div class="paid-stamp show" aria-live="polite"><strong>Đã thanh toán</strong></div>`
         : "";
       const paidRow = isPaid
@@ -8658,9 +8655,7 @@
         const rawQr = snap.collectorQr || (col ? col.qr : "");
         const u = qrUrl(rawQr);
         const fb = qrFallbackUrl(rawQr);
-        const qrStampHtml = showPaidStamp
-          ? `<div class="paid-stamp in-qr show" aria-live="polite"><strong>Đã thanh toán</strong></div>`
-          : "";
+        const qrStampHtml = "";
         qrHtml = `<div style="margin-top:18px;padding-top:16px;border-top:1px dashed var(--sc-hairline-strong)">
       <div class="qr-stage" style="justify-content:center">
         <div class="qr-box" id="modalQrBox" style="width:176px;height:176px">${u ? `<img src="${esc(u)}" alt="Mã QR của ${esc(snap.collector)}">` : "Chưa có link QR"}</div>
@@ -8773,8 +8768,8 @@
         lines.push(`💵 Tiền nước: ${fmtOrDash(snap.drinks)} | Ship: ${fmtOrDash(snap.ship)}`);
         if (snap.collectorConfirmed && snap.collector && snap.supportRunner &&
           snap.supportRunner !== snap.collector && Number(snap.ship) > 0) {
-          lines.push(`    Phí ship cho ${shortMemberName(snap.collector)}: ${fm(Math.ceil(snap.ship / 2))}`);
-          lines.push(`    Phí ship cho ${shortMemberName(snap.supportRunner)}: ${fm(Math.floor(snap.ship / 2))}`);
+          lines.push(`    Phí ship cho ${shortMemberName(snap.collector)} (${fm(Math.ceil(snap.ship / 2))})`);
+          lines.push(`    Phí ship cho ${shortMemberName(snap.supportRunner)} (${fm(Math.floor(snap.ship / 2))})`);
         }
         lines.push(`💰 Tổng cộng: ${fmtOrDash(snap.total)}`);
         if (snap.collectorConfirmed && snap.collector) lines.push(`💳 Người nhận tiền: ${snap.collector}`);
