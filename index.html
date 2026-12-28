@@ -5748,18 +5748,19 @@
        Xem hướng dẫn chi tiết tại: HUONG-DAN-FIREBASE-V4.md
        ===================================================================== */
     const FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      databaseURL: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: "",
-    };
-    const FB_ROOT = "ru-la-uong-v5-bc-test";
+  apiKey: "AIzaSyCejPkuBZ0N2t14XMKQYda9oRgDkrTJi_4",
+  authDomain: "ru-la-uong.firebaseapp.com",
+  databaseURL: "https://ru-la-uong-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ru-la-uong",
+  storageBucket: "ru-la-uong.firebasestorage.app",
+  messagingSenderId: "1091273125311",
+  appId: "1:1091273125311:web:1250b633f8bbc1fcf0850a",
+  measurementId: "G-71WQ63MN0P"
+};
+    const FB_ROOT = "ru-la-uong";
 
-    const KEY = "rlu_v6_tet_test";
-    const LOCK_KEY = "rlu_v6_tet_lock";
+    const KEY = "rlu_daily_scrollcraft_v5";
+    const LOCK_KEY = "rlu_config_lock_v1";
     const LOCK_TTL_MS = 30 * 60 * 1000;
     const TAB_SID = "tab_" + Math.random().toString(36).slice(2, 10);
     const CONFIG_PW = "cactinhyeua";       // mật khẩu Quản trị & URL force reset (?reset= / ?unlock=)
@@ -8913,8 +8914,7 @@
       renderMobileShopCarousel();
       renderSeatMap();
     };
-    seedV5BCIfEmpty();
-    setV5Mode(window.innerWidth <= 768 ? "mobile" : "web");
+setV5Mode(window.innerWidth <= 768 ? "mobile" : "web");
     let _bcWasNarrow = window.innerWidth <= 768;
     window.addEventListener("resize", () => {
       const nowNarrow = window.innerWidth <= 768;
