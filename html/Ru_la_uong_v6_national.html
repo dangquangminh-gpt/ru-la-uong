@@ -5573,7 +5573,8 @@
       <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:14px">
         <button type="button" class="btn btn-ghost btn-sm" id="shareNativeBtn" style="display:none">Gửi qua app
           khác</button>
-        <button type="button" class="btn btn-sm" id="shareCopyBtn">📋 Copy nội dung</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="shareCopyShopBtn">📋 Copy gọi quán</button>
+        <button type="button" class="btn btn-sm" id="shareCopyBtn">📋 Copy toàn bộ</button>
       </div>
     </div>
   </div>
@@ -8262,13 +8263,40 @@
       document.body.removeChild(ta);
     }
 
+    function extractShopTallyText(fullText) {
+      if (!fullText) return "";
+      const start = fullText.indexOf("📋 Gom món gọi quán");
+      if (start === -1) return fullText;
+      const tail = fullText.slice(start);
+      const endLink = tail.indexOf("\n\n🔗");
+      return (endLink !== -1 ? tail.slice(0, endLink) : tail).trim();
+    }
+
+    function copyWithBtnFeedback(text, btn, defaultLabel) {
+      const markCopied = () => {
+        btn.textContent = "✓ Đã copy!";
+        setTimeout(() => { btn.textContent = defaultLabel; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(markCopied).catch(() => { copyTextFallback(text); markCopied(); });
+      } else {
+        copyTextFallback(text);
+        markCopied();
+      }
+    }
+
     function shareOrderText(text) {
       if (!text) return;
       const ta = $("#sharePreviewText");
       const copyBtn = $("#shareCopyBtn");
+      const copyShopBtn = $("#shareCopyShopBtn");
       const nativeBtn = $("#shareNativeBtn");
       if (ta) ta.value = text;
-      if (copyBtn) copyBtn.textContent = "📋 Copy nội dung";
+      if (copyBtn) copyBtn.textContent = "📋 Copy toàn bộ";
+      if (copyShopBtn) {
+        copyShopBtn.textContent = "📋 Copy gọi quán";
+        copyShopBtn.style.display = text.includes("📋 Gom món gọi quán") ? "inline-flex" : "none";
+      }
       if (nativeBtn) nativeBtn.style.display = navigator.share ? "inline-flex" : "none";
       $("#shareModal").classList.add("open");
       if (ta) setTimeout(() => { ta.focus(); ta.select(); }, 40);
@@ -8278,19 +8306,12 @@
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") $("#shareModal").classList.remove("open");
     });
+    $("#shareCopyShopBtn").onclick = () => {
+      const shopText = extractShopTallyText($("#sharePreviewText").value);
+      copyWithBtnFeedback(shopText, $("#shareCopyShopBtn"), "📋 Copy gọi quán");
+    };
     $("#shareCopyBtn").onclick = () => {
-      const text = $("#sharePreviewText").value;
-      const btn = $("#shareCopyBtn");
-      const markCopied = () => {
-        btn.textContent = "✓ Đã copy!";
-        setTimeout(() => { btn.textContent = "📋 Copy nội dung"; }, 2000);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(markCopied).catch(() => { copyTextFallback(text); markCopied(); });
-      } else {
-        copyTextFallback(text);
-        markCopied();
-      }
+      copyWithBtnFeedback($("#sharePreviewText").value, $("#shareCopyBtn"), "📋 Copy toàn bộ");
     };
     $("#shareNativeBtn").onclick = () => {
       const text = $("#sharePreviewText").value;
