@@ -8167,16 +8167,23 @@
       // Itemized lines grouped by member order
       const drinkCounts = {};
       const drinkNotes = {};
+      const drinkUnitPrices = {};
       if (Array.isArray(snap.items) && snap.items.length) {
         let idx = 0;
         let lastMember = "";
         snap.items.forEach(it => {
           const q = Number(it.qty) || 1;
           drinkCounts[it.drink] = (drinkCounts[it.drink] || 0) + q;
+          if (drinkUnitPrices[it.drink] === undefined) {
+            const menuIt = (shopObj && Array.isArray(shopObj.menu)) ? shopObj.menu.find(x => x.n === it.drink) : null;
+            if (menuIt && Number(menuIt.p) >= 0) drinkUnitPrices[it.drink] = Number(menuIt.p);
+            else if (Number(it.unitPrice) > 0) drinkUnitPrices[it.drink] = Number(it.unitPrice);
+            else if (Number(it.price) > 0) drinkUnitPrices[it.drink] = Number(it.price);
+          }
           const dNote = it.isProxy ? (it.drinkNote || "") : (it.note || "");
           if (dNote) {
             if (!drinkNotes[it.drink]) drinkNotes[it.drink] = [];
-            drinkNotes[it.drink].push(q > 1 ? `${q} ly: ${dNote}` : dNote);
+            drinkNotes[it.drink].push(`${q} ly: ${dNote}`);
           }
           if (!it.isProxy) {
             idx++;
@@ -8211,17 +8218,32 @@
         if (snap.collectorConfirmed && snap.collector) lines.push(`💳 Người nhận tiền: ${snap.collector}`);
       }
 
-      // Drink tally for calling the shop
+      // Drink tally ready to send straight to the shop owner (compact k format + indented note line)
       const tallyKeys = Object.keys(drinkCounts);
       if (tallyKeys.length) {
+        const fk = v => `${Number((Number(v) / 1000).toFixed(2))}k`;
         lines.push("");
         const phoneTag = (shopObj && shopObj.phone) ? ` (SĐT: ${shopObj.phone})` : "";
         lines.push(`📋 Gom món gọi quán${phoneTag}:`);
+        let sumCups = 0;
+        let sumDrinks = 0;
         tallyKeys.forEach(name => {
+          const qty = drinkCounts[name];
+          const unitP = Number(drinkUnitPrices[name]) || 0;
+          const lineP = unitP * qty;
+          sumCups += qty;
+          sumDrinks += lineP;
+          const priceSuffix = unitP > 0 ? ` (${fk(unitP)})` : "";
+          const subSuffix = unitP > 0 ? ` → ${fk(lineP)}` : "";
+          lines.push(`• ${name}${priceSuffix} × ${qty}${subSuffix}`);
           const noteList = drinkNotes[name];
-          const noteSuffix = (noteList && noteList.length) ? ` (${noteList.join("; ")})` : "";
-          lines.push(`• ${name} × ${drinkCounts[name]}${noteSuffix}`);
+          if (noteList && noteList.length) {
+            lines.push(`    o ghi chú: ${noteList.join("; ")}`);
+          }
         });
+        const finalDrinks = (typeof snap.drinks === "number" && snap.drinks >= 0) ? snap.drinks : sumDrinks;
+        lines.push("──────────────");
+        lines.push(`🥤 Tổng: ${sumCups} ly → ${fm(finalDrinks)}`);
       }
 
       lines.push("");
