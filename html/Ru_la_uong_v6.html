@@ -4192,6 +4192,55 @@
       width: 100%;
       margin-top: 2px;
     }
+    .gqp-me-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .gqp-me-label {
+      font-size: .74rem;
+      font-weight: 700;
+      color: var(--sc-ink-soft);
+    }
+    .gqp-me-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      max-width: 100%;
+    }
+    .gqp-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(46, 111, 101, .24);
+      background: #f8fbfa;
+      color: var(--sc-ink);
+      font-size: .76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color .14s ease, color .14s ease, border-color .14s ease;
+    }
+    .gqp-chip:hover { border-color: var(--sc-accent); background: #ecf6f3; }
+    .gqp-chip.is-active {
+      background: var(--sc-accent);
+      border-color: var(--sc-accent);
+      color: #fff;
+    }
+    .gqp-my-due {
+      width: 100%;
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: #eef8f5;
+      border: 1px solid rgba(46, 111, 101, .22);
+      color: var(--sc-accent-deep);
+      font-size: .84rem;
+      font-weight: 700;
+      line-height: 1.32;
+    }
+    .gqp-my-due strong { font-size: .98rem; font-weight: 850; }
+    .gqp-my-due small { display: block; font-size: .72rem; font-weight: 600; color: var(--sc-ink-soft); margin-top: 2px; }
 
     .mini-music-dock {
       position: fixed;
@@ -5650,6 +5699,11 @@
       <div class="gate-quick-pay" id="gateQuickPayCard">
         <span class="gqp-pill">✓ Đã có nước · Đang thu tiền</span>
         <p class="gqp-quip" id="gqpQuip"></p>
+        <div class="gqp-me-wrap" id="gqpMeWrap">
+          <span class="gqp-me-label">Bạn là ai? Chạm tên để xem số tiền cần chuyển:</span>
+          <div class="gqp-me-chips" id="gqpMeChips"></div>
+          <div class="gqp-my-due" id="gqpMyDue" style="display:none"></div>
+        </div>
         <div class="gqp-qr" id="gqpQrBox"></div>
         <div class="gqp-meta" id="gqpMeta"></div>
         <div class="gqp-actions">
@@ -6562,6 +6616,29 @@
       "Quầy thanh toán dọn sẵn ở cửa rồi, mời cả nhà ghé qua… ting ting! 🔔"
     ];
     let currentQuickPayQuip = "";
+    const GQP_ME_KEY = "rlu_quickpay_me";
+    function computeQuickPayByMember(sh) {
+      const snap = buildReceiptSnapshot(sh, sh.chotBy);
+      const map = {};
+      const sponsorName = snap.sponsorName || "";
+      (snap.items || []).forEach(it => {
+        if (!map[it.member]) map[it.member] = { pay: 0, ownCups: 0, proxyCups: 0, sponsored: false };
+        const q = Number(it.qty) || 1;
+        if (it.isProxy) {
+          map[it.member].proxyCups += q;
+          map[it.member].pay += Number(it.amount) || 0;
+        } else {
+          map[it.member].ownCups += q;
+          if (it.sponsored) map[it.member].sponsored = true;
+          else map[it.member].pay += Number(it.amount) || 0;
+        }
+      });
+      if (sponsorName && map[sponsorName]) {
+        map[sponsorName].isSponsor = true;
+        map[sponsorName].pay = Number(snap.sponsorPay) || 0;
+      }
+      return { map, sponsorName };
+    }
 
     /* 5 random farewell messages when scrolling UP from Order room */
     const FAREWELLS = [
@@ -7708,6 +7785,46 @@
         if (qMeta) {
           const qTotals = getTotals(sh);
           qMeta.innerHTML = `Người nhận: <strong>${esc(shortMemberName(col.n))}</strong> · Tổng: <strong class="nums">${fm(qTotals.total)}</strong>`;
+        }
+        // Personal "Bạn là ai?" chips & due calculation (reuses buildReceiptSnapshot)
+        const { map: dueMap, sponsorName: spName } = computeQuickPayByMember(sh);
+        const orderers = Object.keys(dueMap);
+        const meWrap = $("#gqpMeWrap");
+        const chipsEl = $("#gqpMeChips");
+        const myDueEl = $("#gqpMyDue");
+        if (meWrap && chipsEl && myDueEl) {
+          meWrap.style.display = orderers.length ? "flex" : "none";
+          let savedMe = "";
+          try { savedMe = localStorage.getItem(GQP_ME_KEY) || ""; } catch (e) { }
+          if (savedMe && !dueMap[savedMe]) savedMe = "";
+          chipsEl.innerHTML = orderers.map(name => `<button type="button" class="gqp-chip${name === savedMe ? " is-active" : ""}" data-gqp-me="${esc(name)}">${esc(shortMemberName(name))}</button>`).join("");
+          chipsEl.querySelectorAll("[data-gqp-me]").forEach(btn => {
+            btn.onclick = () => {
+              const nm = btn.dataset.gqpMe;
+              try { localStorage.setItem(GQP_ME_KEY, nm); } catch (e) { }
+              render();
+            };
+          });
+          if (savedMe && dueMap[savedMe]) {
+            const info = dueMap[savedMe];
+            const parts = [];
+            if (info.ownCups > 0) parts.push(`${info.ownCups} ly của bạn`);
+            if (info.proxyCups > 0) parts.push(`${info.proxyCups} ly đặt hộ`);
+            const detail = parts.length ? `<small>Gồm ${parts.join(" + ")}</small>` : "";
+            if (savedMe === col.n) {
+              myDueEl.innerHTML = `💳 Bạn là người nhận tiền hôm nay${info.pay > 0 ? ` <small>(phần của bạn: ${fm(info.pay)})</small>` : ""}`;
+            } else if (info.isSponsor) {
+              myDueEl.innerHTML = `🎁 Hôm nay bạn bao cả nhà: <strong class="nums">${fm(info.pay)}</strong>${detail}`;
+            } else if (info.pay === 0 && info.sponsored) {
+              myDueEl.innerHTML = `🎉 Bạn cần chuyển: <strong>0 đ</strong><small>Được ${esc(shortMemberName(spName))} bao!</small>`;
+            } else {
+              const spNote = (info.sponsored && spName) ? ` (ly chính ${shortMemberName(spName)} bao)` : "";
+              myDueEl.innerHTML = `${esc(shortMemberName(savedMe))} cần chuyển: <strong class="nums">${fm(info.pay)}</strong>${detail}${spNote ? `<small>${esc(spNote)}</small>` : ""}`;
+            }
+            myDueEl.style.display = "block";
+          } else {
+            myDueEl.style.display = "none";
+          }
         }
       } else {
         currentQuickPayQuip = "";
