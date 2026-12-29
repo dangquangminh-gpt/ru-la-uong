@@ -28,7 +28,8 @@
   - Dùng `<textarea rows="2">` và `white-space: pre-line` để xuống dòng tự nhiên; mặc định `Quán nước vỉa hè` (`Gần 63A Võ Văn Kiệt, Phường An Lạc, Tp.HCM` / `Giờ mở cửa: 6h-18h`, SĐT `0937 707 034`).
   - Hỗ trợ **đổi thứ tự món** bằng **kéo thả `⋮⋮`** (PC) và **nút `↑ / ↓`** (Web/Mobile), tự lưu & hiện toast `↕️ Đã cập nhật thứ tự món`.
 - **Thẻ quán đang chọn (Web `.selected` & Mobile `.is-active`):** nền trắng sứ phớt xanh cực nhẹ (`#ffffff → #f3faf8`), viền mảnh & hào quang mờ `6%`.
-- **Đã bỏ nút `Đặt lại hôm nay`** trong Cấu hình; cả **`Đặt lại mặc định`** và **`?reset=cactinhyeua`** dùng chung **`resetTodayFlowOnly(st)`** + **`pushTodayFlowResetToFirebase(logEntry)`** — chỉ reset `/today`, xóa `/orders: {}`, gỡ `configLock` và thêm 1 dòng log `RESET_DEFAULT`. **Tuyệt đối không ghi đè `/config` (tên quán, SĐT, địa chỉ, phí ship, thứ tự menu, đơn giá, thành viên, QR) hay xóa `/logs` cũ**; bản live luôn đợi đọc xong `/config` từ Firebase trước khi reset.
+- **Đã bỏ nút `Đặt lại hôm nay`** trong Cấu hình; cả **`Đặt lại mặc định`** và **`?reset=cactinhyeua`** dùng chung **`resetTodayFlowOnly(st)`** + **`pushTodayFlowResetToFirebase(logEntry)`** — chỉ reset `/today`, xóa `/orders: {}`, gỡ `configLock` và thêm 1 dòng log `RESET_DEFAULT`.
+- **Bảo vệ đồng thời 2 lớp cho `/config` và `/logs` trên Firebase:** thao tác đơn thông thường mặc định **chỉ ghi `/today` & `/orders`** (tuyệt đối không ghi đè `/config` hay toàn bộ `/logs` từ tab cũ). Chỉ sửa trong Cấu hình mới ghi `/config` (`configChanged: true`); nhật ký mới/cập nhật chỉ ghi từng dòng (`logs/<id>`).
 
 ---
 

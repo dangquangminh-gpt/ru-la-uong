@@ -1,6 +1,6 @@
 # Hướng dẫn Kỹ thuật, Cấu hình & Go-live — Rủ là uống (`v6` LIVE)
 
-> **Cập nhật lần cuối:** 2026-12-29 (khóa bảo vệ `/config` & `/logs` khi reset, commit `494dfd8`)
+> **Cập nhật lần cuối:** 2026-12-29 (bảo vệ `/config` & `/logs` khỏi tab cũ ghi đè, sau commit `e0621ae`)
 > **Link chạy thực tế:** https://dangquangminh-gpt.github.io/ru-la-uong/
 > **Repo:** `https://github.com/dangquangminh-gpt/ru-la-uong.git` (nhánh `main`, tài khoản `dangquangminh-gpt`, vai trò `DEV`)
 > **Tài liệu nghiệp vụ:** [QUY-TAC-NGHIEP-VU-V6.md](./QUY-TAC-NGHIEP-VU-V6.md)
@@ -114,3 +114,5 @@
 | `b90cd6f` | Tách 2 nút `Copy gọi quán` / `Copy toàn bộ` trong popup Share (`extractShopTallyText()`) |
 | `19b3edf` | Đồng bộ màn hình chào lại (blur `12px`), nhiệm vụ tiếp sức lấy nước, chia đôi phí ship trên Bill/Share & rule chốt đơn `≤3 / >3` |
 | `494dfd8` | Khóa bảo vệ tuyệt đối `/config` & `/logs` trên Firebase khi chạy **`Đặt lại mặc định`** hoặc **`?reset=cactinhyeua`** (`pushTodayFlowResetToFirebase()`) |
+| `e0621ae` | Tách `pushTodayStateToFirebase()`: thao tác thường không ghi `/config` (chỉ ghi khi `save({ configChanged: true })`), chống tab cũ ghi đè quán mới |
+| *(tiếp theo)* | Bảo vệ `/logs` theo từng dòng (`pushLogEntry()`): thao tác thường chỉ ghi `/today` & `/orders`, không ghi đè toàn bộ `/logs` (chỉ ghi đè khi đổi chu kỳ tháng `logsReplaced: true`) |

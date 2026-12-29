@@ -6726,15 +6726,21 @@
       (orderObj ? ref.set(orderObj) : ref.remove()).catch(() => setSyncBadge("is-off", "Mất kết nối", "Không ghi được lên Firebase"));
     }
 
-    function pushTodayStateToFirebase() {
+    function pushLogEntry(entry) {
+      if (!fbActive || !fbDb || fbApplyingRemote || !entry || !entry.id) return;
+      fbDb.ref(`${FB_ROOT}/logs/${entry.id}`).set(entry).catch(() => { });
+    }
+
+    function pushTodayStateToFirebase(includeLogs) {
       if (!fbActive || !fbDb || fbApplyingRemote) return;
       const payload = splitStateForFirebase(S);
       const rootRef = fbDb.ref(FB_ROOT);
-      Promise.all([
+      const tasks = [
         rootRef.child("today").set(payload.today),
-        rootRef.child("orders").set(payload.orders),
-        rootRef.child("logs").set(payload.logs)
-      ]).then(() => {
+        rootRef.child("orders").set(payload.orders)
+      ];
+      if (includeLogs) tasks.push(rootRef.child("logs").set(payload.logs));
+      Promise.all(tasks).then(() => {
         setSyncBadge("is-live", liveBadgeLabel(), "Đã đồng bộ Firebase Realtime");
       }).catch(() => {
         setSyncBadge("is-off", "Mất kết nối", "Lỗi đồng bộ Firebase");
@@ -6777,6 +6783,7 @@
     }
 
     let fbPendingConfigWrite = false;
+    let fbPendingLogsWrite = false;
     function save(opts) {
       store.set(JSON.stringify(S));
       if (!fbActive || fbApplyingRemote) return;
@@ -6788,18 +6795,22 @@
       if (opts && opts.todayResetEntry) {
         clearTimeout(fbSaveTimer);
         fbPendingConfigWrite = false;
+        fbPendingLogsWrite = false;
         pushTodayFlowResetToFirebase(opts.todayResetEntry);
         return;
       }
-      // Safe by default: normal daily actions NEVER write /config (prevents stale tabs from overwriting newer shop/menu/price/QR config).
+      // Safe by default: normal daily actions write ONLY /today & /orders (never overwrite /config or /logs).
       if (opts && opts.configChanged) fbPendingConfigWrite = true;
+      if (opts && opts.logsReplaced) fbPendingLogsWrite = true;
       clearTimeout(fbSaveTimer);
       setSyncBadge("is-sync", "Đang lưu…", "Đang đồng bộ lên Firebase");
       fbSaveTimer = setTimeout(() => {
         const writeCfg = fbPendingConfigWrite;
+        const writeLogs = fbPendingLogsWrite;
         fbPendingConfigWrite = false;
+        fbPendingLogsWrite = false;
         if (writeCfg) pushFullStateToFirebase();
-        else pushTodayStateToFirebase();
+        else pushTodayStateToFirebase(writeLogs);
       }, 120);
     }
 
@@ -8852,7 +8863,7 @@
       if (S.logCycle !== cyc) {
         S.logs = [];
         S.logCycle = cyc;
-        save();
+        save({ logsReplaced: true });
       }
     }
     function vnStamp() {
@@ -8867,6 +8878,7 @@
           const entry = S.logs[i];
           if (entry.type === "LOCK_ORDER" && entry.snapshot && entry.snapshot.shopName === sh.name && entry.snapshot.chotAt === sh.chotAt) {
             Object.assign(entry.snapshot, patch);
+            pushLogEntry(entry);
             return;
           }
         }
@@ -9275,14 +9287,16 @@
 
     function addLog(type, actor, detail, extra) {
       ensureLogCycle();
-      S.logs.push(Object.assign({
+      const entry = Object.assign({
         id: makeId(),
         type, // "LOCK_ORDER" | "RESET_DEFAULT" | "CANCEL_ORDER"
         actor: (actor || "Ẩn danh").trim(),
         detail: detail || "",
         at: vnStamp(),
         ts: Date.now()
-      }, extra || {}));
+      }, extra || {});
+      S.logs.push(entry);
+      pushLogEntry(entry);
       S.lastActor = actor || S.lastActor || "";
     }
     let pendingActorCb = null;
