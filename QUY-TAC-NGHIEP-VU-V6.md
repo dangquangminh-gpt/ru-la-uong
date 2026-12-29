@@ -1,6 +1,6 @@
 # Quy tắc Nghiệp vụ — Rủ là uống (`v6` LIVE)
 
-> **Cập nhật lần cuối:** 2026-12-29 (khớp commit `494dfd8` trên `origin/main`)
+> **Cập nhật lần cuối:** 2026-12-29 (khớp commit `f483180` trên `origin/main`)
 > **Link chạy thực tế:** https://dangquangminh-gpt.github.io/ru-la-uong/
 > **Tài liệu kỹ thuật & go-live:** [HUONG-DAN-CAU-HINH-GOLIVE-V6.md](./HUONG-DAN-CAU-HINH-GOLIVE-V6.md)
 
@@ -42,6 +42,10 @@
   - Thông tin quán tối đa **3 dòng** để giờ mở cửa vẫn hiện đủ trên iPhone SE / 13 mini, dòng cuối có SĐT và link **`Google Maps ↗`**.
   - Không hiển thị badge **`Đang chọn`** và `#inviteBeaconWrap`; hiệu ứng ánh sáng chạy (`shimmerInvite`) nằm trên nút **`#lockShopBtn`**.
 - **Sau khi chốt quán:** ẩn bảng `CỬA QUÁN ĐANG MỞ`, hiện thông tin quán + lời chào lớn + gợi ý cuộn xuống (nằm gọn trong cửa vòm trên Mobile).
+- **Cổng trả tiền nhanh trên Trang 1 (`#gateQuickPayCard`):** khi đơn đã **`ĐÃ THANH TOÁN` + đủ mã QR**, Trang 1 tự hiện thẻ kính mờ ngay giữa cửa vòm gồm:
+  - Nhãn `✓ Đã có nước · Đang thu tiền` + **1/10 câu xã giao vui nhộn ngẫu nhiên**.
+  - Hàng **chip `Bạn là ai?`** (chỉ hiện người có đặt nước hôm nay, tự nhớ tên trên máy `rlu_quickpay_me`): chạm vào hiện ngay **số tiền cần chuyển** (dùng chung `buildReceiptSnapshot()` cho đơn thường, đặt hộ, kèo bao & chủ xị giữ QR).
+  - Ảnh **QR quét liền**, tên người nhận, tổng đơn và 3 nút: **`🧾 Xem chi tiết bill ↓`** · **`↓ Tải QR`** · **`☕ Thưởng thức`**.
 
 ---
 

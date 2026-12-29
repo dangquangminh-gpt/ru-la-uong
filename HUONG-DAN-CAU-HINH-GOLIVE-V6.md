@@ -1,6 +1,6 @@
 # Hướng dẫn Kỹ thuật, Cấu hình & Go-live — Rủ là uống (`v6` LIVE)
 
-> **Cập nhật lần cuối:** 2026-12-29 (tải lên & tải về ảnh QR trực tiếp từ thiết bị, sau commit `1b687a8`)
+> **Cập nhật lần cuối:** 2026-12-29 (Cổng trả tiền nhanh QR Trang 1 + chip `Bạn là ai?`, commit `f483180`)
 > **Link chạy thực tế:** https://dangquangminh-gpt.github.io/ru-la-uong/
 > **Repo:** `https://github.com/dangquangminh-gpt/ru-la-uong.git` (nhánh `main`, tài khoản `dangquangminh-gpt`, vai trò `DEV`)
 > **Tài liệu nghiệp vụ:** [QUY-TAC-NGHIEP-VU-V6.md](./QUY-TAC-NGHIEP-VU-V6.md)
@@ -117,4 +117,6 @@
 | `e0621ae` | Tách `pushTodayStateToFirebase()`: thao tác thường không ghi `/config` (chỉ ghi khi `save({ configChanged: true })`), chống tab cũ ghi đè quán mới |
 | `54554d3` | Bảo vệ `/logs` theo từng dòng (`pushLogEntry()`): thao tác thường chỉ ghi `/today` & `/orders`, đồng bộ đủ 4 tài liệu `v6` |
 | `c955b4b` / `1b687a8` | Nút `QR` + nhãn `✓ QR`/`Chưa QR` trong Cấu hình, `+ Cập nhật QR` trên Trang 3, **chọn ảnh trực tiếp từ thiết bị** (`#qrFilePicker`), tự nén canvas lưu thẳng lên Firebase `/config/members` |
-| *(tiếp theo)* | Thêm nút **`↓ Tải QR`** trên Trang 3 khi thành viên đã có mã QR (tải trực tiếp `QR-<Tên>.jpg`) |
+| `9a6b5f1` | Thêm nút **`↓ Tải QR`** trên Trang 3 khi thành viên đã có mã QR & đồng bộ đủ 4 tài liệu `v6` |
+| `7bb0df7` | **Cổng trả tiền nhanh QR trên Trang 1 (`#gateQuickPayCard`)** kèm 10 câu xã giao vui ngẫu nhiên khi `paidAt` + đủ QR |
+| `f483180` | Thêm hàng **chip chọn nhanh `Bạn là ai?`** trên thẻ QR Trang 1 (`computeQuickPayByMember()` dùng chung `buildReceiptSnapshot()`, tự nhớ `rlu_quickpay_me`) |
