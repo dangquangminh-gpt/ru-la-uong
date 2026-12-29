@@ -4119,6 +4119,80 @@
     }
 
     /* ===== Mini floating music player (futuristic glass pill, default OFF) ===== */
+    /* ===== Trang 1 Quick Pay QR Portal (when paidAt + confirmed QR) ===== */
+    .gate-quick-pay {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: min(88vw, 360px);
+      margin: 6px auto 0;
+      padding: 16px 16px 14px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, .92);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(46, 111, 101, .22);
+      box-shadow: 0 18px 40px -16px rgba(20, 54, 49, .22), inset 0 1px 0 #fff;
+      text-align: center;
+    }
+    body.has-quick-pay .gate-quick-pay { display: flex; }
+    body.has-quick-pay .greeting-title,
+    body.has-quick-pay #scrollActionHint,
+    body.has-quick-pay #gateShopInfoLine { display: none !important; }
+    body.has-quick-pay.shop-is-locked .storefront,
+    body.has-quick-pay.view-mobile.shop-is-locked .storefront {
+      padding-top: 14svh;
+    }
+    .gqp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #e6f4f1;
+      color: #1c5b52;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .01em;
+    }
+    .gqp-quip {
+      margin: 0;
+      font-size: .92rem;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--sc-ink);
+      max-width: 30ch;
+    }
+    .gqp-qr {
+      width: 152px;
+      height: 152px;
+      padding: 6px;
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid rgba(46, 111, 101, .16);
+      box-shadow: 0 6px 18px rgba(20, 37, 35, .08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .gqp-qr img { width: 100%; height: 100%; object-fit: contain; border-radius: 10px; }
+    .gqp-meta {
+      font-size: .84rem;
+      color: var(--sc-ink-soft);
+      font-weight: 600;
+    }
+    .gqp-meta strong { color: var(--sc-accent-deep); font-weight: 800; }
+    .gqp-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      margin-top: 2px;
+    }
+
     .mini-music-dock {
       position: fixed;
       right: 16px;
@@ -5573,6 +5647,17 @@
         <span class="scroll-mouse" aria-hidden="true"><i></i></span>
         <span>Mời vào quán! Cuộn xuống để mở cửa ↓</span>
       </div>
+      <div class="gate-quick-pay" id="gateQuickPayCard">
+        <span class="gqp-pill">✓ Đã có nước · Đang thu tiền</span>
+        <p class="gqp-quip" id="gqpQuip"></p>
+        <div class="gqp-qr" id="gqpQrBox"></div>
+        <div class="gqp-meta" id="gqpMeta"></div>
+        <div class="gqp-actions">
+          <button type="button" class="btn btn-sm" id="gqpBillBtn">🧾 Xem chi tiết bill ↓</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="gqpDlQrBtn">↓ Tải QR</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="gqpEnjoyBtn">☕ Thưởng thức</button>
+        </div>
+      </div>
       <div>
         <span class="badge ok nums" id="shopEvidenceBadge" style="display:none;margin-top:12px"></span>
       </div>
@@ -6464,6 +6549,19 @@
       "chào mừng cả team ghé quán, cùng chọn món ngon nhé!"
     ];
     let currentShopWelcome = "";
+    const QUICK_PAY_QUIPS = [
+      "Nước đã về tới bàn, tình cảm thì tính sau, tiền thì quét liền nha! 😆",
+      "Chủ xị ứng tiền bằng niềm tin, cả nhà chuyển khoản bằng QR nha! 💸",
+      "Uống nước mát lòng rồi, chuyển tiền cho ấm ví chủ xị đi cả nhà ơi! 🫶",
+      "Mã QR ở ngay đây — nhanh tay quét kẻo quên mất ly mình uống gì! 🥤",
+      "Đời có vay có trả, nước có uống có… quét QR liền tay nha! 😄",
+      "Đơn đã xong, nước đã ngon — chỉ còn một cú ting ting nữa là tròn vị! ✨",
+      "Không cần đi xa, mở app ngân hàng quét cái rẹt ngay tại Trang 1 luôn! ⚡",
+      "Hôm nay ví chủ xị hơi mỏng, cả nhà cứu trợ nhẹ một cú chuyển khoản nha! 🤝",
+      "Ly nước ngon hơn khi trả tiền đúng hẹn — quét ngay nha cả team! 💛",
+      "Quầy thanh toán dọn sẵn ở cửa rồi, mời cả nhà ghé qua… ting ting! 🔔"
+    ];
+    let currentQuickPayQuip = "";
 
     /* 5 random farewell messages when scrolling UP from Order room */
     const FAREWELLS = [
@@ -7592,6 +7690,29 @@
       const dlQrBtn = $("#receiptDownloadQrBtn");
       if (dlQrBtn) dlQrBtn.style.display = hasColQr ? "inline-flex" : "none";
 
+      // Trang 1 Quick Pay QR portal when order is already paid AND collector QR is confirmed
+      const isQuickPayReady = Boolean(S.shopLocked && sh.paidAt && sh.collectorConfirmed && hasColQr);
+      document.body.classList.toggle("has-quick-pay", isQuickPayReady);
+      if (isQuickPayReady) {
+        if (!currentQuickPayQuip) {
+          currentQuickPayQuip = QUICK_PAY_QUIPS[Math.floor(Math.random() * QUICK_PAY_QUIPS.length)];
+        }
+        const qQuip = $("#gqpQuip");
+        if (qQuip) qQuip.textContent = currentQuickPayQuip;
+        const qBox = $("#gqpQrBox");
+        if (qBox) {
+          const qrSrc = qrUrl(col.qr);
+          qBox.innerHTML = `<img src="${esc(qrSrc)}" alt="Mã QR của ${esc(shortMemberName(col.n))}">`;
+        }
+        const qMeta = $("#gqpMeta");
+        if (qMeta) {
+          const qTotals = getTotals(sh);
+          qMeta.innerHTML = `Người nhận: <strong>${esc(shortMemberName(col.n))}</strong> · Tổng: <strong class="nums">${fm(qTotals.total)}</strong>`;
+        }
+      } else {
+        currentQuickPayQuip = "";
+      }
+
       // Config section: master-detail — default empty on right until a shop is selected on the left
       $("#configOverlay").style.display = configUnlocked ? "none" : "flex";
       $("#configTag").textContent = configUnlocked
@@ -8132,6 +8253,24 @@
       };
     }
 
+    const gqpBillBtn = $("#gqpBillBtn");
+    if (gqpBillBtn) {
+      gqpBillBtn.onclick = () => {
+        const el = $("#summary-section");
+        if (el) el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      };
+    }
+    const gqpDlQrBtn = $("#gqpDlQrBtn");
+    if (gqpDlQrBtn) {
+      gqpDlQrBtn.onclick = () => {
+        const dlBtn = $("#receiptDownloadQrBtn");
+        if (dlBtn) dlBtn.click();
+      };
+    }
+    const gqpEnjoyBtn = $("#gqpEnjoyBtn");
+    if (gqpEnjoyBtn) {
+      gqpEnjoyBtn.onclick = () => openEnjoyLounge(curShop());
+    }
     const receiptDownloadQrBtn = $("#receiptDownloadQrBtn");
     if (receiptDownloadQrBtn) {
       receiptDownloadQrBtn.onclick = () => {
