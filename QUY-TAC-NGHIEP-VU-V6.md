@@ -1,6 +1,6 @@
 # Quy tắc Nghiệp vụ — Rủ là uống (`v6` LIVE)
 
-> **Cập nhật lần cuối:** 2026-12-28 (cập nhật 2026-12-28, rule chốt đơn mới)
+> **Cập nhật lần cuối:** 2026-12-29 (khớp commit `494dfd8` trên `origin/main`)
 > **Link chạy thực tế:** https://dangquangminh-gpt.github.io/ru-la-uong/
 > **Tài liệu kỹ thuật & go-live:** [HUONG-DAN-CAU-HINH-GOLIVE-V6.md](./HUONG-DAN-CAU-HINH-GOLIVE-V6.md)
 
@@ -28,7 +28,7 @@
   - Dùng `<textarea rows="2">` và `white-space: pre-line` để xuống dòng tự nhiên; mặc định `Quán nước vỉa hè` (`Gần 63A Võ Văn Kiệt, Phường An Lạc, Tp.HCM` / `Giờ mở cửa: 6h-18h`, SĐT `0937 707 034`).
   - Hỗ trợ **đổi thứ tự món** bằng **kéo thả `⋮⋮`** (PC) và **nút `↑ / ↓`** (Web/Mobile), tự lưu & hiện toast `↕️ Đã cập nhật thứ tự món`.
 - **Thẻ quán đang chọn (Web `.selected` & Mobile `.is-active`):** nền trắng sứ phớt xanh cực nhẹ (`#ffffff → #f3faf8`), viền mảnh & hào quang mờ `6%`.
-- **Đã bỏ nút `Đặt lại hôm nay`** trong Cấu hình; cả **`Đặt lại mặc định`** và **`?reset=cactinhyeua`** dùng chung **`resetTodayFlowOnly(st)`** — chỉ reset quy trình chọn quán & đơn hôm nay, **giữ nguyên 100%** phí ship, thông tin quán, thứ tự menu, đơn giá, thành viên, QR & log tháng.
+- **Đã bỏ nút `Đặt lại hôm nay`** trong Cấu hình; cả **`Đặt lại mặc định`** và **`?reset=cactinhyeua`** dùng chung **`resetTodayFlowOnly(st)`** + **`pushTodayFlowResetToFirebase(logEntry)`** — chỉ reset `/today`, xóa `/orders: {}`, gỡ `configLock` và thêm 1 dòng log `RESET_DEFAULT`. **Tuyệt đối không ghi đè `/config` (tên quán, SĐT, địa chỉ, phí ship, thứ tự menu, đơn giá, thành viên, QR) hay xóa `/logs` cũ**; bản live luôn đợi đọc xong `/config` từ Firebase trước khi reset.
 
 ---
 
