@@ -1,6 +1,6 @@
 # Hướng dẫn Kỹ thuật, Cấu hình & Go-live — Rủ là uống (`v6` LIVE)
 
-> **Cập nhật lần cuối:** 2026-12-29 (Cổng trả tiền nhanh QR Trang 1 + chip `Bạn là ai?`, commit `f483180`)
+> **Cập nhật lần cuối:** 2026-12-29 (nút tùy chọn `✓ Tôi đã chuyển` trên Trang 1, commit `bb0cf4f`)
 > **Link chạy thực tế:** https://dangquangminh-gpt.github.io/ru-la-uong/
 > **Repo:** `https://github.com/dangquangminh-gpt/ru-la-uong.git` (nhánh `main`, tài khoản `dangquangminh-gpt`, vai trò `DEV`)
 > **Tài liệu nghiệp vụ:** [QUY-TAC-NGHIEP-VU-V6.md](./QUY-TAC-NGHIEP-VU-V6.md)
@@ -120,3 +120,5 @@
 | `9a6b5f1` | Thêm nút **`↓ Tải QR`** trên Trang 3 khi thành viên đã có mã QR & đồng bộ đủ 4 tài liệu `v6` |
 | `7bb0df7` | **Cổng trả tiền nhanh QR trên Trang 1 (`#gateQuickPayCard`)** kèm 10 câu xã giao vui ngẫu nhiên khi `paidAt` + đủ QR |
 | `f483180` | Thêm hàng **chip chọn nhanh `Bạn là ai?`** trên thẻ QR Trang 1 (`computeQuickPayByMember()` dùng chung `buildReceiptSnapshot()`, tự nhớ `rlu_quickpay_me`) |
+| `37b3553` | Đồng bộ đủ 4 tài liệu `v6` với 2 commit Quick Pay |
+| `bb0cf4f` | Thêm nút tùy chọn **`✓ Tôi đã chuyển`** trên thẻ QR Trang 1 (`pushPaidReport()` ghi riêng từng người vào `today/shopMeta/<shopId>/paidReports/`) |

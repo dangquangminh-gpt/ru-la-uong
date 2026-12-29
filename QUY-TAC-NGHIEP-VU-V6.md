@@ -1,6 +1,6 @@
 # Quy tắc Nghiệp vụ — Rủ là uống (`v6` LIVE)
 
-> **Cập nhật lần cuối:** 2026-12-29 (khớp commit `f483180` trên `origin/main`)
+> **Cập nhật lần cuối:** 2026-12-29 (khớp commit `bb0cf4f` trên `origin/main`)
 > **Link chạy thực tế:** https://dangquangminh-gpt.github.io/ru-la-uong/
 > **Tài liệu kỹ thuật & go-live:** [HUONG-DAN-CAU-HINH-GOLIVE-V6.md](./HUONG-DAN-CAU-HINH-GOLIVE-V6.md)
 
@@ -45,6 +45,7 @@
 - **Cổng trả tiền nhanh trên Trang 1 (`#gateQuickPayCard`):** khi đơn đã **`ĐÃ THANH TOÁN` + đủ mã QR**, Trang 1 tự hiện thẻ kính mờ ngay giữa cửa vòm gồm:
   - Nhãn `✓ Đã có nước · Đang thu tiền` + **1/10 câu xã giao vui nhộn ngẫu nhiên**.
   - Hàng **chip `Bạn là ai?`** (chỉ hiện người có đặt nước hôm nay, tự nhớ tên trên máy `rlu_quickpay_me`): chạm vào hiện ngay **số tiền cần chuyển** (dùng chung `buildReceiptSnapshot()` cho đơn thường, đặt hộ, kèo bao & chủ xị giữ QR).
+  - Nút tùy chọn **`✓ Tôi đã chuyển`** (không bắt buộc): bấm 1 chạm báo đã chuyển khoản realtime theo từng người (`today/shopMeta/<shopId>/paidReports/<member>`), chip đổi màu xanh **`✓ <Tên>`**, hiện đếm **`Đã báo chuyển: X / Y người`**, bấm lại để hủy; tự xóa khi qua ngày mới / reset quy trình.
   - Ảnh **QR quét liền**, tên người nhận, tổng đơn và 3 nút: **`🧾 Xem chi tiết bill ↓`** · **`↓ Tải QR`** · **`☕ Thưởng thức`**.
 
 ---

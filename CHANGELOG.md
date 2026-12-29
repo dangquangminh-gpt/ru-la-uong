@@ -6,7 +6,7 @@
 ---
 
 ## `v6` — Hệ thống 7 ngày lễ tự động & UI hiện đại (`2026-12-26` → `2026-12-29`)
-- **Cổng trả tiền nhanh QR trên Trang 1 (`2026-12-29`, commit `7bb0df7` / `f483180`):** khi đơn đã **`ĐÃ THANH TOÁN` + đủ QR**, Trang 1 tự hiện thẻ QR quét liền giữa cửa vòm kèm **10 câu xã giao vui ngẫu nhiên**, hàng **chip chọn nhanh `Bạn là ai?`** hiện đúng số tiền từng người cần chuyển (hỗ trợ đặt hộ, kèo bao & chủ xị giữ QR), cùng 3 nút `Xem chi tiết bill ↓` / `↓ Tải QR` / `Thưởng thức`.
+- **Cổng trả tiền nhanh QR trên Trang 1 (`2026-12-29`, commit `7bb0df7` / `f483180` / `bb0cf4f`):** khi đơn đã **`ĐÃ THANH TOÁN` + đủ QR**, Trang 1 tự hiện thẻ QR quét liền giữa cửa vòm kèm **10 câu xã giao vui ngẫu nhiên**, hàng **chip chọn nhanh `Bạn là ai?`** hiện đúng số tiền từng người cần chuyển (hỗ trợ đặt hộ, kèo bao & chủ xị giữ QR), **nút tùy chọn `✓ Tôi đã chuyển`** đồng bộ realtime kèm bộ đếm `Đã báo chuyển: X / Y người`, cùng 3 nút `Xem chi tiết bill ↓` / `↓ Tải QR` / `Thưởng thức`.
 - **Tải lên & tải về QR trực tiếp từ thiết bị (`2026-12-29`):** cả nút **`QR`** (Cấu hình → Thành viên dùng chung, kèm badge `✓ QR`/`Chưa QR`) và nút **`+ Cập nhật QR`** (Trang 3, tự ẩn khi đã có QR) đều mở **trình chọn ảnh từ máy**, tự nén nét `600px` nền trắng và lưu thẳng lên Firebase `/config/members`. Khi đã có QR, Trang 3 hiện thêm nút **`↓ Tải QR`** để tải về máy nhanh.
 - **Bảo vệ cấu hình live & log tháng (`2026-12-29`):**
   - Cả **`Đặt lại mặc định`** và **`?reset=cactinhyeua`** dùng `pushTodayFlowResetToFirebase()` — chỉ reset `/today`, xóa `/orders: {}`, gỡ khóa và thêm 1 dòng log `RESET_DEFAULT` (đợi đọc xong `/config` thật trước khi reset).
