@@ -4228,6 +4228,39 @@
       border-color: var(--sc-accent);
       color: #fff;
     }
+    .gqp-chip.is-reported:not(.is-active) {
+      background: #e9f7f0;
+      border-color: rgba(30, 142, 90, .4);
+      color: #16653e;
+    }
+    .gqp-report-count {
+      font-size: .72rem;
+      font-weight: 700;
+      color: #16653e;
+      margin-top: 1px;
+    }
+    .gqp-report-btn {
+      margin-top: 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(30, 142, 90, .38);
+      background: #ffffff;
+      color: #16653e;
+      font-size: .76rem;
+      font-weight: 750;
+      cursor: pointer;
+      transition: background-color .14s ease, color .14s ease, border-color .14s ease;
+    }
+    .gqp-report-btn:hover { background: #e9f7f0; }
+    .gqp-report-btn.is-done {
+      background: #1e8e5a;
+      border-color: #1e8e5a;
+      color: #fff;
+    }
+    .gqp-report-btn.is-done:hover { background: #18754a; }
     .gqp-my-due {
       width: 100%;
       padding: 7px 11px;
@@ -6851,7 +6884,13 @@
           collector: sh.collector || "",
           collectorConfirmed: Boolean(sh.collectorConfirmed),
           supportRunner: sh.supportRunner || "",
-          chotPending: sh.chotPending || null
+          chotPending: sh.chotPending || null,
+          paidReports: (() => {
+            const raw = sh.paidReports || {};
+            const enc = {};
+            Object.keys(raw).forEach(k => { if (raw[k]) enc[fbEncodeKey(k)] = raw[k]; });
+            return Object.keys(enc).length ? enc : null;
+          })()
         };
         const encodedOrd = {};
         Object.keys(sh.orders || {}).forEach(memName => {
@@ -6895,6 +6934,12 @@
         orders,
         logs
       };
+    }
+
+    function pushPaidReport(shopId, memberName, reportObj) {
+      if (!fbActive || !fbDb || fbApplyingRemote) return;
+      const ref = fbDb.ref(`${FB_ROOT}/today/shopMeta/${shopId}/paidReports/${fbEncodeKey(memberName)}`);
+      (reportObj ? ref.set(reportObj) : ref.remove()).catch(() => { });
     }
 
     function pushOrderMember(shopId, memberName, orderObj) {
@@ -7018,7 +7063,8 @@
               paidBy: prev.paidBy || "",
               collector: prev.collector || "",
               collectorConfirmed: Boolean(prev.collectorConfirmed),
-              supportRunner: prev.supportRunner || ""
+              supportRunner: prev.supportRunner || "",
+              paidReports: prev.paidReports || {}
             });
           });
           if (Array.isArray(val.members)) S.members = val.members;
@@ -7046,6 +7092,10 @@
               sh.collectorConfirmed = Boolean(m.collectorConfirmed);
               sh.supportRunner = m.supportRunner || "";
               sh.chotPending = m.chotPending || null;
+              const rawPr = m.paidReports || {};
+              const decPr = {};
+              Object.keys(rawPr).forEach(k => { if (rawPr[k]) decPr[fbDecodeKey(k)] = rawPr[k]; });
+              sh.paidReports = decPr;
             }
           });
         } else if (nodeName === "orders") {
@@ -7786,9 +7836,12 @@
           const qTotals = getTotals(sh);
           qMeta.innerHTML = `Người nhận: <strong>${esc(shortMemberName(col.n))}</strong> · Tổng: <strong class="nums">${fm(qTotals.total)}</strong>`;
         }
-        // Personal "Bạn là ai?" chips & due calculation (reuses buildReceiptSnapshot)
+        // Personal "Bạn là ai?" chips & due calculation + optional "✓ Tôi đã chuyển" toggle
         const { map: dueMap, sponsorName: spName } = computeQuickPayByMember(sh);
         const orderers = Object.keys(dueMap);
+        const prMap = sh.paidReports || {};
+        const payers = orderers.filter(nm => nm !== col.n && dueMap[nm].pay > 0);
+        const reportedCount = payers.filter(nm => Boolean(prMap[nm])).length;
         const meWrap = $("#gqpMeWrap");
         const chipsEl = $("#gqpMeChips");
         const myDueEl = $("#gqpMyDue");
@@ -7797,7 +7850,10 @@
           let savedMe = "";
           try { savedMe = localStorage.getItem(GQP_ME_KEY) || ""; } catch (e) { }
           if (savedMe && !dueMap[savedMe]) savedMe = "";
-          chipsEl.innerHTML = orderers.map(name => `<button type="button" class="gqp-chip${name === savedMe ? " is-active" : ""}" data-gqp-me="${esc(name)}">${esc(shortMemberName(name))}</button>`).join("");
+          chipsEl.innerHTML = orderers.map(name => {
+            const isRep = Boolean(prMap[name]);
+            return `<button type="button" class="gqp-chip${name === savedMe ? " is-active" : ""}${isRep ? " is-reported" : ""}" data-gqp-me="${esc(name)}">${isRep ? "✓ " : ""}${esc(shortMemberName(name))}</button>`;
+          }).join("");
           chipsEl.querySelectorAll("[data-gqp-me]").forEach(btn => {
             btn.onclick = () => {
               const nm = btn.dataset.gqpMe;
@@ -7805,23 +7861,58 @@
               render();
             };
           });
+          let cntEl = meWrap.querySelector(".gqp-report-count");
+          if (payers.length > 0 && reportedCount > 0) {
+            if (!cntEl) {
+              cntEl = document.createElement("div");
+              cntEl.className = "gqp-report-count nums";
+              meWrap.insertBefore(cntEl, myDueEl);
+            }
+            cntEl.textContent = `Đã báo chuyển: ${reportedCount} / ${payers.length} người`;
+          } else if (cntEl) {
+            cntEl.remove();
+          }
           if (savedMe && dueMap[savedMe]) {
             const info = dueMap[savedMe];
             const parts = [];
             if (info.ownCups > 0) parts.push(`${info.ownCups} ly của bạn`);
             if (info.proxyCups > 0) parts.push(`${info.proxyCups} ly đặt hộ`);
             const detail = parts.length ? `<small>Gồm ${parts.join(" + ")}</small>` : "";
+            const canReport = (savedMe !== col.n && info.pay > 0);
+            const repInfo = canReport ? prMap[savedMe] : null;
+            const reportBtnHtml = canReport
+              ? `<button type="button" class="gqp-report-btn${repInfo ? " is-done" : ""}" id="gqpReportPaidBtn">${repInfo ? `✓ Đã báo lúc ${esc(repInfo.at || "")} · Hủy` : "✓ Tôi đã chuyển"}</button>`
+              : "";
             if (savedMe === col.n) {
               myDueEl.innerHTML = `💳 Bạn là người nhận tiền hôm nay${info.pay > 0 ? ` <small>(phần của bạn: ${fm(info.pay)})</small>` : ""}`;
             } else if (info.isSponsor) {
-              myDueEl.innerHTML = `🎁 Hôm nay bạn bao cả nhà: <strong class="nums">${fm(info.pay)}</strong>${detail}`;
+              myDueEl.innerHTML = `🎁 Hôm nay bạn bao cả nhà: <strong class="nums">${fm(info.pay)}</strong>${detail}${reportBtnHtml}`;
             } else if (info.pay === 0 && info.sponsored) {
               myDueEl.innerHTML = `🎉 Bạn cần chuyển: <strong>0 đ</strong><small>Được ${esc(shortMemberName(spName))} bao!</small>`;
             } else {
               const spNote = (info.sponsored && spName) ? ` (ly chính ${shortMemberName(spName)} bao)` : "";
-              myDueEl.innerHTML = `${esc(shortMemberName(savedMe))} cần chuyển: <strong class="nums">${fm(info.pay)}</strong>${detail}${spNote ? `<small>${esc(spNote)}</small>` : ""}`;
+              myDueEl.innerHTML = `${esc(shortMemberName(savedMe))} cần chuyển: <strong class="nums">${fm(info.pay)}</strong>${detail}${spNote ? `<small>${esc(spNote)}</small>` : ""}${reportBtnHtml}`;
             }
             myDueEl.style.display = "block";
+            const repBtn = $("#gqpReportPaidBtn");
+            if (repBtn) {
+              repBtn.onclick = () => {
+                if (!sh.paidReports) sh.paidReports = {};
+                if (sh.paidReports[savedMe]) {
+                  delete sh.paidReports[savedMe];
+                  store.set(JSON.stringify(S));
+                  pushPaidReport(sh.id, savedMe, null);
+                  showOrderToast(`Đã hủy báo chuyển của ${shortMemberName(savedMe)}`);
+                } else {
+                  const repObj = { at: vnNow().hm };
+                  sh.paidReports[savedMe] = repObj;
+                  store.set(JSON.stringify(S));
+                  pushPaidReport(sh.id, savedMe, repObj);
+                  showOrderToast(`💸 ${shortMemberName(savedMe)} đã báo chuyển khoản (${repObj.at})`);
+                }
+                render();
+              };
+            }
           } else {
             myDueEl.style.display = "none";
           }
@@ -9095,6 +9186,7 @@
         s.collectorConfirmed = false;
         s.supportRunner = "";
         s.chotPending = null;
+        s.paidReports = {};
       });
       st.shopLocked = false;
       st.shopLockedBy = "";
