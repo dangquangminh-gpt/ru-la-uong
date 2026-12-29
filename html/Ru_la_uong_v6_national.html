@@ -5830,6 +5830,7 @@
                     <div style="font-size:.82rem;color:var(--sc-ink-soft);font-weight:650">Người nhận tiền</div>
                     <strong id="receiptCollectorName"
                       style="display:block;font-family:var(--sc-font-display);font-size:1.38rem;margin:2px 0 0">-</strong>
+                    <button type="button" class="btn btn-sm" id="receiptUpdateQrBtn" style="display:none;margin-top:10px">+ Cập nhật QR</button>
                   </div>
                   <div class="paid-stamp in-qr" id="paidStampQr" aria-live="polite">
                     <strong>Đã thanh toán</strong>
@@ -7583,6 +7584,8 @@
       } else {
         qrBox.textContent = col ? "Chưa có link QR cho " + col.n : "Chọn người nhận";
       }
+      const receiptQrBtn = $("#receiptUpdateQrBtn");
+      if (receiptQrBtn) receiptQrBtn.style.display = (col && !((col.qr || "").trim())) ? "inline-flex" : "none";
 
       // Config section: master-detail — default empty on right until a shop is selected on the left
       $("#configOverlay").style.display = configUnlocked ? "none" : "flex";
@@ -7665,8 +7668,9 @@
       }
 
       $("#configMemberList").innerHTML = S.members.map((m, idx) => `<li>
-    <span>${esc(cleanMemberName(m.n))}</span>
+    <span style="display:inline-flex;align-items:center;gap:6px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(cleanMemberName(m.n))}</span>${m.qr ? `<span class="badge" style="background:#e6f4f1;color:#1f645a;font-size:.68rem;padding:2px 6px">✓ QR</span>` : `<span class="badge" style="background:#f2f4f4;color:#7a8684;font-size:.68rem;padding:2px 6px">Chưa QR</span>`}</span>
     <span style="display:inline-flex;gap:6px;flex-shrink:0">
+      <button type="button" class="btn btn-sm btn-ghost" data-mem-qr="${idx}" title="Cập nhật link ảnh QR">QR</button>
       <button type="button" class="btn btn-sm btn-ghost" data-mem-edit="${idx}">Sửa</button>
       <button type="button" class="btn btn-sm btn-danger" data-mem-del="${idx}">Xóa</button>
     </span>
@@ -7952,6 +7956,22 @@
           save({ configChanged: true }); render();
         });
       });
+      document.querySelectorAll("[data-mem-qr]").forEach(el => {
+        el.onclick = () => requireConfig(() => {
+          const idx = Number(el.dataset.memQr);
+          const mem = S.members[idx];
+          if (!mem) return;
+          const raw = prompt(`Nhập link ảnh QR nhận tiền cho "${cleanMemberName(mem.n)}" (để trống để xóa QR):`, mem.qr || "");
+          if (raw === null) return;
+          const nextQr = raw.trim();
+          if (nextQr && !/^(https?:\/\/|data:image\/)/i.test(nextQr)) {
+            return showModal("Link QR không hợp lệ", "Vui lòng nhập link ảnh bắt đầu bằng https:// hoặc http:// (hoặc để trống để xóa).");
+          }
+          mem.qr = nextQr;
+          save({ configChanged: true }); render();
+          showOrderToast(nextQr ? `✓ Đã cập nhật QR cho ${shortMemberName(mem.n)}` : `🗑️ Đã xóa QR của ${shortMemberName(mem.n)}`);
+        });
+      });
       document.querySelectorAll("[data-mem-edit]").forEach(el => {
         el.onclick = () => requireConfig(() => {
           const idx = Number(el.dataset.memEdit);
@@ -8044,6 +8064,30 @@
       save(); render();
     };
     $("#collectorSelect").onchange = e => { curShop().collector = e.target.value; save(); render(); };
+    const receiptUpdateQrBtn = $("#receiptUpdateQrBtn");
+    if (receiptUpdateQrBtn) {
+      receiptUpdateQrBtn.onclick = () => {
+        const sh = curShop();
+        const col = S.members.find(m => m.n === sh.collector);
+        if (!col) return;
+        const raw = prompt(`Nhập link ảnh QR nhận tiền cho "${cleanMemberName(col.n)}":`, col.qr || "");
+        if (raw === null) return;
+        const nextQr = raw.trim();
+        if (!nextQr) return;
+        if (!/^(https?:\/\/|data:image\/)/i.test(nextQr)) {
+          return showModal("Link QR không hợp lệ", "Vui lòng nhập link ảnh bắt đầu bằng https:// hoặc http://.");
+        }
+        col.qr = nextQr;
+        syncLatestLockSnapshot({ collectorQr: nextQr }, sh);
+        save({ configChanged: true }); render();
+        showOrderToast(`✓ Đã cập nhật QR cho ${shortMemberName(col.n)}`);
+        if (sh.paidAt && sh.collectorConfirmed) {
+          burstConfetti();
+          unlockEnjoyAudio();
+          scheduleEnjoyAutoOpen(sh);
+        }
+      };
+    }
     $("#qrLinkInput").onchange = e => requireConfig(() => {
       const c = S.members.find(m => m.n === curShop().collector);
       if (c) { c.qr = e.target.value.trim(); save({ configChanged: true }); render(); }
