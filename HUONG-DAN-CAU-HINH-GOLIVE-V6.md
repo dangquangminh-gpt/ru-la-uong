@@ -1,6 +1,6 @@
 # Hướng dẫn Kỹ thuật, Cấu hình & Go-live — Rủ là uống (`v6` LIVE)
 
-> **Cập nhật lần cuối:** 2026-12-28 (cập nhật 2026-12-28, rule chốt đơn mới)
+> **Cập nhật lần cuối:** 2026-12-29 (màn hình chào lại blur 12px, Share đường phân cách, commit `9f185f8`)
 > **Link chạy thực tế:** https://dangquangminh-gpt.github.io/ru-la-uong/
 > **Repo:** `https://github.com/dangquangminh-gpt/ru-la-uong.git` (nhánh `main`, tài khoản `dangquangminh-gpt`, vai trò `DEV`)
 > **Tài liệu nghiệp vụ:** [QUY-TAC-NGHIEP-VU-V6.md](./QUY-TAC-NGHIEP-VU-V6.md)
