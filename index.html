@@ -6742,12 +6742,36 @@
       });
     }
 
+    function pushTodayFlowResetToFirebase(logEntry) {
+      if (!fbActive || !fbDb || fbApplyingRemote) return;
+      const payload = splitStateForFirebase(S);
+      const rootRef = fbDb.ref(FB_ROOT);
+      const tasks = [
+        rootRef.child("today").set(payload.today),
+        rootRef.child("orders").set({}),
+        rootRef.child("configLock").remove()
+      ];
+      if (logEntry && logEntry.id) {
+        tasks.push(rootRef.child("logs").child(logEntry.id).set(logEntry));
+      }
+      Promise.all(tasks).then(() => {
+        setSyncBadge("is-live", liveBadgeLabel(), "Đã đặt lại quy trình hôm nay (giữ nguyên cấu hình)");
+      }).catch(() => {
+        setSyncBadge("is-off", "Mất kết nối", "Lỗi đồng bộ Firebase");
+      });
+    }
+
     function save(opts) {
       store.set(JSON.stringify(S));
       if (!fbActive || fbApplyingRemote) return;
       if (opts && opts.memberOrder) {
         const { shopId, memberName, orderObj } = opts.memberOrder;
         pushOrderMember(shopId, memberName, orderObj);
+        return;
+      }
+      if (opts && opts.todayResetEntry) {
+        clearTimeout(fbSaveTimer);
+        pushTodayFlowResetToFirebase(opts.todayResetEntry);
         return;
       }
       clearTimeout(fbSaveTimer);
@@ -6883,20 +6907,19 @@
         rootRef.once("value").then(snap => {
           const data = snap.exists() ? (snap.val() || {}) : {};
           if (recoveryNotice && recoveryNotice.mode === "reset") {
-            const fbLogs = data.logs ? Object.values(data.logs).sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0)) : (Array.isArray(S.logs) ? [...S.logs] : []);
-            const fbCycle = (data.today && data.today.logCycle) ? data.today.logCycle : currentLogCycle();
             try { localStorage.removeItem(LOCK_KEY); } catch (e) { }
             configUnlocked = false;
             fbRemoteLock = null;
             if (data.config) applyRemoteSnapshot("config", data.config);
+            if (data.logs !== undefined) applyRemoteSnapshot("logs", data.logs);
+            if (data.today && data.today.logCycle) S.logCycle = data.today.logCycle;
             if (!S || !Array.isArray(S.shops) || !S.shops.length) S = defaultState();
             resetTodayFlowOnly(S);
-            S.logs = fbLogs;
-            S.logCycle = fbCycle;
             addLog("RESET_DEFAULT", "Admin (URL)", "Force reset quy trình chọn quán qua URL (giữ nguyên cấu hình)");
+            const resetEntry = S.logs[S.logs.length - 1];
             store.set(JSON.stringify(S));
-            rootRef.child("configLock").remove().catch(() => { });
-            pushFullStateToFirebase();
+            // NEVER overwrite /config or existing /logs during force reset
+            pushTodayFlowResetToFirebase(resetEntry);
             render();
           } else if (!snap.exists()) {
             pushFullStateToFirebase();
@@ -8667,8 +8690,9 @@
       askActor("Xác nhận đặt lại mặc định", "Đặt lại quy trình chọn quán & đơn nước hôm nay từ đầu (giữ nguyên toàn bộ thông tin quán, thứ tự menu, đơn giá, phí ship, thành viên và log tháng).", actor => {
         resetTodayFlowOnly(S);
         addLog("RESET_DEFAULT", actor, "Đặt lại quy trình chọn quán từ đầu (giữ nguyên cấu hình)");
+        const resetEntry = S.logs[S.logs.length - 1];
         releaseConfigLock();
-        save(); render();
+        save({ todayResetEntry: resetEntry }); render();
         window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
         showModal("Đã đặt lại quy trình", `Đã ghi nhận "${actor}" đặt lại từ bước chọn quán. Toàn bộ thông tin quán, thứ tự món, đơn giá và phí ship vẫn được giữ nguyên!`);
       });
@@ -9401,9 +9425,14 @@
       if (resetKey === CONFIG_PW) {
         try { localStorage.removeItem(LOCK_KEY); } catch (e) { }
         configUnlocked = false;
-        resetTodayFlowOnly(S);
-        addLog("RESET_DEFAULT", "Admin (URL)", "Force reset quy trình chọn quán qua URL (giữ nguyên cấu hình)");
-        save();
+        // If Firebase is NOT configured (pure local), reset immediately;
+        // if Firebase IS configured, wait for rootRef.once("value") so real /config is never overwritten by stale localStorage.
+        const hasFb = Boolean(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL);
+        if (!hasFb) {
+          resetTodayFlowOnly(S);
+          addLog("RESET_DEFAULT", "Admin (URL)", "Force reset quy trình chọn quán qua URL (giữ nguyên cấu hình)");
+          save();
+        }
         try { history.replaceState(null, "", location.pathname); } catch (e) { }
         return { mode: "reset", title: "Đã force reset quy trình", text: "Đã đặt lại từ bước chọn quán và gỡ khóa cấu hình. Toàn bộ thông tin quán, phí ship, thứ tự menu, đơn giá, QR và log tháng vẫn được giữ nguyên!" };
       }
