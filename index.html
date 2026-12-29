@@ -6166,6 +6166,7 @@
     </div>
   </div>
   <div class="order-toast" id="orderToast" role="status" aria-live="polite"></div>
+  <input type="file" id="qrFilePicker" accept="image/*" style="display:none">
   <div class="mini-music-dock" id="miniMusicDock">
     <div class="mini-music-pop" id="miniMusicPop" role="dialog" aria-label="Nghe nhạc nền">
       <div class="mini-music-head">
@@ -7962,15 +7963,7 @@
           const idx = Number(el.dataset.memQr);
           const mem = S.members[idx];
           if (!mem) return;
-          const raw = prompt(`Nhập link ảnh QR nhận tiền cho "${cleanMemberName(mem.n)}" (để trống để xóa QR):`, mem.qr || "");
-          if (raw === null) return;
-          const nextQr = raw.trim();
-          if (nextQr && !/^(https?:\/\/|data:image\/)/i.test(nextQr)) {
-            return showModal("Link QR không hợp lệ", "Vui lòng nhập link ảnh bắt đầu bằng https:// hoặc http:// (hoặc để trống để xóa).");
-          }
-          mem.qr = nextQr;
-          save({ configChanged: true }); render();
-          showOrderToast(nextQr ? `✓ Đã cập nhật QR cho ${shortMemberName(mem.n)}` : `🗑️ Đã xóa QR của ${shortMemberName(mem.n)}`);
+          openMemberQrPicker(mem, false);
         });
       });
       document.querySelectorAll("[data-mem-edit]").forEach(el => {
@@ -8065,28 +8058,84 @@
       save(); render();
     };
     $("#collectorSelect").onchange = e => { curShop().collector = e.target.value; save(); render(); };
+    let pendingQrTarget = null;
+    function compressQrImage(file, cb) {
+      const reader = new FileReader();
+      reader.onerror = () => showModal("Không đọc được ảnh", "Vui lòng chọn lại file ảnh QR khác.");
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => showModal("File không phải ảnh hợp lệ", "Vui lòng chọn file ảnh (.png, .jpg, .webp...).");
+        img.onload = () => {
+          const maxSide = 600;
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            const scale = maxSide / Math.max(w, h);
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
+          if (dataUrl.length > 350000) {
+            const smallUrl = canvas.toDataURL("image/jpeg", 0.72);
+            cb(smallUrl);
+          } else {
+            cb(dataUrl);
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openMemberQrPicker(mem, fromReceipt) {
+      if (!mem) return;
+      const picker = $("#qrFilePicker");
+      if (!picker) return;
+      pendingQrTarget = { memberName: mem.n, fromReceipt: Boolean(fromReceipt) };
+      picker.value = "";
+      picker.click();
+    }
+
+    const qrFilePicker = $("#qrFilePicker");
+    if (qrFilePicker) {
+      qrFilePicker.onchange = e => {
+        const file = e.target.files && e.target.files[0];
+        const target = pendingQrTarget;
+        pendingQrTarget = null;
+        if (!file || !target) return;
+        const mem = S.members.find(m => m.n === target.memberName);
+        if (!mem) return;
+        showOrderToast("⏳ Đang tối ưu ảnh QR...");
+        compressQrImage(file, dataUrl => {
+          mem.qr = dataUrl;
+          const sh = curShop();
+          if (sh && sh.collector === mem.n) {
+            syncLatestLockSnapshot({ collectorQr: dataUrl }, sh);
+          }
+          save({ configChanged: true }); render();
+          showOrderToast(`✓ Đã lưu ảnh QR cho ${shortMemberName(mem.n)}`);
+          if (target.fromReceipt && sh && sh.paidAt && sh.collectorConfirmed && sh.collector === mem.n) {
+            burstConfetti();
+            unlockEnjoyAudio();
+            scheduleEnjoyAutoOpen(sh);
+          }
+        });
+      };
+    }
+
     const receiptUpdateQrBtn = $("#receiptUpdateQrBtn");
     if (receiptUpdateQrBtn) {
       receiptUpdateQrBtn.onclick = () => {
         const sh = curShop();
         const col = S.members.find(m => m.n === sh.collector);
         if (!col) return;
-        const raw = prompt(`Nhập link ảnh QR nhận tiền cho "${cleanMemberName(col.n)}":`, col.qr || "");
-        if (raw === null) return;
-        const nextQr = raw.trim();
-        if (!nextQr) return;
-        if (!/^(https?:\/\/|data:image\/)/i.test(nextQr)) {
-          return showModal("Link QR không hợp lệ", "Vui lòng nhập link ảnh bắt đầu bằng https:// hoặc http://.");
-        }
-        col.qr = nextQr;
-        syncLatestLockSnapshot({ collectorQr: nextQr }, sh);
-        save({ configChanged: true }); render();
-        showOrderToast(`✓ Đã cập nhật QR cho ${shortMemberName(col.n)}`);
-        if (sh.paidAt && sh.collectorConfirmed) {
-          burstConfetti();
-          unlockEnjoyAudio();
-          scheduleEnjoyAutoOpen(sh);
-        }
+        openMemberQrPicker(col, true);
       };
     }
     $("#qrLinkInput").onchange = e => requireConfig(() => {
