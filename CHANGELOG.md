@@ -6,6 +6,7 @@
 ---
 
 ## `v6` — Hệ thống 7 ngày lễ tự động & UI hiện đại (`2026-12-26` → `2026-12-29`)
+- **Tải lên & tải về QR trực tiếp từ thiết bị (`2026-12-29`):** cả nút **`QR`** (Cấu hình → Thành viên dùng chung, kèm badge `✓ QR`/`Chưa QR`) và nút **`+ Cập nhật QR`** (Trang 3, tự ẩn khi đã có QR) đều mở **trình chọn ảnh từ máy**, tự nén nét `600px` nền trắng và lưu thẳng lên Firebase `/config/members`. Khi đã có QR, Trang 3 hiện thêm nút **`↓ Tải QR`** để tải về máy nhanh.
 - **Bảo vệ cấu hình live & log tháng (`2026-12-29`):**
   - Cả **`Đặt lại mặc định`** và **`?reset=cactinhyeua`** dùng `pushTodayFlowResetToFirebase()` — chỉ reset `/today`, xóa `/orders: {}`, gỡ khóa và thêm 1 dòng log `RESET_DEFAULT` (đợi đọc xong `/config` thật trước khi reset).
   - Mọi thao tác đơn thông thường mặc định **chỉ ghi `/today` & `/orders`** — chỉ khi sửa trong Cấu hình mới ghi `/config`, và nhật ký mới/cập nhật chỉ ghi từng dòng (`logs/<id>`), triệt tiêu rủi ro tab cũ ghi đè tên quán, menu, giá hay log tháng.

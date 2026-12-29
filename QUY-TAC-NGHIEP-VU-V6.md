@@ -20,8 +20,9 @@
 - Tiêu đề trang: **`Rủ là uống - Rủ một lần, uống một đời`**.
 - Badge trạng thái kết nối: **`● Live`** (xanh ngọc khi nối Firebase) hoặc **`● Local`** (chế độ cục bộ).
 - Nút chuyển chế độ xem **`Web` / `Mobile`**: tự nhận diện `<= 768px` → `Mobile`; trên PC có thể bật khung giả lập dọc `430px`.
-- **Quản lý thành viên trong Cấu hình:**
-  - Có nút **`Sửa`** để cập nhật tên đầy đủ của thành viên.
+- **Quản lý thành viên & QR trong Cấu hình / Trang 3:**
+  - Có nút **`Sửa`** để cập nhật tên đầy đủ, nút **`QR`** (kèm nhãn **`✓ QR` / `Chưa QR`**) để **chọn ảnh QR trực tiếp từ thiết bị** (tự nén nét `600px`, nền trắng) lưu thẳng lên Firebase `/config/members/<index>/qr`.
+  - Trên **Trang 3 (`#receiptQrBlock`):** khi người nhận tiền **chưa có QR** hiện nút **`+ Cập nhật QR`** (lưu xong tự ẩn); khi **đã có QR** hiện nút nhỏ **`↓ Tải QR`** tải thẳng file `QR-<Tên>.jpg` về máy.
   - **`cleanMemberName()`:** lưu tên đầy đủ đã xóa khoảng trắng thừa trong Cấu hình.
   - **`shortMemberName()`:** ngoài giao diện chính chỉ hiển thị **tên cuối** (vd `Đặng Quang Minh` → `Minh`); nếu **trùng tên cuối**, tự thêm chữ cái đầu tên đệm viết tắt (`Q. Minh` / `V. Minh`, hoặc `T.V. Minh` / `N.V. Minh` nếu trùng tiếp).
 - **Thông tin quán & menu:**

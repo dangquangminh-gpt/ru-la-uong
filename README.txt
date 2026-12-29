@@ -14,7 +14,7 @@ CẤU TRÚC THƯ MỤC
   - audio/*.mp3                       : 6 bài nhạc MP3 cho ô chọn 🎵 Hộp nhạc ở góc thưởng thức
   - html/Ru_la_uong_v5_BC.html        : bản test cục bộ tách biệt (gitignore)
 
-TÀI LIỆU ĐỒNG BỘ (v6 · cập nhật 2026-12-29, bảo vệ /config & /logs khỏi tab cũ, sau commit e0621ae)
+TÀI LIỆU ĐỒNG BỘ (v6 · cập nhật 2026-12-29, tải lên/về ảnh QR trực tiếp, sau commit 1b687a8)
   - Nghiệp vụ & luồng sử dụng         : QUY-TAC-NGHIEP-VU-V6.md
   - Kỹ thuật, cấu hình & go-live      : HUONG-DAN-CAU-HINH-GOLIVE-V6.md
   - Lịch sử thay đổi (v4 → v5 → v6)   : CHANGELOG.md

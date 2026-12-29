@@ -1,6 +1,6 @@
 # Hướng dẫn Kỹ thuật, Cấu hình & Go-live — Rủ là uống (`v6` LIVE)
 
-> **Cập nhật lần cuối:** 2026-12-29 (bảo vệ `/config` & `/logs` khỏi tab cũ ghi đè, sau commit `e0621ae`)
+> **Cập nhật lần cuối:** 2026-12-29 (tải lên & tải về ảnh QR trực tiếp từ thiết bị, sau commit `1b687a8`)
 > **Link chạy thực tế:** https://dangquangminh-gpt.github.io/ru-la-uong/
 > **Repo:** `https://github.com/dangquangminh-gpt/ru-la-uong.git` (nhánh `main`, tài khoản `dangquangminh-gpt`, vai trò `DEV`)
 > **Tài liệu nghiệp vụ:** [QUY-TAC-NGHIEP-VU-V6.md](./QUY-TAC-NGHIEP-VU-V6.md)
@@ -115,4 +115,6 @@
 | `19b3edf` | Đồng bộ màn hình chào lại (blur `12px`), nhiệm vụ tiếp sức lấy nước, chia đôi phí ship trên Bill/Share & rule chốt đơn `≤3 / >3` |
 | `494dfd8` | Khóa bảo vệ tuyệt đối `/config` & `/logs` trên Firebase khi chạy **`Đặt lại mặc định`** hoặc **`?reset=cactinhyeua`** (`pushTodayFlowResetToFirebase()`) |
 | `e0621ae` | Tách `pushTodayStateToFirebase()`: thao tác thường không ghi `/config` (chỉ ghi khi `save({ configChanged: true })`), chống tab cũ ghi đè quán mới |
-| *(tiếp theo)* | Bảo vệ `/logs` theo từng dòng (`pushLogEntry()`): thao tác thường chỉ ghi `/today` & `/orders`, không ghi đè toàn bộ `/logs` (chỉ ghi đè khi đổi chu kỳ tháng `logsReplaced: true`) |
+| `54554d3` | Bảo vệ `/logs` theo từng dòng (`pushLogEntry()`): thao tác thường chỉ ghi `/today` & `/orders`, đồng bộ đủ 4 tài liệu `v6` |
+| `c955b4b` / `1b687a8` | Nút `QR` + nhãn `✓ QR`/`Chưa QR` trong Cấu hình, `+ Cập nhật QR` trên Trang 3, **chọn ảnh trực tiếp từ thiết bị** (`#qrFilePicker`), tự nén canvas lưu thẳng lên Firebase `/config/members` |
+| *(tiếp theo)* | Thêm nút **`↓ Tải QR`** trên Trang 3 khi thành viên đã có mã QR (tải trực tiếp `QR-<Tên>.jpg`) |

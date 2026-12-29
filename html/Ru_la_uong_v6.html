@@ -5831,6 +5831,7 @@
                     <strong id="receiptCollectorName"
                       style="display:block;font-family:var(--sc-font-display);font-size:1.38rem;margin:2px 0 0">-</strong>
                     <button type="button" class="btn btn-sm" id="receiptUpdateQrBtn" style="display:none;margin-top:10px">+ Cập nhật QR</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="receiptDownloadQrBtn" style="display:none;margin-top:10px">↓ Tải QR</button>
                   </div>
                   <div class="paid-stamp in-qr" id="paidStampQr" aria-live="polite">
                     <strong>Đã thanh toán</strong>
@@ -7585,8 +7586,11 @@
       } else {
         qrBox.textContent = col ? "Chưa có link QR cho " + col.n : "Chọn người nhận";
       }
+      const hasColQr = Boolean(col && (col.qr || "").trim());
       const receiptQrBtn = $("#receiptUpdateQrBtn");
-      if (receiptQrBtn) receiptQrBtn.style.display = (col && !((col.qr || "").trim())) ? "inline-flex" : "none";
+      if (receiptQrBtn) receiptQrBtn.style.display = (col && !hasColQr) ? "inline-flex" : "none";
+      const dlQrBtn = $("#receiptDownloadQrBtn");
+      if (dlQrBtn) dlQrBtn.style.display = hasColQr ? "inline-flex" : "none";
 
       // Config section: master-detail — default empty on right until a shop is selected on the left
       $("#configOverlay").style.display = configUnlocked ? "none" : "flex";
@@ -8128,6 +8132,38 @@
       };
     }
 
+    const receiptDownloadQrBtn = $("#receiptDownloadQrBtn");
+    if (receiptDownloadQrBtn) {
+      receiptDownloadQrBtn.onclick = () => {
+        const sh = curShop();
+        const col = S.members.find(m => m.n === sh.collector);
+        if (!col || !col.qr) return;
+        const safeName = shortMemberName(col.n).replace(/[^a-zA-Z0-9À-ỹ_-]+/g, "-");
+        const filename = `QR-${safeName}.jpg`;
+        const triggerDl = href => {
+          const a = document.createElement("a");
+          a.href = href;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        };
+        if (/^data:image\//i.test(col.qr)) {
+          triggerDl(col.qr);
+          showOrderToast(`✓ Đã tải ${filename}`);
+        } else {
+          fetch(col.qr)
+            .then(r => r.blob())
+            .then(b => {
+              const objUrl = URL.createObjectURL(b);
+              triggerDl(objUrl);
+              setTimeout(() => URL.revokeObjectURL(objUrl), 2000);
+              showOrderToast(`✓ Đã tải ${filename}`);
+            })
+            .catch(() => window.open(col.qr, "_blank", "noopener,noreferrer"));
+        }
+      };
+    }
     const receiptUpdateQrBtn = $("#receiptUpdateQrBtn");
     if (receiptUpdateQrBtn) {
       receiptUpdateQrBtn.onclick = () => {
