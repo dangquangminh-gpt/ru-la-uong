@@ -4120,6 +4120,86 @@
 
     /* ===== Mini floating music player (futuristic glass pill, default OFF) ===== */
     /* ===== Trang 1 Quick Pay QR Portal (when paidAt + confirmed QR) ===== */
+    /* ===== Shop Menu Preview before locking ===== */
+    .shop-menu-peek-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 7px;
+      margin: -1px 0 -1px -7px;
+      border-radius: 999px;
+      border: 1px solid rgba(46, 111, 101, .2);
+      background: rgba(46, 111, 101, .06);
+      color: var(--sc-accent-deep);
+      font: inherit;
+      font-size: .82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color .14s ease, border-color .14s ease;
+    }
+    .shop-menu-peek-btn:hover {
+      background: rgba(46, 111, 101, .14);
+      border-color: rgba(46, 111, 101, .4);
+    }
+    .menu-peek-box {
+      width: min(92vw, 420px);
+      max-height: 82svh;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+    .menu-peek-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .menu-peek-head h3 { margin: 0; font-size: 1.08rem; }
+    .menu-peek-sub { font-size: .8rem; color: var(--sc-ink-soft); margin-top: 2px; font-weight: 600; }
+    .menu-peek-search {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--sc-hairline-strong);
+      background: #f8fbfa;
+      color: var(--sc-ink);
+      font-size: .86rem;
+    }
+    .menu-peek-list {
+      list-style: none;
+      margin: 0;
+      padding: 0 2px 0 0;
+      overflow-y: auto;
+      max-height: 46svh;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .menu-peek-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: .86rem;
+    }
+    .menu-peek-list li:nth-child(odd) { background: rgba(46, 111, 101, .04); }
+    .menu-peek-price {
+      font-weight: 750;
+      color: var(--sc-accent-deep);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .menu-peek-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid var(--sc-hairline);
+    }
+
     .gate-quick-pay {
       display: none;
       flex-direction: column;
@@ -6338,6 +6418,23 @@
       </div>
     </div>
   </div>
+  <div class="modal" id="shopMenuPreviewModal" role="dialog" aria-modal="true" aria-labelledby="menuPeekTitle">
+    <div class="modal-box menu-peek-box">
+      <div class="menu-peek-head">
+        <div>
+          <h3 id="menuPeekTitle">Menu quán</h3>
+          <div class="menu-peek-sub nums" id="menuPeekSub"></div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="menuPeekCloseX" aria-label="Đóng">×</button>
+      </div>
+      <input type="search" class="menu-peek-search" id="menuPeekSearch" placeholder="🔍 Tìm nhanh món..." autocomplete="off">
+      <ul class="menu-peek-list" id="menuPeekList"></ul>
+      <div class="menu-peek-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="menuPeekCloseBtn">Đóng</button>
+        <button type="button" class="btn btn-sm" id="menuPeekLockBtn">Chốt quán này →</button>
+      </div>
+    </div>
+  </div>
   <div class="order-toast" id="orderToast" role="status" aria-live="polite"></div>
   <input type="file" id="qrFilePicker" accept="image/*" style="display:none">
   <div class="mini-music-dock" id="miniMusicDock">
@@ -7480,7 +7577,7 @@
         </span>
       </div>
       <div class="shop-meta nums">
-        <span>${s.menu.length} món</span>
+        <button type="button" class="shop-menu-peek-btn" data-menu-peek="${esc(s.id)}" onclick="event.stopPropagation()" title="Xem danh sách món trước khi chốt quán">${s.menu.length} món ↗</button>
         <span>Ship ${fm(s.ship)}/ly</span>
       </div>
       ${extraBits.length ? `<div class="shop-info-line">${extraBits.join("")}</div>` : ""}
@@ -8460,6 +8557,64 @@
         });
       };
     }
+
+    let currentPeekShopId = "";
+    function stripVi(s) {
+      return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+    }
+    function renderShopMenuPeekList() {
+      const sh = S.shops.find(x => x.id === currentPeekShopId);
+      const listEl = $("#menuPeekList");
+      const qEl = $("#menuPeekSearch");
+      if (!sh || !listEl) return;
+      const q = stripVi(qEl ? qEl.value.trim() : "");
+      const items = (sh.menu || []).filter(it => !q || stripVi(it.n).includes(q));
+      const fk = v => `${Number((Number(v) / 1000).toFixed(2))}k`;
+      if (!items.length) {
+        listEl.innerHTML = `<li style="justify-content:center;color:var(--sc-ink-soft);padding:18px 8px">Không tìm thấy món phù hợp.</li>`;
+        return;
+      }
+      const today = vnYmd();
+      listEl.innerHTML = items.map(it => {
+        const pu = sh.priceUpdates && sh.priceUpdates[it.n] && sh.priceUpdates[it.n].date === today;
+        return `<li><span>${esc(it.n)}${pu ? ' <span class="price-star-dot" title="Mới cập nhật hôm nay">*</span>' : ''}</span><span class="menu-peek-price nums">${fk(it.p)}</span></li>`;
+      }).join("");
+    }
+    function openShopMenuPeek(shopId) {
+      const sh = S.shops.find(x => x.id === shopId);
+      if (!sh) return;
+      currentPeekShopId = shopId;
+      const titleEl = $("#menuPeekTitle");
+      const subEl = $("#menuPeekSub");
+      const qEl = $("#menuPeekSearch");
+      const lockBtn = $("#menuPeekLockBtn");
+      if (titleEl) titleEl.textContent = `Menu · ${sh.name}`;
+      if (subEl) subEl.textContent = `${(sh.menu || []).length} món · Ship ${fm(sh.ship)}/ly`;
+      if (qEl) qEl.value = "";
+      if (lockBtn) lockBtn.style.display = S.shopLocked ? "none" : "inline-flex";
+      renderShopMenuPeekList();
+      $("#shopMenuPreviewModal").classList.add("open");
+    }
+    const closeMenuPeek = () => $("#shopMenuPreviewModal").classList.remove("open");
+    $("#menuPeekCloseX").onclick = closeMenuPeek;
+    $("#menuPeekCloseBtn").onclick = closeMenuPeek;
+    $("#shopMenuPreviewModal").onclick = e => { if (e.target.id === "shopMenuPreviewModal") closeMenuPeek(); };
+    $("#menuPeekSearch").oninput = renderShopMenuPeekList;
+    $("#menuPeekLockBtn").onclick = () => {
+      const id = currentPeekShopId;
+      closeMenuPeek();
+      if (!id || S.shopLocked) return;
+      S.activeShopId = id;
+      save(); render();
+      $("#lockShopBtn").click();
+    };
+    document.addEventListener("click", e => {
+      const btn = e.target.closest("[data-menu-peek]");
+      if (btn) {
+        e.stopPropagation();
+        openShopMenuPeek(btn.dataset.menuPeek);
+      }
+    });
 
     const gqpBillBtn = $("#gqpBillBtn");
     if (gqpBillBtn) {
@@ -10046,7 +10201,7 @@
       <div class="shop-name">${esc(s.name)}</div>
       ${isDef ? '<span class="badge default-shop-badge">★ Mặc định</span>' : ''}
     </div>
-    <div class="shop-meta nums"><span>${s.menu.length} món</span><span>Ship ${fm(s.ship)}/ly</span></div>
+    <div class="shop-meta nums"><button type="button" class="shop-menu-peek-btn" data-menu-peek="${esc(s.id)}" onclick="event.stopPropagation()" title="Xem danh sách món trước khi chốt quán">${s.menu.length} món ↗</button><span>Ship ${fm(s.ship)}/ly</span></div>
     ${infoText}${contactRow}
   </div>`;
       if (pager) {
